@@ -210,8 +210,7 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
 }
 
 /*
- * Implementations shared by SQL functions that differ only in the H3 function
- * they call. Their names start with `tmpl`.
+ * Shared body template of SQL functions.
  */
 
 /** f(index) giving a latitude or a longitude in degrees. */
