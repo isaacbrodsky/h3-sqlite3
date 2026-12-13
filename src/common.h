@@ -1,6 +1,6 @@
 /**
  * h3-sqlite3
- * Copyright 2022 Isaac Brodsky
+ * Copyright 2022, 2026 Isaac Brodsky
  */
 
 /** @file common.h
