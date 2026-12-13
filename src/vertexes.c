@@ -14,21 +14,21 @@
 void sql_cellToVertex(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 2);
-  indexIntToIndex(context, argc, argv, cellToVertex, 0);
+  tmplIndexIntToIndex(context, argc, argv, cellToVertex, 0);
 }
 
 void sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, vertexToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, vertexToLatLng, 0);
 }
 
 void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, vertexToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, vertexToLatLng, 1);
 }
 
 void sql_isValidVertex(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);
-  indexIsValid(context, argv, isValidVertex);
+  tmplIndexIsValid(context, argv, isValidVertex);
 }

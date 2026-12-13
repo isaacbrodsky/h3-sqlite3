@@ -12,8 +12,8 @@
 #include <assert.h>
 
 /** The cell containing a point, as INTEGER or as TEXT. */
-static void latLngToCellResult(sqlite3_context *context, sqlite3_value **argv,
-                               int asText) {
+static void tmplLatLngToCell(sqlite3_context *context, sqlite3_value **argv,
+                             int asText) {
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -37,34 +37,35 @@ static void latLngToCellResult(sqlite3_context *context, sqlite3_value **argv,
 void sql_latLngToCell(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 3);
-  latLngToCellResult(context, argv, 0);
+  tmplLatLngToCell(context, argv, 0);
 }
 
 void sql_latLngToCellString(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
   assert(argc == 3);
-  latLngToCellResult(context, argv, 1);
+  tmplLatLngToCell(context, argv, 1);
 }
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, cellToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, 0);
 }
 
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, cellToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, 1);
 }
 
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON, FORMAT_WKT);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_WKT);
 }
 
 void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
                                sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
-                  FORMAT_GEOJSON);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_GEOJSON);
 }

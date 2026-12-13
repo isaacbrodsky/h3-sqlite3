@@ -15,14 +15,14 @@
 void sql_cellToParent(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 1 || argc == 2);
-  indexIntToIndex(context, argc, argv, cellToParent, -1);
+  tmplIndexIntToIndex(context, argc, argv, cellToParent, -1);
 }
 
 /** With one argument, the child resolution is one finer than the cell. */
 void sql_cellToCenterChild(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1 || argc == 2);
-  indexIntToIndex(context, argc, argv, cellToCenterChild, 1);
+  tmplIndexIntToIndex(context, argc, argv, cellToCenterChild, 1);
 }
 
 /** With one argument, the child resolution is one finer than the cell. */

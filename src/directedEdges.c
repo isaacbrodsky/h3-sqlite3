@@ -31,37 +31,37 @@ void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
 void sql_isValidDirectedEdge(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
   assert(argc == 1);
-  indexIsValid(context, argv, isValidDirectedEdge);
+  tmplIndexIsValid(context, argv, isValidDirectedEdge);
 }
 
 void sql_getDirectedEdgeOrigin(sqlite3_context *context, int argc,
                                sqlite3_value **argv) {
   assert(argc == 1);
-  indexToIndex(context, argv, getDirectedEdgeOrigin);
+  tmplIndexToIndex(context, argv, getDirectedEdgeOrigin);
 }
 
 void sql_getDirectedEdgeDestination(sqlite3_context *context, int argc,
                                     sqlite3_value **argv) {
   assert(argc == 1);
-  indexToIndex(context, argv, getDirectedEdgeDestination);
+  tmplIndexToIndex(context, argv, getDirectedEdgeDestination);
 }
 
 void sql_reverseDirectedEdge(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
   assert(argc == 1);
-  indexToIndex(context, argv, reverseDirectedEdge);
+  tmplIndexToIndex(context, argv, reverseDirectedEdge);
 }
 
 void sql_directedEdgeToBoundaryWkt(sqlite3_context *context, int argc,
                                    sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
-                  FORMAT_WKT);
+  tmplIndexToBoundary(context, argv, directedEdgeToBoundary,
+                      GEOMETRY_LINESTRING, FORMAT_WKT);
 }
 
 void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context, int argc,
                                        sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
-                  FORMAT_GEOJSON);
+  tmplIndexToBoundary(context, argv, directedEdgeToBoundary,
+                      GEOMETRY_LINESTRING, FORMAT_GEOJSON);
 }

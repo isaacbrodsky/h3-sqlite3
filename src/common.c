@@ -274,12 +274,12 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
 
 /*
  * Implementations shared by SQL functions that differ only in the H3 function
- * they call.
+ * they call. Their names start with `tmpl`.
  */
 
 /** f(index) giving a latitude or a longitude in degrees. */
-void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, LatLng *), int wantLng) {
+void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, LatLng *), int wantLng) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -294,8 +294,8 @@ void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(index) giving an index in the same form. */
-void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
-                  H3Error (*function)(H3Index, H3Index *)) {
+void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                      H3Error (*function)(H3Index, H3Index *)) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -313,9 +313,10 @@ void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
  * f(index, n) giving an index. With one SQL argument, n is the resolution of
  * the index plus `inferOffset`.
  */
-void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, int, H3Index *),
-                     int inferOffset) {
+void tmplIndexIntToIndex(sqlite3_context *context, int argc,
+                         sqlite3_value **argv,
+                         H3Error (*function)(H3Index, int, H3Index *),
+                         int inferOffset) {
   H3Index index;
   int n;
   if (!argIndex(context, argv[0], &index)) {
@@ -336,8 +337,8 @@ void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
 }
 
 /** f(index) giving an int, including 0 or 1 for a predicate. */
-void indexToInt(sqlite3_context *context, sqlite3_value **argv,
-                int (*function)(H3Index)) {
+void tmplIndexToInt(sqlite3_context *context, sqlite3_value **argv,
+                    int (*function)(H3Index)) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -349,8 +350,8 @@ void indexToInt(sqlite3_context *context, sqlite3_value **argv,
  * Validity checks. Unlike the other functions, a value that cannot be read as
  * an index is reported as not valid rather than as an error.
  */
-void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
-                  int (*function)(H3Index)) {
+void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                      int (*function)(H3Index)) {
   H3Index index;
   IndexStatus status = indexFromValue(argv[0], &index);
   if (status == INDEX_NULL) {
@@ -360,9 +361,9 @@ void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(index) giving a boundary. */
-void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, CellBoundary *),
-                     GeometryType type, GeometryFormat format) {
+void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, CellBoundary *),
+                         GeometryType type, GeometryFormat format) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -377,9 +378,10 @@ void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(index, unit) giving an area or a length. */
-void indexToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                    const char *const *unitNames,
-                    H3Error (*const functions[UNIT_COUNT])(H3Index, double *)) {
+void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                        const char *const *unitNames,
+                        H3Error (*const functions[UNIT_COUNT])(H3Index,
+                                                               double *)) {
   H3Index index;
   Unit unit;
   if (!argIndex(context, argv[0], &index) ||
@@ -396,9 +398,9 @@ void indexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(res, unit) giving an average area or length. H3 has no radians form. */
-void resToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                  const char *const *unitNames,
-                  H3Error (*const functions[2])(int, double *)) {
+void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                      const char *const *unitNames,
+                      H3Error (*const functions[2])(int, double *)) {
   int res;
   Unit unit;
   if (!argInt(context, argv[0], &res) ||
