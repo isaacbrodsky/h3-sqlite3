@@ -285,8 +285,11 @@ void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /**
- * f(index, n) giving an index. With one SQL argument, n is the resolution of
- * the index plus `inferOffset`.
+ * f(index, n) giving an index.
+ *
+ * The SQL function may be called without n when n is a resolution. It then
+ * defaults to the resolution of the index plus `inferOffset`: -1 for the
+ * parent, 1 for a child.
  */
 void tmplIndexIntToIndex(sqlite3_context *context, int argc,
                          sqlite3_value **argv,
