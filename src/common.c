@@ -380,8 +380,8 @@ void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
 /** f(index, unit) giving an area or a length. */
 void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
                         const UnitSet *units,
-                        H3Error (*const functions[UNIT_COUNT])(H3Index,
-                                                               double *)) {
+                        H3Error (*const (*functions)[UNIT_COUNT])(H3Index,
+                                                                  double *)) {
   // argUnit gives a unit below units->count, which must fit `functions`
   assert(units->count == UNIT_COUNT);
   H3Index index;
@@ -391,7 +391,7 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
     return;
   }
   double out;
-  H3Error err = functions[unit](index, &out);
+  H3Error err = (*functions)[unit](index, &out);
   if (err) {
     resultH3Error(context, err);
     return;
@@ -402,7 +402,7 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 /** f(res, unit) giving an average area or length. H3 has no radians form. */
 void tmplResToMeasure(
     sqlite3_context *context, sqlite3_value **argv, const UnitSet *units,
-    H3Error (*const functions[UNIT_COUNT_NO_RADS])(int, double *)) {
+    H3Error (*const (*functions)[UNIT_COUNT_NO_RADS])(int, double *)) {
   // argUnit gives a unit below units->count, which must fit `functions`
   assert(units->count == UNIT_COUNT_NO_RADS);
   int res;
@@ -412,7 +412,7 @@ void tmplResToMeasure(
     return;
   }
   double out;
-  H3Error err = functions[unit](res, &out);
+  H3Error err = (*functions)[unit](res, &out);
   if (err) {
     resultH3Error(context, err);
     return;
