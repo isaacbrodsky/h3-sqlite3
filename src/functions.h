@@ -60,4 +60,27 @@ void sql_cellToLocalJ(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_localIjToCell(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 
+/* Directed edges */
+void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
+                             sqlite3_value **argv);
+void sql_isValidDirectedEdge(sqlite3_context *context, int argc,
+                             sqlite3_value **argv);
+void sql_getDirectedEdgeOrigin(sqlite3_context *context, int argc,
+                               sqlite3_value **argv);
+void sql_getDirectedEdgeDestination(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv);
+void sql_reverseDirectedEdge(sqlite3_context *context, int argc,
+                             sqlite3_value **argv);
+void sql_directedEdgeToBoundaryWkt(sqlite3_context *context, int argc,
+                                   sqlite3_value **argv);
+void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context, int argc,
+                                       sqlite3_value **argv);
+
+/* Vertexes */
+void sql_cellToVertex(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_isValidVertex(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+
 #endif

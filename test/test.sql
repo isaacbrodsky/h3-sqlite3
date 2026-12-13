@@ -152,6 +152,41 @@ insert into results values
   ('local_ij_to_cell null i', h3_local_ij_to_cell('8928308280fffff', null, 617), null),
   ('local_ij_to_cell null j', h3_local_ij_to_cell('8928308280fffff', 1120, null), null);
 
+-- Directed edges
+insert into results values
+  ('cells_to_directed_edge', printf('%x', h3_cells_to_directed_edge('8928308280fffff', '8928308280bffff')), '16928308280fffff'),
+  ('cells_to_directed_edge null origin', h3_cells_to_directed_edge(null, '8928308280bffff'), null),
+  ('cells_to_directed_edge null destination', h3_cells_to_directed_edge('8928308280fffff', null), null),
+  ('is_valid_directed_edge', h3_is_valid_directed_edge('16928308280fffff'), 1),
+  ('is_valid_directed_edge cell', h3_is_valid_directed_edge('8928308280fffff'), 0),
+  ('is_valid_directed_edge null', h3_is_valid_directed_edge(null), null),
+  ('get_directed_edge_origin', printf('%x', h3_get_directed_edge_origin('16928308280fffff')), '8928308280fffff'),
+  ('get_directed_edge_origin null', h3_get_directed_edge_origin(null), null),
+  ('get_directed_edge_destination', printf('%x', h3_get_directed_edge_destination('16928308280fffff')), '8928308280bffff'),
+  ('get_directed_edge_destination null', h3_get_directed_edge_destination(null), null),
+  ('reverse_directed_edge', printf('%x', h3_reverse_directed_edge('16928308280fffff')), '11928308280bffff'),
+  ('reverse_directed_edge matches swapped cells', h3_reverse_directed_edge('16928308280fffff'), h3_cells_to_directed_edge('8928308280bffff', '8928308280fffff')),
+  ('reverse_directed_edge twice', printf('%x', h3_reverse_directed_edge(h3_reverse_directed_edge('16928308280fffff'))), '16928308280fffff'),
+  ('reverse_directed_edge null', h3_reverse_directed_edge(null), null),
+  ('directed_edge_to_boundary_wkt', h3_directed_edge_to_boundary_wkt('16928308280fffff'), 'LINESTRING(-122.417199718417 37.7751977828934,-122.416128357793 37.7768804484023)'),
+  ('directed_edge_to_boundary_geojson', h3_directed_edge_to_boundary_geojson('16928308280fffff'), '{"type":"LineString","coordinates":[[-122.417199718417,37.7751977828934],[-122.416128357793,37.7768804484023]]}'),
+  ('directed_edge_to_boundary_geojson is json', json_extract(json_object('geometry', h3_directed_edge_to_boundary_geojson('16928308280fffff')), '$.geometry.type'), 'LineString'),
+  ('directed_edge_to_boundary_wkt null', h3_directed_edge_to_boundary_wkt(null), null),
+  ('directed_edge_to_boundary_geojson null', h3_directed_edge_to_boundary_geojson(null), null);
+
+-- Vertexes
+insert into results values
+  ('cell_to_vertex', printf('%x', h3_cell_to_vertex('8928308280fffff', 0)), '229283082803ffff'),
+  ('cell_to_vertex null', h3_cell_to_vertex(null, 0), null),
+  ('cell_to_vertex null vertex number', h3_cell_to_vertex('8928308280fffff', null), null),
+  ('vertex_to_lat', round(h3_vertex_to_lat('229283082803ffff'), 9), 37.775197783),
+  ('vertex_to_lng', round(h3_vertex_to_lng('229283082803ffff'), 9), -122.417199718),
+  ('vertex_to_lat null', h3_vertex_to_lat(null), null),
+  ('vertex_to_lng null', h3_vertex_to_lng(null), null),
+  ('is_valid_vertex', h3_is_valid_vertex('229283082803ffff'), 1),
+  ('is_valid_vertex cell', h3_is_valid_vertex('8928308280fffff'), 0),
+  ('is_valid_vertex null', h3_is_valid_vertex(null), null);
+
 .mode list
 select 'FAIL: ' || name || ': got ' || quote(actual) || ', expected ' || quote(expected)
   from results where actual is not expected;

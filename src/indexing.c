@@ -32,23 +32,24 @@ void sql_latLngToCell(sqlite3_context *context, int argc,
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, cellToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, 0);
 }
 
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToLatOrLng(context, argv, cellToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, 1);
 }
 
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON, FORMAT_WKT);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_WKT);
 }
 
 void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
                                sqlite3_value **argv) {
   assert(argc == 1);
-  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
-                  FORMAT_GEOJSON);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_GEOJSON);
 }

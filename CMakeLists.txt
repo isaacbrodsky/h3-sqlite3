@@ -47,7 +47,9 @@ set(LIB_SOURCE_FILES
     src/indexing.c
     src/inspection.c
     src/hierarchy.c
-    src/traversal.c)
+    src/traversal.c
+    src/directedEdges.c
+    src/vertexes.c)
 set(OTHER_SOURCE_FILES "")
 
 include(CMakeDependentOption)
