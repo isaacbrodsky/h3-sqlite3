@@ -122,10 +122,6 @@ select json_object(
   'properties', json_object('cell', h3_h3_to_string(cell)));
 ```
 
-## Not yet available
-
-Functions that return several rows, such as `gridDisk`, `cellToChildren`, `compactCells` and `polygonToCells`, are not available yet.
-
 # TODO
 
 * H3 functions that return several rows, as table-valued functions
