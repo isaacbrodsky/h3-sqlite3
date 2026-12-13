@@ -34,13 +34,10 @@ typedef enum {
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
 static void resultError(sqlite3_context *context, const char *message) {
   const char *name = (const char *)sqlite3_user_data(context);
-  char *full = sqlite3_mprintf("%s: %s", name, message);
-  if (full) {
-    sqlite3_result_error(context, full, -1);
-    sqlite3_free(full);
-  } else {
-    sqlite3_result_error_nomem(context);
-  }
+  /* Function names and messages are short, so this does not truncate. */
+  char full[256];
+  sqlite3_snprintf(sizeof(full), full, "%s: %s", name, message);
+  sqlite3_result_error(context, full, -1);
 }
 
 /** Fail the SQL function call with the H3 library's description of `err`. */
@@ -61,7 +58,14 @@ static void resultIndex(sqlite3_context *context, H3Index index) {
  * @return 1 on success, 0 if the text is not an index.
  */
 static int parseIndexText(const unsigned char *text, int length, H3Index *out) {
-  if (text == 0 || length < 1 || length > 16) {
+  /*
+   * SQLite gives no text when it runs out of memory converting the value to
+   * UTF-8, which the tests cannot make happen.
+   */
+  if (text == 0) { // LCOV_EXCL_BR_LINE
+    return 0;      // LCOV_EXCL_LINE
+  }
+  if (length < 1 || length > 16) {
     return 0;
   }
   H3Index index = 0;
@@ -298,11 +302,10 @@ static void sql_h3ToString(sqlite3_context *context, int argc,
     return;
   }
   char out[17] = {0};
+  /* h3ToString fails only when the buffer is too small, and this one is not. */
   H3Error err = h3ToString(index, out, sizeof(out));
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
+  assert(!err);
+  (void)err;
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 

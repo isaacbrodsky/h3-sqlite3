@@ -38,3 +38,9 @@ select h3_cell_to_parent(0x8928308280fffff, x'03') -- expect: h3_cell_to_parent:
 -- Numeric arguments
 select h3_latlng_to_cell('north', 0, 0) -- expect: h3_latlng_to_cell: expected a numeric argument
 select h3_latlng_to_cell(0, x'00', 0) -- expect: h3_latlng_to_cell: expected a numeric argument
+
+-- Loading
+
+-- Functions cannot be replaced while a statement is running, so loading the
+-- extension again from a statement fails.
+select load_extension('./libh3ext') -- expect: error during initialization
