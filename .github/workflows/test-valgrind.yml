@@ -1,0 +1,36 @@
+name: test-valgrind
+
+on:
+  push:
+    branches: [master, stable-*]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  valgrind:
+    name: valgrind
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt-get install sqlite3 libsqlite3-dev valgrind
+
+      - name: Configure build
+        run: cmake -Bbuild -DCMAKE_BUILD_TYPE=Debug -DENABLE_VALGRIND=ON -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF -DENABLE_LINTING=OFF .
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Tests
+        working-directory: build
+        run: ctest --output-on-failure

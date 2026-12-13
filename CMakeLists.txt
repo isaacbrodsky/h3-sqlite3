@@ -20,6 +20,23 @@ set(H3_SOURCE_DIR "" CACHE PATH
     "Build H3 from this source directory instead of downloading it")
 
 option(ENABLE_COVERAGE "Enable compiling with coverage (Debug builds)." OFF)
+option(ENABLE_UBSAN "Build the extension and H3 with UBSan." OFF)
+option(ENABLE_ASAN "Build the extension and H3 with ASan (gcc on Linux)." OFF)
+option(ENABLE_VALGRIND "Run the tests under Valgrind." OFF)
+
+# Sanitizer flags, used for both the extension and H3. A sanitizer error stops
+# the process, so that the test that caused it fails.
+set(SANITIZER_FLAGS "")
+if(ENABLE_UBSAN)
+    list(APPEND SANITIZER_FLAGS -fsanitize=undefined -fno-sanitize-recover=all)
+endif()
+if(ENABLE_ASAN)
+    list(APPEND SANITIZER_FLAGS -fsanitize=address)
+endif()
+if(SANITIZER_FLAGS)
+    list(APPEND SANITIZER_FLAGS -fno-omit-frame-pointer -g)
+endif()
+list(JOIN SANITIZER_FLAGS " " SANITIZER_FLAGS_STRING)
 
 set(LIB_SOURCE_FILES
     src/h3ext.c
@@ -68,6 +85,7 @@ ExternalProject_Add(h3_external
         -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+        "-DCMAKE_C_FLAGS=${CMAKE_C_FLAGS} ${SANITIZER_FLAGS_STRING}"
         -DBUILD_SHARED_LIBS=OFF
         -DBUILD_BENCHMARKS=OFF
         -DBUILD_FILTERS=OFF
@@ -101,6 +119,10 @@ target_link_libraries(h3ext PRIVATE h3_vendored)
 if(UNIX)
     target_link_libraries(h3ext PRIVATE m)
 endif()
+if(SANITIZER_FLAGS)
+    target_compile_options(h3ext PRIVATE ${SANITIZER_FLAGS})
+    target_link_options(h3ext PRIVATE ${SANITIZER_FLAGS})
+endif()
 
 # Do not export the H3 library's own symbols from the extension, so that they
 # cannot clash with another copy of H3 in the process that loads it.
@@ -130,8 +152,16 @@ if(NOT WIN32)
 endif()
 
 # Automatic code formatting
-# Give preference to clang-format-14
-find_program(CLANG_FORMAT_PATH NAMES clang-format-14 clang-format)
+# The clang-format version to use is pinned in dev-requirements.txt. Give
+# preference to an executable named for that major version, such as
+# clang-format-23, for those with several versions installed.
+set(CLANG_FORMAT_NAMES clang-format)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/dev-requirements.txt"
+     CLANG_FORMAT_REQUIREMENT REGEX "^clang-format==[0-9]+")
+if(CLANG_FORMAT_REQUIREMENT MATCHES "^clang-format==([0-9]+)")
+    list(INSERT CLANG_FORMAT_NAMES 0 clang-format-${CMAKE_MATCH_1})
+endif()
+find_program(CLANG_FORMAT_PATH NAMES ${CLANG_FORMAT_NAMES})
 cmake_dependent_option(
     ENABLE_FORMAT "Enable running clang-format before compiling" ON
     "CLANG_FORMAT_PATH" OFF)
@@ -189,19 +219,49 @@ endif()
 # from the directory holding the extension so that they can `.load ./libh3ext`.
 enable_testing()
 find_program(SQLITE3_EXECUTABLE sqlite3)
+
+# Command that the tests run sqlite3 under. The sqlite3 shell is not built with
+# a sanitizer itself, so the ASan runtime has to be loaded before it starts.
+set(TEST_WRAPPER "")
+if(ENABLE_ASAN)
+    execute_process(
+        COMMAND ${CMAKE_C_COMPILER} -print-file-name=libasan.so
+        OUTPUT_VARIABLE ASAN_RUNTIME
+        OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT IS_ABSOLUTE "${ASAN_RUNTIME}")
+        message(FATAL_ERROR "ENABLE_ASAN could not find libasan.so. "
+                            "It needs gcc on Linux.")
+    endif()
+    # Leak checking is left to Valgrind: at exit the sqlite3 shell still holds
+    # memory of its own, which ASan would report.
+    list(APPEND TEST_WRAPPER ${CMAKE_COMMAND} -E env
+        "LD_PRELOAD=${ASAN_RUNTIME}"
+        "ASAN_OPTIONS=detect_leaks=0:exitcode=99")
+endif()
+if(ENABLE_VALGRIND)
+    find_program(VALGRIND_EXECUTABLE valgrind REQUIRED)
+    list(APPEND TEST_WRAPPER ${VALGRIND_EXECUTABLE} --track-origins=yes
+        --leak-check=full --error-exitcode=99)
+endif()
+
 if(SQLITE3_EXECUTABLE)
     # Results that should match expected values
     add_test(NAME test_sql
-        COMMAND ${SQLITE3_EXECUTABLE} -bail :memory:
+        COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
                 ".read ${CMAKE_CURRENT_SOURCE_DIR}/test/test.sql"
         WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
     # Statements that should fail with a given message
     add_test(NAME test_errors
         COMMAND ${CMAKE_COMMAND}
                 -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
+                "-DTEST_WRAPPER=${TEST_WRAPPER}"
                 -DERRORS_FILE=${CMAKE_CURRENT_SOURCE_DIR}/test/errors.sql
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/test/run_error_tests.cmake
         WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    if(ENABLE_UBSAN)
+        set_tests_properties(test_sql test_errors PROPERTIES
+            ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")
+    endif()
 else()
     message(WARNING "sqlite3 was not detected, so tests are disabled")
 endif()

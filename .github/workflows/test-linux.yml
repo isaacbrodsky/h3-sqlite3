@@ -4,7 +4,11 @@ on:
   push:
     branches: [master, stable-*]
   pull_request:
-    branches: [master, stable-*]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   tests:
@@ -24,8 +28,7 @@ jobs:
         run: |
           sudo apt update
           sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz
-          # clang-format 14 is no longer packaged for the runner's Ubuntu
-          pipx install clang-format==14.0.6
+          pipx install "$(grep '^clang-format==' dev-requirements.txt)"
 
       - name: Configure build
         run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
@@ -44,28 +47,3 @@ jobs:
       - name: Tests
         working-directory: build
         run: ctest --output-on-failure
-
-  coverage:
-    name: Coverage
-    runs-on: ubuntu-latest
-    env:
-      CC: gcc
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Install dependencies
-        run: |
-          sudo apt update
-          sudo apt-get install sqlite3 libsqlite3-dev lcov
-
-      - name: Configure build
-        run: cmake -Bbuild -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF .
-
-      - name: Build
-        working-directory: build
-        run: make
-
-      - name: Tests with coverage
-        working-directory: build
-        run: make coverage
