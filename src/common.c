@@ -34,6 +34,39 @@ void resultIndex(sqlite3_context *context, H3Index index) {
   sqlite3_result_int64(context, (sqlite3_int64)index);
 }
 
+/** Set the result of the SQL function call to an H3 index as TEXT. */
+void resultIndexText(sqlite3_context *context, H3Index index) {
+  char out[17] = {0};
+  /* h3ToString fails only when the buffer is too small, and this one is not. */
+  H3Error err = h3ToString(index, out, sizeof(out));
+  if (err) {                     // LCOV_EXCL_BR_LINE
+    resultH3Error(context, err); // LCOV_EXCL_LINE
+    return;                      // LCOV_EXCL_LINE
+  }
+  sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
+}
+
+/** Set the result of the SQL function call to an H3 index in `form`. */
+void resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index) {
+  if (form == INDEX_AS_TEXT) {
+    resultIndexText(context, index);
+  } else {
+    resultIndex(context, index);
+  }
+}
+
+/**
+ * Set the result of the SQL function call to an H3 index, in the same form as
+ * the index argument `like`: TEXT if that was TEXT, otherwise INTEGER.
+ */
+void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
+                     H3Index index) {
+  resultIndexAs(context,
+                sqlite3_value_type(like) == SQLITE_TEXT ? INDEX_AS_TEXT
+                                                        : INDEX_AS_INTEGER,
+                index);
+}
+
 /**
  * Parse the text form of an H3 index: 1 to 16 hexadecimal digits and nothing
  * else. This is stricter than stringToH3, which stops at the first character
@@ -252,7 +285,8 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
 
 /** f(index) giving a latitude or a longitude in degrees. */
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                         H3Error (*function)(H3Index, LatLng *), int wantLng) {
+                         H3Error (*function)(H3Index, LatLng *),
+                         Coordinate coordinate) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -263,10 +297,11 @@ void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
+  sqlite3_result_double(
+      context, radsToDegs(coordinate == COORDINATE_LNG ? ll.lng : ll.lat));
 }
 
-/** f(index) giving an index. */
+/** f(index) giving an index in the same form. */
 void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
                       H3Error (*function)(H3Index, H3Index *)) {
   H3Index index;
@@ -279,7 +314,7 @@ void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 /**
@@ -309,7 +344,7 @@ void tmplIndexIntToIndex(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 /** f(index) giving an int, including 0 or 1 for a predicate. */

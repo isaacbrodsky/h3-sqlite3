@@ -19,12 +19,12 @@ void sql_cellToVertex(sqlite3_context *context, int argc,
 
 void sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, vertexToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, vertexToLatLng, COORDINATE_LAT);
 }
 
 void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, vertexToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, vertexToLatLng, COORDINATE_LNG);
 }
 
 void sql_isValidVertex(sqlite3_context *context, int argc,

@@ -38,6 +38,7 @@ typedef struct {
 static const H3ExtFunction h3extFunctions[] = {
     // Indexing
     {"h3_latlng_to_cell", sql_latLngToCell, 3, 0},
+    {"h3_latlng_to_cell_string", sql_latLngToCellString, 3, 0},
     {"h3_cell_to_lat", sql_cellToLat, 1, 0},
     {"h3_cell_to_lng", sql_cellToLng, 1, 0},
     {"h3_cell_to_boundary_wkt", sql_cellToBoundaryWkt, 1, 0},
@@ -48,6 +49,7 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_get_base_cell_number", sql_getBaseCellNumber, 1, 0},
     {"h3_get_index_digit", sql_getIndexDigit, 2, 0},
     {"h3_construct_cell", sql_constructCell, -1, 0},
+    {"h3_construct_cell_string", sql_constructCellString, -1, 0},
     {"h3_string_to_h3", sql_stringToH3, 1, 0},
     {"h3_h3_to_string", sql_h3ToString, 1, 0},
     {"h3_is_valid_cell", sql_isValidCell, 1, 0},

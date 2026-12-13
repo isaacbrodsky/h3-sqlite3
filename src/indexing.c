@@ -11,9 +11,9 @@
 #include "functions.h"
 #include <assert.h>
 
-void sql_latLngToCell(sqlite3_context *context, int argc,
-                      sqlite3_value **argv) {
-  assert(argc == 3);
+/** The cell containing a point, as INTEGER or as TEXT. */
+static void tmplLatLngToCell(sqlite3_context *context, sqlite3_value **argv,
+                             IndexForm form) {
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -27,17 +27,29 @@ void sql_latLngToCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexAs(context, form, out);
+}
+
+void sql_latLngToCell(sqlite3_context *context, int argc,
+                      sqlite3_value **argv) {
+  assert(argc == 3);
+  tmplLatLngToCell(context, argv, INDEX_AS_INTEGER);
+}
+
+void sql_latLngToCellString(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  assert(argc == 3);
+  tmplLatLngToCell(context, argv, INDEX_AS_TEXT);
 }
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, cellToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, COORDINATE_LAT);
 }
 
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, cellToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, COORDINATE_LNG);
 }
 
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,

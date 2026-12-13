@@ -83,5 +83,5 @@ void sql_childPosToCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[1], out);
 }
