@@ -148,6 +148,25 @@ int argDouble(sqlite3_context *context, sqlite3_value *value, double *out) {
 }
 
 /**
+ * Read a 64 bit integer argument, such as a child position.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argInt64(sqlite3_context *context, sqlite3_value *value,
+             sqlite3_int64 *out) {
+  switch (sqlite3_value_numeric_type(value)) {
+  case SQLITE_NULL:
+    return 0;
+  case SQLITE_INTEGER:
+    *out = sqlite3_value_int64(value);
+    return 1;
+  default:
+    resultError(context, "expected an integer argument");
+    return 0;
+  }
+}
+
+/**
  * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
  * text. Coordinates are in degrees, longitude first. A polygon is closed by
  * repeating its first vertex. GeoJSON results are marked as JSON, so that the
