@@ -22,29 +22,6 @@ make
 
 This downloads H3 and builds it into the extension. To build from an H3 source directory you already have, add `-DH3_SOURCE_DIR=/path/to/h3` to the `cmake` command.
 
-# Test
-
-Install `sqlite3` on Debian like systems, then in the build directory run:
-
-```bash
-ctest --output-on-failure
-```
-
-Tests are in [test](./test).
-
-For a coverage report, which needs `gcc` and `lcov`:
-
-```bash
-cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
-make coverage
-```
-
-To run the tests under a memory or undefined behavior checker, add one of these to the `cmake` command, then build and run `ctest` as usual:
-
-* `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
-* `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
-* `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
-
 # Example
 
 Install `sqlite3` on Debian like systems and run `sqlite3` from the build directory.
@@ -82,6 +59,29 @@ You should see `8928308280fffff` as the output.
 
 * All H3 functions supported
 * Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
+
+# Test
+
+Install `sqlite3` on Debian like systems, then in the build directory run:
+
+```bash
+ctest --output-on-failure
+```
+
+Tests are in [test](./test).
+
+For a coverage report, which needs `gcc` and `lcov`:
+
+```bash
+cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
+make coverage
+```
+
+To run the tests under a memory or undefined behavior checker, add one of these to the `cmake` command, then build and run `ctest` as usual:
+
+* `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
+* `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
+* `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
 
 # License
 
