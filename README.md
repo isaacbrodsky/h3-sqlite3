@@ -3,9 +3,9 @@
 [![test-linux](https://github.com/isaacbrodsky/h3-sqlite3/workflows/test-linux/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions)
 [![codecov](https://codecov.io/gh/isaacbrodsky/h3-sqlite3/branch/master/graph/badge.svg)](https://codecov.io/gh/isaacbrodsky/h3-sqlite3)
 [![H3 Version](https://img.shields.io/static/v1?label=h3&message=v4.6.0&color=blue)](https://github.com/uber/h3/releases/tag/v4.6.0)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE)
 
-h3-sqlite3 provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
+[h3-sqlite3](https://github.com/isaacbrodsky/h3-sqlite3) provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
 
 # Compile
 
@@ -165,7 +165,7 @@ Install `sqlite3` on Debian like systems, then in the build directory run:
 ctest --output-on-failure
 ```
 
-Tests are in [test](./test).
+Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
 
 For a coverage report, which needs `gcc` and `lcov`:
 
@@ -184,7 +184,7 @@ The source should be formatted with `clang-format` 23.
 
 # License
 
-Copyright 2022, 2026 Isaac Brodsky. Licensed under the [Apache 2 License](./LICENSE).
+Copyright 2022, 2026 Isaac Brodsky. Licensed under the [Apache 2 License](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE).
 
 H3 Copyright 2016 Uber Technologies, Inc.
 
