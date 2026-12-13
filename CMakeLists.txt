@@ -119,6 +119,11 @@ target_link_libraries(h3ext PRIVATE h3_vendored)
 if(UNIX)
     target_link_libraries(h3ext PRIVATE m)
 endif()
+if(WIN32)
+    # Name the library libh3ext on Windows as well, so that it is loaded by
+    # the same name on every platform.
+    set_target_properties(h3ext PROPERTIES PREFIX "lib")
+endif()
 if(SANITIZER_FLAGS)
     target_compile_options(h3ext PRIVATE ${SANITIZER_FLAGS})
     target_link_options(h3ext PRIVATE ${SANITIZER_FLAGS})
@@ -126,10 +131,14 @@ endif()
 
 # Do not export the H3 library's own symbols from the extension, so that they
 # cannot clash with another copy of H3 in the process that loads it.
-include(CheckLinkerFlag)
-check_linker_flag(C "-Wl,--exclude-libs,ALL" HAVE_EXCLUDE_LIBS)
-if(HAVE_EXCLUDE_LIBS)
-    target_link_options(h3ext PRIVATE "-Wl,--exclude-libs,ALL")
+# A Windows DLL exports only what is marked for export, so this is not needed
+# there.
+if(NOT MSVC)
+    include(CheckLinkerFlag)
+    check_linker_flag(C "-Wl,--exclude-libs,ALL" HAVE_EXCLUDE_LIBS)
+    if(HAVE_EXCLUDE_LIBS)
+        target_link_options(h3ext PRIVATE "-Wl,--exclude-libs,ALL")
+    endif()
 endif()
 if(NOT WIN32)
     # Compiler options are set only on non-Windows, since these options

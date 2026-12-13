@@ -1,0 +1,34 @@
+name: test-windows
+
+on:
+  push:
+    branches: [master, stable-*]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test Compile Windows MSVC
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # The headers and library to build against, and the sqlite3 shell to
+      # run the tests with
+      - name: Install dependencies
+        run: vcpkg install "sqlite3[tool]:x64-windows"
+
+      - name: Configure build
+        run: cmake -Bbuild -A x64 -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF -DENABLE_LINTING=OFF "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" "-DSQLITE3_EXECUTABLE=$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/tools/sqlite3.exe" .
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Tests
+        working-directory: build
+        run: ctest -C Release --output-on-failure
