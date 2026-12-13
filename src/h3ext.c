@@ -1,4 +1,4 @@
-/**
+/*
  * h3-sqlite3
  * Copyright 2022, 2026 Isaac Brodsky
  */
@@ -84,6 +84,18 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_vertex_to_lat", sql_vertexToLat, 1, 0},
     {"h3_vertex_to_lng", sql_vertexToLng, 1, 0},
     {"h3_is_valid_vertex", sql_isValidVertex, 1, 0},
+    // Measurement
+    {"h3_cell_area", sql_cellArea, 2, 0},
+    {"h3_edge_length", sql_edgeLength, 2, 0},
+    {"h3_get_hexagon_area_avg", sql_getHexagonAreaAvg, 2, 0},
+    {"h3_get_hexagon_edge_length_avg", sql_getHexagonEdgeLengthAvg, 2, 0},
+    {"h3_great_circle_distance", sql_greatCircleDistance, 5, 0},
+    // Miscellaneous
+    {"h3_get_num_cells", sql_getNumCells, 1, 0},
+    {"h3_res0_cell_count", sql_res0CellCount, 0, 0},
+    {"h3_pentagon_count", sql_pentagonCount, 0, 0},
+    {"h3_degs_to_rads", sql_degsToRads, 1, 0},
+    {"h3_rads_to_degs", sql_radsToDegs, 1, 0},
 };
 
 int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,

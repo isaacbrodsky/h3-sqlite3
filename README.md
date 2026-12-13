@@ -3,9 +3,9 @@
 [![test-linux](https://github.com/isaacbrodsky/h3-sqlite3/workflows/test-linux/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions)
 [![codecov](https://codecov.io/gh/isaacbrodsky/h3-sqlite3/branch/master/graph/badge.svg)](https://codecov.io/gh/isaacbrodsky/h3-sqlite3)
 [![H3 Version](https://img.shields.io/static/v1?label=h3&message=v4.6.0&color=blue)](https://github.com/uber/h3/releases/tag/v4.6.0)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE)
 
-h3-sqlite3 provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
+[h3-sqlite3](https://github.com/isaacbrodsky/h3-sqlite3) provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
 
 # Compile
 
@@ -101,6 +101,31 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_vertex_to_lat(vertex)`, `h3_vertex_to_lng(vertex)` | The location of a vertex |
 | `h3_is_valid_vertex(vertex)` | 1 if the value is a valid vertex, otherwise 0 |
 
+## Measurement
+
+* Length units: `'km'`, `'m'` or `'rads'`
+* Area units: `'km2'`, `'m2'` or `'rads2'`
+
+Note: averages do not support radians.
+
+| Function | Returns |
+| --- | --- |
+| `h3_cell_area(cell, unit)` | The area of a cell |
+| `h3_edge_length(edge, unit)` | The length of a directed edge |
+| `h3_get_hexagon_area_avg(res, unit)` | The average area of a hexagon at a resolution |
+| `h3_get_hexagon_edge_length_avg(res, unit)` | The average edge length of a hexagon at a resolution |
+| `h3_great_circle_distance(lat1, lng1, lat2, lng2, unit)` | The distance between two points |
+
+## Miscellaneous
+
+| Function | Returns |
+| --- | --- |
+| `h3_get_num_cells(res)` | How many cells there are at a resolution |
+| `h3_res0_cell_count()` | How many resolution 0 cells there are, constant 122 |
+| `h3_pentagon_count()` | How many pentagons there are at each resolution, constant 12 |
+| `h3_degs_to_rads(degrees)` | An angle in degrees converted to radians |
+| `h3_rads_to_degs(radians)` | An angle in radians converted to degrees |
+
 # Conventions
 
 * Latitude and longitude are in degrees, both as arguments and as results.
@@ -135,7 +160,7 @@ Install `sqlite3` on Debian like systems, then in the build directory run:
 ctest --output-on-failure
 ```
 
-Tests are in [test](./test).
+Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
 
 For a coverage report, which needs `gcc` and `lcov`:
 
@@ -154,7 +179,7 @@ The source should be formatted with `clang-format` 23.
 
 # License
 
-Copyright 2022, 2026 Isaac Brodsky. Licensed under the [Apache 2 License](./LICENSE).
+Copyright 2022, 2026 Isaac Brodsky. Licensed under the [Apache 2 License](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE).
 
 H3 Copyright 2016 Uber Technologies, Inc.
 

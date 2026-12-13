@@ -1,4 +1,4 @@
-/**
+/*
  * h3-sqlite3
  * Copyright 2022, 2026 Isaac Brodsky
  */
@@ -40,6 +40,27 @@ typedef enum {
   INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
 } IndexStatus;
 
+/** Units of measurement, in the order of `UnitSet.names`. */
+typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
+
+/** How many units there are without radians, which come last. */
+#define UNIT_COUNT_NO_RADS UNIT_RADS
+
+/** The units that a SQL function accepts. */
+typedef struct {
+  const char *names[UNIT_COUNT]; /**< Name of each unit, the first `count` */
+  int count;                     /**< How many units are accepted */
+  const char *message;           /**< Error for any other unit */
+} UnitSet;
+
+/** Units of length, and of area. */
+extern const UnitSet LENGTH_UNITS;
+extern const UnitSet AREA_UNITS;
+
+/** The same without radians, for functions H3 has no radians form of. */
+extern const UnitSet LENGTH_UNITS_NO_RADS;
+extern const UnitSet AREA_UNITS_NO_RADS;
+
 /** Shape of the geometry that a boundary is written as. */
 typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
 
@@ -58,6 +79,8 @@ int argInt(sqlite3_context *context, sqlite3_value *value, int *out);
 int argDouble(sqlite3_context *context, sqlite3_value *value, double *out);
 int argInt64(sqlite3_context *context, sqlite3_value *value,
              sqlite3_int64 *out);
+int argUnit(sqlite3_context *context, sqlite3_value *value,
+            const UnitSet *units, Unit *out);
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
@@ -75,5 +98,12 @@ void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
 void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
                          H3Error (*function)(H3Index, CellBoundary *),
                          GeometryType type, GeometryFormat format);
+void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                        const UnitSet *units, H3Error (*km)(H3Index, double *),
+                        H3Error (*m)(H3Index, double *),
+                        H3Error (*rads)(H3Index, double *));
+void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                      const UnitSet *units, H3Error (*km)(int, double *),
+                      H3Error (*m)(int, double *));
 
 #endif
