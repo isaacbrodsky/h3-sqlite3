@@ -8,6 +8,7 @@
  */
 
 #include "common.h"
+#include <assert.h>
 #include <limits.h>
 #include <string.h>
 
@@ -381,6 +382,8 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
                         const UnitSet *units,
                         H3Error (*const functions[UNIT_COUNT])(H3Index,
                                                                double *)) {
+  // argUnit gives a unit below units->count, which must fit `functions`
+  assert(units->count == UNIT_COUNT);
   H3Index index;
   Unit unit;
   if (!argIndex(context, argv[0], &index) ||
@@ -400,6 +403,8 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 void tmplResToMeasure(
     sqlite3_context *context, sqlite3_value **argv, const UnitSet *units,
     H3Error (*const functions[UNIT_COUNT_NO_RADS])(int, double *)) {
+  // argUnit gives a unit below units->count, which must fit `functions`
+  assert(units->count == UNIT_COUNT_NO_RADS);
   int res;
   Unit unit;
   if (!argInt(context, argv[0], &res) ||
