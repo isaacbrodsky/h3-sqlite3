@@ -1,15 +1,15 @@
-<map id="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/h3ext.c" name="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/h3ext.c">
-<area shape="rect" id="Node000001" title="Entry point of the extension, which registers the SQL functions." alt="" coords="64,5,228,67"/>
-<area shape="rect" id="Node000002" href="$h3ext_8h.html" title="The entry point of the extension." alt="" coords="5,115,76,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,70,69,106,65,103,112,65"/>
-<area shape="rect" id="Node000004" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="217,115,307,143"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="185,65,236,105,231,106,184,70"/>
-<area shape="rect" id="Node000006" href="$functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="99,115,192,143"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="147,65,148,100,143,98,145,70"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="95,191,194,218"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="60,141,116,181,112,183,58,146"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="243,143,179,185,177,180,238,144"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="217,191,306,218"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="264,141,264,176,260,173,260,145"/>
-<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="147,141,147,176,143,174,144,145"/>
+<map id="src/h3ext.c" name="src/h3ext.c">
+<area shape="rect" id="Node000001" title="Entry point of the extension, which registers the SQL functions." alt="" coords="100,5,192,33"/>
+<area shape="rect" id="Node000002" href="$h3ext_8h.html" title="The entry point of the extension." alt="" coords="5,81,76,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="126,36,73,74,70,70,128,31"/>
+<area shape="rect" id="Node000004" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="217,81,307,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="167,31,231,72,226,73,166,36"/>
+<area shape="rect" id="Node000006" href="$functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="99,81,192,109"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="147,31,148,66,143,64,145,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="95,157,194,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="60,107,116,147,112,149,58,112"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="243,109,179,151,177,146,238,110"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="217,157,306,184"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="264,107,264,142,260,139,260,111"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="147,107,147,142,143,140,144,111"/>
 </map>

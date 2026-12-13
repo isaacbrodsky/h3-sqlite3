@@ -1,5 +1,5 @@
-<map id="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/h3ext.h" name="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/h3ext.h">
-<area shape="rect" id="Node000001" title="The entry point of the extension." alt="" coords="5,5,170,67"/>
-<area shape="rect" id="Node000002" href="$h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="5,115,170,177"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,80,90,115,85,114,86,85"/>
+<map id="src/h3ext.h" name="src/h3ext.h">
+<area shape="rect" id="Node000001" title="The entry point of the extension." alt="" coords="5,5,99,33"/>
+<area shape="rect" id="Node000002" href="$h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="6,81,98,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="54,47,55,81,49,80,50,51"/>
 </map>
