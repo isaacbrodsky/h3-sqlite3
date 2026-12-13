@@ -1,4 +1,4 @@
-# Copyright 2022 Isaac Brodsky
+# Copyright 2022, 2026 Isaac Brodsky
 #
 # Parts adapted from H3 CMakeLists.txt,
 # Copyright 2022 Uber Technologies, Inc.
