@@ -20,24 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install H3
-        run: |
-          cd /tmp
-          git clone https://github.com/uber/h3 -b v4.6.0
-          cd h3
-          mkdir build
-          cd build
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-fPIC -DBUILD_BENCHMARKS=OFF -DBUILD_FILTERS=OFF -DBUILD_GENERATORS=OFF -DBUILD_TESTING=OFF -DENABLE_DOCS=OFF -DBUILD_FUZZERS=OFF ..
-          make
-          sudo make install
-
-      - name: Install Doxygen
+      - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt-get install doxygen graphviz clang-format-14
+          sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz clang-format-14
 
       - name: Configure build
-        run: cmake -Bbuild -DBUILD_SHARED_LIBS=ON -DWARNINGS_AS_ERRORS=ON .
+        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
 
       - name: Formatting check
         working-directory: build
@@ -50,6 +39,38 @@ jobs:
         working-directory: build
         run: make
 
-      - name: Test SQLite3
+      - name: Tests
         working-directory: build
-        run: sqlite3 -bail < "../test/test.sql"
+        run: ctest --output-on-failure
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt-get install sqlite3 libsqlite3-dev lcov
+
+      - name: Configure build
+        run: cmake -Bbuild -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF .
+
+      - name: Build
+        working-directory: build
+        run: make
+
+      - name: Tests with coverage
+        working-directory: build
+        run: make coverage
+
+      - uses: coverallsapp/github-action@v2
+        with:
+          file: build/coverage.cleaned.info
+          format: lcov
+          # Do not fail the build if Coveralls is not set up or is unavailable
+          fail-on-error: false

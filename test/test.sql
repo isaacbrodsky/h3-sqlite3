@@ -1,6 +1,9 @@
--- Tests for h3-sqlite3. Run from the directory containing the built extension:
+-- Tests for h3-sqlite3. Run with `ctest`, or from the directory containing the
+-- built extension:
 --
 --   sqlite3 -bail < test/test.sql
+--
+-- Statements that are expected to fail are in errors.sql.
 --
 -- Each test inserts a row of (name, actual, expected). A statement that fails
 -- outright stops the run because of -bail. Mismatches are all listed at the
@@ -51,6 +54,24 @@ insert into results values
   ('is_pentagon hexagon', h3_is_pentagon(0x8928308280fffff), 0),
   ('is_pentagon pentagon', h3_is_pentagon(0x8009fffffffffff), 1),
   ('is_pentagon null', h3_is_pentagon(null), null);
+
+-- H3 indexes as hexadecimal text
+insert into results values
+  ('text index', h3_get_resolution('8928308280fffff'), 9),
+  ('text index upper case', h3_get_resolution('8928308280FFFFF'), 9),
+  ('text index 16 digits', h3_string_to_h3('08928308280fffff'), 0x8928308280fffff),
+  ('text index from a column', (select h3_cell_to_parent(c, 8) from (select cast('8928308280fffff' as text) as c)), 0x8828308281fffff),
+  ('string_to_h3 passes integers through', h3_string_to_h3(0x8928308280fffff), 0x8928308280fffff),
+  ('h3_to_string lower cases text', h3_h3_to_string('8928308280FFFFF'), '8928308280fffff'),
+  ('cell_to_lat text', round(h3_cell_to_lat('8928308280fffff'), 9), 37.776702349),
+  ('is_valid_cell text', h3_is_valid_cell('8928308280fffff'), 1),
+  ('is_valid_cell not an index', h3_is_valid_cell('not an index'), 0),
+  ('is_valid_cell real', h3_is_valid_cell(1.5), 0),
+  ('is_valid_cell blob', h3_is_valid_cell(x'08'), 0);
+
+-- Numbers given as text
+insert into results values
+  ('latlng_to_cell text numbers', printf('%x', h3_latlng_to_cell('37.775938728915946', '-122.41795063018799', '9')), '8928308280fffff');
 
 .mode list
 select 'FAIL: ' || name || ': got ' || quote(actual) || ', expected ' || quote(expected)
