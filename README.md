@@ -29,7 +29,7 @@ Install `sqlite3` on Debian like systems, then in the build directory run:
 ctest --output-on-failure
 ```
 
-`test/test.sql` holds statements and the results they should give, and `test/errors.sql` holds statements that should fail.
+Tests are in [test](./test).
 
 For a coverage report, which needs `gcc` and `lcov`:
 
