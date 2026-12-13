@@ -181,7 +181,7 @@ The source should be formatted with `clang-format` 23.
 
 # License
 
-Copyright 2022 Isaac Brodsky. Licensed under the [Apache 2 License](./LICENSE).
+Copyright 2022, 2026 Isaac Brodsky. Licensed under the [Apache 2 License](./LICENSE).
 
 H3 Copyright 2016 Uber Technologies, Inc.
 

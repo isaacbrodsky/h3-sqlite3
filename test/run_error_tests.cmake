@@ -1,4 +1,4 @@
-# Copyright 2022 Isaac Brodsky
+# Copyright 2026 Isaac Brodsky
 #
 # Runs the statements in ERRORS_FILE and checks that each one fails with the
 # message it expects. A line of the file has the form
