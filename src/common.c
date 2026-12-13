@@ -190,42 +190,39 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
   }
 }
 
-const char *const LENGTH_UNITS[UNIT_COUNT] = {"km", "m", "rads"};
+const UnitSet LENGTH_UNITS = {
+    {"km", "m", "rads"}, 3, "unit must be 'km', 'm' or 'rads'"};
 
-const char *const AREA_UNITS[UNIT_COUNT] = {"km2", "m2", "rads2"};
+const UnitSet AREA_UNITS = {
+    {"km2", "m2", "rads2"}, 3, "unit must be 'km2', 'm2' or 'rads2'"};
+
+const UnitSet LENGTH_UNITS_NO_RADS = {
+    {"km", "m"}, 2, "unit must be 'km' or 'm'"};
+
+const UnitSet AREA_UNITS_NO_RADS = {
+    {"km2", "m2"}, 2, "unit must be 'km2' or 'm2'"};
 
 /**
- * Read a unit argument, which must be TEXT equal to one of the first `count`
- * entries of `names`.
+ * Read a unit argument, which must be TEXT naming one of `units`.
  *
  * @return 1 if `out` was set, 0 if the function should return now.
  */
 int argUnit(sqlite3_context *context, sqlite3_value *value,
-            const char *const *names, int count, Unit *out) {
+            const UnitSet *units, Unit *out) {
   int type = sqlite3_value_type(value);
   if (type == SQLITE_NULL) {
     return 0;
   }
   if (type == SQLITE_TEXT) {
     const char *text = (const char *)sqlite3_value_text(value);
-    for (int i = 0; text && i < count; i++) {
-      if (strcmp(text, names[i]) == 0) {
+    for (int i = 0; text && i < units->count; i++) {
+      if (strcmp(text, units->names[i]) == 0) {
         *out = (Unit)i;
         return 1;
       }
     }
   }
-  char *message =
-      count == UNIT_COUNT
-          ? sqlite3_mprintf("unit must be '%s', '%s' or '%s'", names[0],
-                            names[1], names[2])
-          : sqlite3_mprintf("unit must be '%s' or '%s'", names[0], names[1]);
-  if (message) {
-    resultError(context, message);
-    sqlite3_free(message);
-  } else {
-    sqlite3_result_error_nomem(context);
-  }
+  resultError(context, units->message);
   return 0;
 }
 
@@ -381,13 +378,13 @@ void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
 
 /** f(index, unit) giving an area or a length. */
 void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                        const char *const *unitNames,
+                        const UnitSet *units,
                         H3Error (*const functions[UNIT_COUNT])(H3Index,
                                                                double *)) {
   H3Index index;
   Unit unit;
   if (!argIndex(context, argv[0], &index) ||
-      !argUnit(context, argv[1], unitNames, UNIT_COUNT, &unit)) {
+      !argUnit(context, argv[1], units, &unit)) {
     return;
   }
   double out;
@@ -401,12 +398,12 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 
 /** f(res, unit) giving an average area or length. H3 has no radians form. */
 void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                      const char *const *unitNames,
+                      const UnitSet *units,
                       H3Error (*const functions[2])(int, double *)) {
   int res;
   Unit unit;
   if (!argInt(context, argv[0], &res) ||
-      !argUnit(context, argv[1], unitNames, 2, &unit)) {
+      !argUnit(context, argv[1], units, &unit)) {
     return;
   }
   double out;
