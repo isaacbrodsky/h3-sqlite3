@@ -17,8 +17,10 @@ SQLITE_EXTENSION_INIT1
  * - A NULL argument gives a NULL result. SQLite returns NULL when a function
  *   returns without setting a result, so the arg* helpers below report a NULL
  *   argument by returning 0 without setting anything.
- * - H3 indexes are accepted as INTEGER or as hexadecimal TEXT, and are always
- *   returned as INTEGER.
+ * - H3 indexes are accepted as INTEGER or as hexadecimal TEXT. A function that
+ *   is given an index and returns one returns it in the form it was given.
+ *   Functions that create an index from other values return INTEGER, and have
+ *   a variant with a `_string` suffix that returns TEXT.
  * - Latitude and longitude are in degrees.
  * - Errors are reported as "<sql function name>: <message>". The name comes
  *   from the user data pointer given at registration.
@@ -55,6 +57,30 @@ static void resultH3Error(sqlite3_context *context, H3Error err) {
 /** Set the result of the SQL function call to an H3 index. */
 static void resultIndex(sqlite3_context *context, H3Index index) {
   sqlite3_result_int64(context, (sqlite3_int64)index);
+}
+
+/** Set the result of the SQL function call to an H3 index as TEXT. */
+static void resultIndexText(sqlite3_context *context, H3Index index) {
+  char out[17] = {0};
+  H3Error err = h3ToString(index, out, sizeof(out));
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
+}
+
+/**
+ * Set the result of the SQL function call to an H3 index, in the same form as
+ * the index argument `like`: TEXT if that was TEXT, otherwise INTEGER.
+ */
+static void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
+                            H3Index index) {
+  if (sqlite3_value_type(like) == SQLITE_TEXT) {
+    resultIndexText(context, index);
+  } else {
+    resultIndex(context, index);
+  }
 }
 
 /**
@@ -307,7 +333,7 @@ static void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
   sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
 }
 
-/** f(index) giving an index. */
+/** f(index) giving an index in the same form. */
 static void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
                          H3Error (*function)(H3Index, H3Index *)) {
   H3Index index;
@@ -320,7 +346,7 @@ static void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 /**
@@ -347,7 +373,7 @@ static void indexIntToIndex(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 /** f(index) giving an int, including 0 or 1 for a predicate. */
@@ -432,9 +458,9 @@ static void resToMeasure(sqlite3_context *context, sqlite3_value **argv,
 
 /* Indexing */
 
-static void sql_latLngToCell(sqlite3_context *context, int argc,
-                             sqlite3_value **argv) {
-  assert(argc == 3);
+/** The cell containing a point, as INTEGER or as TEXT. */
+static void latLngToCellResult(sqlite3_context *context, sqlite3_value **argv,
+                               int asText) {
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -448,7 +474,23 @@ static void sql_latLngToCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  if (asText) {
+    resultIndexText(context, out);
+  } else {
+    resultIndex(context, out);
+  }
+}
+
+static void sql_latLngToCell(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  assert(argc == 3);
+  latLngToCellResult(context, argv, 0);
+}
+
+static void sql_latLngToCellString(sqlite3_context *context, int argc,
+                                   sqlite3_value **argv) {
+  assert(argc == 3);
+  latLngToCellResult(context, argv, 1);
 }
 
 static void sql_cellToLat(sqlite3_context *context, int argc,
@@ -511,8 +553,8 @@ static void sql_getIndexDigit(sqlite3_context *context, int argc,
  * h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one
  * digit argument for each resolution from 1 to res.
  */
-static void sql_constructCell(sqlite3_context *context, int argc,
-                              sqlite3_value **argv) {
+static void constructCellResult(sqlite3_context *context, int argc,
+                                sqlite3_value **argv, int asText) {
   int res, baseCellNumber;
   int digits[H3EXT_MAX_RES] = {0};
   if (argc < 2) {
@@ -543,10 +585,24 @@ static void sql_constructCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  if (asText) {
+    resultIndexText(context, out);
+  } else {
+    resultIndex(context, out);
+  }
 }
 
-/** Also accepts an INTEGER, which is returned unchanged. */
+static void sql_constructCell(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  constructCellResult(context, argc, argv, 0);
+}
+
+static void sql_constructCellString(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  constructCellResult(context, argc, argv, 1);
+}
+
+/** Always returns INTEGER. Also accepts an INTEGER, returned unchanged. */
 static void sql_stringToH3(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
@@ -557,7 +613,7 @@ static void sql_stringToH3(sqlite3_context *context, int argc,
   resultIndex(context, index);
 }
 
-/** Also accepts TEXT, which is returned in lower case. */
+/** Always returns TEXT. Also accepts TEXT, returned in lower case. */
 static void sql_h3ToString(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
@@ -565,13 +621,7 @@ static void sql_h3ToString(sqlite3_context *context, int argc,
   if (!argIndex(context, argv[0], &index)) {
     return;
   }
-  char out[17] = {0};
-  H3Error err = h3ToString(index, out, sizeof(out));
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
+  resultIndexText(context, index);
 }
 
 static void sql_isValidCell(sqlite3_context *context, int argc,
@@ -688,7 +738,7 @@ static void sql_childPosToCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[1], out);
 }
 
 /* Traversal */
@@ -771,7 +821,7 @@ static void sql_localIjToCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 /* Directed edges */
@@ -790,7 +840,7 @@ static void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 static void sql_isValidDirectedEdge(sqlite3_context *context, int argc,
@@ -1012,6 +1062,7 @@ typedef struct {
 static const H3ExtFunction h3extFunctions[] = {
     // Indexing
     {"h3_latlng_to_cell", sql_latLngToCell, 3, 0},
+    {"h3_latlng_to_cell_string", sql_latLngToCellString, 3, 0},
     {"h3_cell_to_lat", sql_cellToLat, 1, 0},
     {"h3_cell_to_lng", sql_cellToLng, 1, 0},
     {"h3_cell_to_boundary_wkt", sql_cellToBoundaryWkt, 1, 0},
@@ -1022,6 +1073,7 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_get_base_cell_number", sql_getBaseCellNumber, 1, 0},
     {"h3_get_index_digit", sql_getIndexDigit, 2, 0},
     {"h3_construct_cell", sql_constructCell, -1, 0},
+    {"h3_construct_cell_string", sql_constructCellString, -1, 0},
     {"h3_string_to_h3", sql_stringToH3, 1, 0},
     {"h3_h3_to_string", sql_h3ToString, 1, 0},
     {"h3_is_valid_cell", sql_isValidCell, 1, 0},
