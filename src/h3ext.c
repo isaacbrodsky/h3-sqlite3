@@ -60,18 +60,8 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_cell_to_parent", sql_cellToParent, 2, 0},
 };
 
-/*
- * The entry point is the only symbol the extension exports. The functions the
- * source files share with each other are hidden by the build.
- */
-#ifdef _WIN32
-#define H3EXT_EXPORT __declspec(dllexport)
-#else
-#define H3EXT_EXPORT __attribute__((visibility("default")))
-#endif
-
-H3EXT_EXPORT int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
-                                   const sqlite3_api_routines *pApi) {
+int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
+                      const sqlite3_api_routines *pApi) {
   SQLITE_EXTENSION_INIT2(pApi);
   (void)pzErrMsg; /* Unused parameter */
   int count = sizeof(h3extFunctions) / sizeof(h3extFunctions[0]);
