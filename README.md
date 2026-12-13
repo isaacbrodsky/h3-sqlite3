@@ -123,8 +123,8 @@ Note: averages do not support radians.
 | Function | Returns |
 | --- | --- |
 | `h3_get_num_cells(res)` | How many cells there are at a resolution |
-| `h3_res0_cell_count()` | How many resolution 0 cells there are, 122 |
-| `h3_pentagon_count()` | How many pentagons there are at each resolution, 12 |
+| `h3_res0_cell_count()` | How many resolution 0 cells there are, constant 122 |
+| `h3_pentagon_count()` | How many pentagons there are at each resolution, constant 12 |
 | `h3_degs_to_rads(degrees)`, `h3_rads_to_degs(radians)` | An angle converted between degrees and radians |
 
 # Conventions
