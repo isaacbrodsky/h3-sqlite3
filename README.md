@@ -37,7 +37,7 @@ You should see `8928308280fffff` as the output.
 * Latitude and longitude are in degrees, both as arguments and as results.
 * H3 indexes are SQLite `INTEGER` values. Use `h3_string_to_h3` and `h3_h3_to_string` to convert from and to the hexadecimal text form.
 * A function returns `NULL` if any of its arguments is `NULL`.
-* A function fails with the H3 library's error message when H3 reports an error, for example `Resolution argument was outside of acceptable range`.
+* H3 function calls that encounter an error will fail the query.
 
 # Implemented functions
 
