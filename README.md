@@ -22,8 +22,6 @@ make
 
 This downloads H3 and builds it into the extension. To build from an H3 source directory you already have, add `-DH3_SOURCE_DIR=/path/to/h3` to the `cmake` command.
 
-The source should be formatted with `clang-format` 23.
-
 # Example
 
 Install `sqlite3` on Debian like systems and run `sqlite3` from the build directory.
@@ -178,6 +176,8 @@ To run the tests under a memory or undefined behavior checker, add one of these 
 * `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
 * `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
 * `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
+
+The source should be formatted with `clang-format` 23.
 
 # License
 
