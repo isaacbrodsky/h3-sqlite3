@@ -137,3 +137,9 @@ select h3_latlng_to_cell_string('north', 0, 0) -- expect: h3_latlng_to_cell_stri
 select h3_construct_cell_string(0) -- expect: h3_construct_cell_string: expected a resolution, a base cell number and one digit for each resolution
 select h3_construct_cell_string(0, 122) -- expect: h3_construct_cell_string: Base cell number was outside of acceptable range
 select h3_construct_cell_string(2, 0, 1) -- expect: h3_construct_cell_string: expected one digit for each resolution
+
+-- Loading
+
+-- Functions cannot be replaced while a statement is running, so loading the
+-- extension again from a statement fails.
+select load_extension('./libh3ext') -- expect: error during initialization
