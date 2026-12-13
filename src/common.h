@@ -29,6 +29,9 @@ SQLITE_EXTENSION_INIT3
  *   from the user data pointer given at registration.
  */
 
+/** The finest H3 resolution. */
+#define H3EXT_MAX_RES 15
+
 /** Result of reading an H3 index from an SQL value. */
 typedef enum {
   INDEX_OK,       /**< The value held an index */
@@ -36,6 +39,12 @@ typedef enum {
   INDEX_BAD_TEXT, /**< The value was TEXT but not 1 to 16 hex digits */
   INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
 } IndexStatus;
+
+/** Shape of the geometry that a boundary is written as. */
+typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
+
+/** Text format that a boundary is written in. */
+typedef enum { FORMAT_WKT, FORMAT_GEOJSON } GeometryFormat;
 
 /* Each function is documented where it is defined, in common.c. */
 
@@ -47,5 +56,19 @@ IndexStatus indexFromValue(sqlite3_value *value, H3Index *out);
 int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out);
 int argInt(sqlite3_context *context, sqlite3_value *value, int *out);
 int argDouble(sqlite3_context *context, sqlite3_value *value, double *out);
+void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
+                    GeometryType type, GeometryFormat format);
+void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, LatLng *), int wantLng);
+void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, int, H3Index *),
+                     int inferOffset);
+void indexToInt(sqlite3_context *context, sqlite3_value **argv,
+                int (*function)(H3Index));
+void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                  int (*function)(H3Index));
+void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, CellBoundary *),
+                     GeometryType type, GeometryFormat format);
 
 #endif

@@ -33,6 +33,41 @@ select printf('%x', h3_latlng_to_cell(37.7759, -122.4180, 9));
 
 You should see `8928308280fffff` as the output.
 
+# Functions
+
+Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case with an `h3_` prefix. `cell`, `edge` and `vertex` arguments are H3 indexes.
+
+## Indexing
+
+| Function | Returns |
+| --- | --- |
+| `h3_latlng_to_cell(lat, lng, res)` | The cell containing a point |
+| `h3_cell_to_lat(cell)`, `h3_cell_to_lng(cell)` | The center of a cell |
+| `h3_cell_to_boundary_wkt(cell)` | The outline of a cell as a WKT `POLYGON` |
+| `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
+
+## Inspection
+
+| Function | Returns |
+| --- | --- |
+| `h3_get_resolution(cell)` | The resolution of an index, 0 to 15 |
+| `h3_get_base_cell_number(cell)` | The base cell number of an index, 0 to 121 |
+| `h3_get_index_digit(cell, res)` | The digit of an index at a resolution, 0 to 7 |
+| `h3_construct_cell(res, base_cell, digit, ...)` | The cell with these components, given one digit for each resolution from 1 to `res` |
+| `h3_string_to_h3(text)` | An index as an `INTEGER` |
+| `h3_h3_to_string(index)` | An index as hexadecimal `TEXT` |
+| `h3_is_valid_cell(cell)` | 1 if the value is a valid cell, otherwise 0 |
+| `h3_is_valid_index(index)` | 1 if the value is a valid cell, directed edge or vertex, otherwise 0 |
+| `h3_is_res_class_iii(cell)` | 1 if the cell's resolution has Class III orientation |
+| `h3_is_pentagon(cell)` | 1 if the cell is a pentagon |
+| `h3_max_face_count(cell)` | The most icosahedron faces the cell can intersect |
+
+## Hierarchy
+
+| Function | Returns |
+| --- | --- |
+| `h3_cell_to_parent(cell [, res])` | The ancestor of a cell at a coarser resolution |
+
 # Conventions
 
 * Latitude and longitude are in degrees, both as arguments and as results.
@@ -41,23 +76,22 @@ You should see `8928308280fffff` as the output.
 * H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example `h3_latlng_to_cell: Resolution argument was outside of acceptable range`.
 * As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use `h3_is_valid_cell` to check.
 
-# Implemented functions
+## Geometry output
 
-* h3_latlng_to_cell
-* h3_cell_to_lat
-* h3_cell_to_lng
-* h3_cell_to_parent
-* h3_get_resolution
-* h3_get_base_cell_number
-* h3_string_to_h3
-* h3_h3_to_string
-* h3_is_valid_cell
-* h3_is_res_class_iii
-* h3_is_pentagon
+WKT and GeoJSON coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.
+
+A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON `Feature` with a geometry object rather than a string:
+
+```sqlite
+select json_object(
+  'type', 'Feature',
+  'geometry', h3_cell_to_boundary_geojson(cell),
+  'properties', json_object('cell', h3_h3_to_string(cell)));
+```
 
 # TODO
 
-* All H3 functions supported
+* H3 functions that return several rows, as table-valued functions
 * Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
 
 # Test
