@@ -111,11 +111,11 @@ find_package(SQLite3 REQUIRED)
 add_library(h3ext SHARED ${LIB_SOURCE_FILES})
 # Only the SQLite headers are needed: a loadable extension calls SQLite through
 # the function table it is handed, so it does not link against libsqlite3.
+target_include_directories(h3ext PRIVATE ${SQLite3_INCLUDE_DIRS})
+target_link_libraries(h3ext PRIVATE h3_vendored)
 # The source files share functions with each other that are not for export.
 # The entry point is marked for export in the source.
 set_target_properties(h3ext PROPERTIES C_VISIBILITY_PRESET hidden)
-target_include_directories(h3ext PRIVATE ${SQLite3_INCLUDE_DIRS})
-target_link_libraries(h3ext PRIVATE h3_vendored)
 if(UNIX)
     target_link_libraries(h3ext PRIVATE m)
 endif()
