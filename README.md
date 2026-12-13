@@ -105,7 +105,12 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 
 ## Measurement
 
-The `unit` argument is required. It is `'km'`, `'m'` or `'rads'` for a length, and `'km2'`, `'m2'` or `'rads2'` for an area. The averages do not have a radians form.
+The `unit` argument is required.
+
+* Length units: `'km'`, `'m'` or `'rads'`
+* Area units: `'km2'`, `'m2'` or `'rads2'`
+
+Note: averages do not support radians.
 
 | Function | Returns |
 | --- | --- |
