@@ -375,8 +375,8 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /**
- * f(res) giving an average area or length, where f is chosen by the unit. H3
- * has no radians form.
+ * f(res) giving an average area or length, where f is chosen by the unit.
+ * Averages do not have radians support.
  */
 void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
                       const UnitSet *units, H3Error (*km)(int, double *),
