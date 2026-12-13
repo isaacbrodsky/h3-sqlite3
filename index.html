@@ -199,7 +199,44 @@ Vertexes</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_is_valid_vertex(vertex)</span>  </td><td class="markdownTableBodyNone">1 if the value is a valid vertex, otherwise 0  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+Measurement</h2>
+<ul>
+<li>Length units: <span class="tt">'km'</span>, <span class="tt">'m'</span> or <span class="tt">'rads'</span></li>
+<li>Area units: <span class="tt">'km2'</span>, <span class="tt">'m2'</span> or <span class="tt">'rads2'</span></li>
+</ul>
+<p>Note: averages do not support radians.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_area(cell, unit)</span>  </td><td class="markdownTableBodyNone">The area of a cell  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_edge_length(edge, unit)</span>  </td><td class="markdownTableBodyNone">The length of a directed edge  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_hexagon_area_avg(res, unit)</span>  </td><td class="markdownTableBodyNone">The average area of a hexagon at a resolution  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_hexagon_edge_length_avg(res, unit)</span>  </td><td class="markdownTableBodyNone">The average edge length of a hexagon at a resolution  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_great_circle_distance(lat1, lng1, lat2, lng2, unit)</span>  </td><td class="markdownTableBodyNone">The distance between two points  </td></tr>
+</table>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+Miscellaneous</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_num_cells(res)</span>  </td><td class="markdownTableBodyNone">How many cells there are at a resolution  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_res0_cell_count()</span>  </td><td class="markdownTableBodyNone">How many resolution 0 cells there are, constant 122  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_pentagon_count()</span>  </td><td class="markdownTableBodyNone">How many pentagons there are at each resolution, constant 12  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_degs_to_rads(degrees)</span>  </td><td class="markdownTableBodyNone">An angle in degrees converted to radians  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_rads_to_degs(radians)</span>  </td><td class="markdownTableBodyNone">An angle in radians converted to degrees  </td></tr>
+</table>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 Conventions</h1>
 <ul>
 <li>Latitude and longitude are in degrees, both as arguments and as results.</li>
@@ -208,7 +245,7 @@ Conventions</h1>
 <li>H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example <span class="tt">h3_latlng_to_cell: Resolution argument was outside of acceptable range</span>.</li>
 <li>As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use <span class="tt">h3_is_valid_cell</span> to check.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Geometry output</h2>
 <p>WKT and GeoJSON coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.</p>
 <p>A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON <span class="tt">Feature</span> with a geometry object rather than a string:</p>
@@ -216,13 +253,13 @@ Geometry output</h2>
 <div class="line">  <span class="stringliteral">&#39;type&#39;</span>, <span class="stringliteral">&#39;Feature&#39;</span>,</div>
 <div class="line">  <span class="stringliteral">&#39;geometry&#39;</span>, h3_cell_to_boundary_geojson(cell),</div>
 <div class="line">  <span class="stringliteral">&#39;properties&#39;</span>, json_object(<span class="stringliteral">&#39;cell&#39;</span>, h3_h3_to_string(cell)));</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 TODO</h1>
 <ul>
 <li>H3 functions that return several rows, as table-valued functions</li>
 <li>Support for <a href="https://www.gaia-gis.it/fossil/libspatialite/index">Spatialite</a></li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 Test</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
 <div class="fragment"><div class="line">ctest --output-on-failure</div>
@@ -237,7 +274,7 @@ Test</h1>
 <li><span class="tt">-DENABLE_VALGRIND=ON</span> runs <span class="tt">sqlite3</span> under Valgrind, which also checks for leaks.</li>
 </ul>
 <p>The source should be formatted with <span class="tt">clang-format</span> 23.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 License</h1>
 <p>Copyright 2022, 2026 Isaac Brodsky. Licensed under the <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE">Apache 2 License</a>.</p>
 <p>H3 Copyright 2016 Uber Technologies, Inc.</p>

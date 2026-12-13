@@ -1,17 +1,21 @@
 <map id="src/functions.h" name="src/functions.h">
-<area shape="rect" id="Node000001" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="430,5,546,33"/>
+<area shape="rect" id="Node000001" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="572,5,688,33"/>
 <area shape="rect" id="Node000002" href="$directed_edges_8c.html" title="SQL functions for directed edges." alt="" coords="5,81,153,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="415,36,153,83,152,78,415,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="556,32,165,84,153,85,153,80,164,78,555,27"/>
 <area shape="rect" id="Node000003" href="$h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="177,81,269,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="429,37,270,83,269,78,424,38"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="558,34,282,84,270,86,269,81,281,78,554,31"/>
 <area shape="rect" id="Node000004" href="$hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="294,81,408,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="453,40,376,83,374,78,448,41"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="568,37,401,83,400,78,563,38"/>
 <area shape="rect" id="Node000005" href="$indexing_8c.html" title="SQL functions for indexing: points, cells and cell boundaries." alt="" coords="433,81,544,109"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="490,47,490,82,486,79,486,51"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="594,40,514,83,513,78,588,41"/>
 <area shape="rect" id="Node000006" href="$inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="568,81,691,109"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="528,38,607,81,602,80,526,43"/>
-<area shape="rect" id="Node000007" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="714,81,828,109"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="554,35,723,80,718,80,553,40"/>
-<area shape="rect" id="Node000008" href="$vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="851,81,963,109"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="562,30,841,78,854,83,848,83,840,84,562,35"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="632,47,632,82,628,79,628,51"/>
+<area shape="rect" id="Node000007" href="$measurement_8c.html" title="SQL functions for measurement: areas, lengths and distances." alt="" coords="715,81,862,109"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="672,37,763,81,758,80,671,42"/>
+<area shape="rect" id="Node000008" href="$miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="886,81,1035,109"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="703,34,904,80,898,80,703,39"/>
+<area shape="rect" id="Node000009" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="1060,81,1173,109"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="703,28,1047,78,1062,83,1057,83,1047,84,703,33"/>
+<area shape="rect" id="Node000010" href="$vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="1197,81,1308,109"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="703,24,920,45,1186,78,1199,83,1193,82,1185,84,920,50,703,29"/>
 </map>

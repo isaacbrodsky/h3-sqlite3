@@ -99,21 +99,25 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="functions_8h__dep__incl.png" border="0" usemap="#asrc_2functions_8hdep" loading="lazy" alt=""/></div>
 <map name="asrc_2functions_8hdep" id="asrc_2functions_8hdep">
-<area shape="rect" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="430,5,546,33"/>
+<area shape="rect" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="572,5,688,33"/>
 <area shape="rect" href="directed_edges_8c.html" title="SQL functions for directed edges." alt="" coords="5,81,153,109"/>
-<area shape="poly" title=" " alt="" coords="415,36,153,83,152,78,415,31"/>
+<area shape="poly" title=" " alt="" coords="556,32,165,84,153,85,153,80,164,78,555,27"/>
 <area shape="rect" href="h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="177,81,269,109"/>
-<area shape="poly" title=" " alt="" coords="429,37,270,83,269,78,424,38"/>
+<area shape="poly" title=" " alt="" coords="558,34,282,84,270,86,269,81,281,78,554,31"/>
 <area shape="rect" href="hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="294,81,408,109"/>
-<area shape="poly" title=" " alt="" coords="453,40,376,83,374,78,448,41"/>
+<area shape="poly" title=" " alt="" coords="568,37,401,83,400,78,563,38"/>
 <area shape="rect" href="indexing_8c.html" title="SQL functions for indexing: points, cells and cell boundaries." alt="" coords="433,81,544,109"/>
-<area shape="poly" title=" " alt="" coords="490,47,490,82,486,79,486,51"/>
+<area shape="poly" title=" " alt="" coords="594,40,514,83,513,78,588,41"/>
 <area shape="rect" href="inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="568,81,691,109"/>
-<area shape="poly" title=" " alt="" coords="528,38,607,81,602,80,526,43"/>
-<area shape="rect" href="traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="714,81,828,109"/>
-<area shape="poly" title=" " alt="" coords="554,35,723,80,718,80,553,40"/>
-<area shape="rect" href="vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="851,81,963,109"/>
-<area shape="poly" title=" " alt="" coords="562,30,841,78,854,83,848,83,840,84,562,35"/>
+<area shape="poly" title=" " alt="" coords="632,47,632,82,628,79,628,51"/>
+<area shape="rect" href="measurement_8c.html" title="SQL functions for measurement: areas, lengths and distances." alt="" coords="715,81,862,109"/>
+<area shape="poly" title=" " alt="" coords="672,37,763,81,758,80,671,42"/>
+<area shape="rect" href="miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="886,81,1035,109"/>
+<area shape="poly" title=" " alt="" coords="703,34,904,80,898,80,703,39"/>
+<area shape="rect" href="traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="1060,81,1173,109"/>
+<area shape="poly" title=" " alt="" coords="703,28,1047,78,1062,83,1057,83,1047,84,703,33"/>
+<area shape="rect" href="vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="1197,81,1308,109"/>
+<area shape="poly" title=" " alt="" coords="703,24,920,45,1186,78,1199,83,1193,82,1185,84,920,50,703,29"/>
 </map>
 </div>
 </div>
@@ -158,6 +162,16 @@ Functions</h2></td></tr>
 <tr class="memitem:a3ec5ef1debcf020661d3acbc8ca21d55" id="r_a3ec5ef1debcf020661d3acbc8ca21d55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ec5ef1debcf020661d3acbc8ca21d55">sql_vertexToLat</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ae35fef129196b0558fab46c8d26bdf70" id="r_ae35fef129196b0558fab46c8d26bdf70"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae35fef129196b0558fab46c8d26bdf70">sql_vertexToLng</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a8add497fd5d5f43e72270b9f05c1a88b" id="r_a8add497fd5d5f43e72270b9f05c1a88b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8add497fd5d5f43e72270b9f05c1a88b">sql_isValidVertex</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a3392e6e39be0fe5bba1b032661b09975" id="r_a3392e6e39be0fe5bba1b032661b09975"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3392e6e39be0fe5bba1b032661b09975">sql_cellArea</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:af50844776883c7662b5967d9b581d349" id="r_af50844776883c7662b5967d9b581d349"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af50844776883c7662b5967d9b581d349">sql_edgeLength</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ad767d27e298c57ff735b2810ee4c05a1" id="r_ad767d27e298c57ff735b2810ee4c05a1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad767d27e298c57ff735b2810ee4c05a1">sql_getHexagonAreaAvg</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ac6bdad900a25251188a08dce3c92003e" id="r_ac6bdad900a25251188a08dce3c92003e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6bdad900a25251188a08dce3c92003e">sql_getHexagonEdgeLengthAvg</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a7751ee0520689dd357097993d155b1d6" id="r_a7751ee0520689dd357097993d155b1d6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7751ee0520689dd357097993d155b1d6">sql_greatCircleDistance</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ac52cdcafcc892c0545e4ed94f977350f" id="r_ac52cdcafcc892c0545e4ed94f977350f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac52cdcafcc892c0545e4ed94f977350f">sql_getNumCells</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:af59a3e11127857fd8f31b613f187ba9d" id="r_af59a3e11127857fd8f31b613f187ba9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af59a3e11127857fd8f31b613f187ba9d">sql_res0CellCount</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:acf5443534277dbed2af011a61ff95a55" id="r_acf5443534277dbed2af011a61ff95a55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf5443534277dbed2af011a61ff95a55">sql_pentagonCount</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a54cb12763901f52dae1207f8a87fba77" id="r_a54cb12763901f52dae1207f8a87fba77"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54cb12763901f52dae1207f8a87fba77">sql_degsToRads</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a938d65555147f2baa0752586f5fa017f" id="r_a938d65555147f2baa0752586f5fa017f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938d65555147f2baa0752586f5fa017f">sql_radsToDegs</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a201f4fe1f96c02e0f8ce3caf6353eb2b" name="a201f4fe1f96c02e0f8ce3caf6353eb2b"></a>
@@ -185,6 +199,35 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a3392e6e39be0fe5bba1b032661b09975" name="a3392e6e39be0fe5bba1b032661b09975"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3392e6e39be0fe5bba1b032661b09975">&#9670;&#160;</a></span>sql_cellArea()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellArea </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_cell_area(cell, unit), where unit is 'km2', 'm2' or 'rads2'. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a570432be552df8c84f0cc192bfc9b354">AREA_UNITS</a>, and <a class="el" href="common_8c.html#a0e5212cc6dcbf8026b2b7c0b4af71d02">tmplIndexToMeasure()</a>.</p>
 
 </div>
 </div>
@@ -580,6 +623,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a54cb12763901f52dae1207f8a87fba77" name="a54cb12763901f52dae1207f8a87fba77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54cb12763901f52dae1207f8a87fba77">&#9670;&#160;</a></span>sql_degsToRads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_degsToRads </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>.</p>
+
+</div>
+</div>
 <a id="a376fc497687d682a4a58d9ddaf4cf880" name="a376fc497687d682a4a58d9ddaf4cf880"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a376fc497687d682a4a58d9ddaf4cf880">&#9670;&#160;</a></span>sql_directedEdgeToBoundaryGeoJson()</h2>
 
@@ -633,6 +704,35 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a2fa4038643f256aa1e931ba11fbfc193">GEOMETRY_LINESTRING</a>, and <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
+
+</div>
+</div>
+<a id="af50844776883c7662b5967d9b581d349" name="af50844776883c7662b5967d9b581d349"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af50844776883c7662b5967d9b581d349">&#9670;&#160;</a></span>sql_edgeLength()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_edgeLength </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_edge_length(edge, unit), where unit is 'km', 'm' or 'rads'. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#ac7c776c7cb7f1f97613bf873d2dcbd41">LENGTH_UNITS</a>, and <a class="el" href="common_8c.html#a0e5212cc6dcbf8026b2b7c0b4af71d02">tmplIndexToMeasure()</a>.</p>
 
 </div>
 </div>
@@ -720,6 +820,64 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad767d27e298c57ff735b2810ee4c05a1" name="ad767d27e298c57ff735b2810ee4c05a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad767d27e298c57ff735b2810ee4c05a1">&#9670;&#160;</a></span>sql_getHexagonAreaAvg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_getHexagonAreaAvg </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_get_hexagon_area_avg(res, unit), where unit is 'km2' or 'm2'. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a81a1177be686dabef5fe6e624ce398cf">AREA_UNITS_NO_RADS</a>, and <a class="el" href="common_8c.html#af15c9bbbc7b82f751f0b7beed61f82e6">tmplResToMeasure()</a>.</p>
+
+</div>
+</div>
+<a id="ac6bdad900a25251188a08dce3c92003e" name="ac6bdad900a25251188a08dce3c92003e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6bdad900a25251188a08dce3c92003e">&#9670;&#160;</a></span>sql_getHexagonEdgeLengthAvg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_getHexagonEdgeLengthAvg </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_get_hexagon_edge_length_avg(res, unit), where unit is 'km' or 'm'. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a21937983a52d1490bc3d53748fdc5dd4">LENGTH_UNITS_NO_RADS</a>, and <a class="el" href="common_8c.html#af15c9bbbc7b82f751f0b7beed61f82e6">tmplResToMeasure()</a>.</p>
+
+</div>
+</div>
 <a id="a88e2f15300430b640c6ab3713567a367" name="a88e2f15300430b640c6ab3713567a367"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a88e2f15300430b640c6ab3713567a367">&#9670;&#160;</a></span>sql_getIndexDigit()</h2>
 
@@ -748,6 +906,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ac52cdcafcc892c0545e4ed94f977350f" name="ac52cdcafcc892c0545e4ed94f977350f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac52cdcafcc892c0545e4ed94f977350f">&#9670;&#160;</a></span>sql_getNumCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_getNumCells </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+
+</div>
+</div>
 <a id="aba799802eb32dfcbf0f24029f30810e2" name="aba799802eb32dfcbf0f24029f30810e2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aba799802eb32dfcbf0f24029f30810e2">&#9670;&#160;</a></span>sql_getResolution()</h2>
 
@@ -773,6 +959,35 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8c.html#afe72f23ef9cb2577b6ca9d5fe92871d6">tmplIndexToInt()</a>.</p>
+
+</div>
+</div>
+<a id="a7751ee0520689dd357097993d155b1d6" name="a7751ee0520689dd357097993d155b1d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7751ee0520689dd357097993d155b1d6">&#9670;&#160;</a></span>sql_greatCircleDistance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_greatCircleDistance </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_great_circle_distance(lat1, lng1, lat2, lng2, unit), where the coordinates are in degrees and unit is 'km', 'm' or 'rads'. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>, <a class="el" href="common_8c.html#a3e0e3e389af70cbaac734c7d6c8c844d">argUnit()</a>, <a class="el" href="common_8c.html#ac7c776c7cb7f1f97613bf873d2dcbd41">LENGTH_UNITS</a>, <a class="el" href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda314fd6c28cbf8b3ef34f7bc34ae7da20">UNIT_KM</a>, and <a class="el" href="common_8h.html#abceb2331ad056e3c5ad27894199a49edafe006d08c29151b50b918e9a43cc06f1">UNIT_M</a>.</p>
 
 </div>
 </div>
@@ -1082,6 +1297,86 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="acf5443534277dbed2af011a61ff95a55" name="acf5443534277dbed2af011a61ff95a55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf5443534277dbed2af011a61ff95a55">&#9670;&#160;</a></span>sql_pentagonCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_pentagonCount </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a938d65555147f2baa0752586f5fa017f" name="a938d65555147f2baa0752586f5fa017f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a938d65555147f2baa0752586f5fa017f">&#9670;&#160;</a></span>sql_radsToDegs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_radsToDegs </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>.</p>
+
+</div>
+</div>
+<a id="af59a3e11127857fd8f31b613f187ba9d" name="af59a3e11127857fd8f31b613f187ba9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af59a3e11127857fd8f31b613f187ba9d">&#9670;&#160;</a></span>sql_res0CellCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_res0CellCount </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

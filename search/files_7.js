@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['vertexes_2ec_0',['vertexes.c',['../vertexes_8c.html',1,'']]]
+  ['traversal_2ec_0',['traversal.c',['../traversal_8c.html',1,'']]]
 ];
