@@ -103,8 +103,6 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 
 ## Measurement
 
-The `unit` argument is required.
-
 * Length units: `'km'`, `'m'` or `'rads'`
 * Area units: `'km2'`, `'m2'` or `'rads2'`
 
