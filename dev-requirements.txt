@@ -1,0 +1,5 @@
+# Development tools, pinned so that contributors and CI use the same versions.
+# Install with: pip install -r dev-requirements.txt
+# Python is optional: clang-format of the same major version from another
+# source, such as a clang-format-23 package, works as well.
+clang-format==23.1.5
