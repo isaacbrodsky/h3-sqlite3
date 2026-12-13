@@ -5,6 +5,9 @@
 --
 -- Statements that are expected to fail are in errors.sql.
 --
+-- SQLite's math functions, such as pi(), are a build option that some
+-- sqlite3 shells are built without, so the tests do not use them.
+--
 -- Each test inserts a row of (name, actual, expected). A statement that fails
 -- outright stops the run because of -bail. Mismatches are all listed at the
 -- end, and the final statement fails if there were any.
@@ -209,7 +212,7 @@ insert into results values
   ('get_hexagon_edge_length_avg null unit', h3_get_hexagon_edge_length_avg(9, null), null),
   ('great_circle_distance km', round(h3_great_circle_distance(0, 0, 0, 90, 'km'), 6), 10007.554678),
   ('great_circle_distance m', round(h3_great_circle_distance(0, 0, 0, 90, 'm'), 3), 10007554.678),
-  ('great_circle_distance rads', round(h3_great_circle_distance(0, 0, 0, 90, 'rads'), 9), round(pi() / 2, 9)),
+  ('great_circle_distance rads', round(h3_great_circle_distance(0, 0, 0, 90, 'rads'), 9), round(3.141592653589793 / 2, 9)),
   ('great_circle_distance null lat', h3_great_circle_distance(0, 0, null, 90, 'km'), null),
   ('great_circle_distance null unit', h3_great_circle_distance(0, 0, 0, 90, null), null);
 
@@ -220,9 +223,9 @@ insert into results values
   ('get_num_cells null', h3_get_num_cells(null), null),
   ('res0_cell_count', h3_res0_cell_count(), 122),
   ('pentagon_count', h3_pentagon_count(), 12),
-  ('degs_to_rads', round(h3_degs_to_rads(180), 9), round(pi(), 9)),
+  ('degs_to_rads', round(h3_degs_to_rads(180), 9), round(3.141592653589793, 9)),
   ('degs_to_rads null', h3_degs_to_rads(null), null),
-  ('rads_to_degs', h3_rads_to_degs(pi()), 180.0),
+  ('rads_to_degs', h3_rads_to_degs(3.141592653589793), 180.0),
   ('rads_to_degs null', h3_rads_to_degs(null), null);
 
 .mode list
