@@ -11,7 +11,7 @@
 #
 # Run from the directory that holds the extension:
 #
-#   cmake -DSQLITE3_EXECUTABLE=sqlite3 -DERRORS_FILE=errors.sql \
+#   cmake -DSQLITE3_EXECUTABLE=sqlite3 -DERRORS_FILE=errors/hierarchy.sql \
 #       -P run_error_tests.cmake
 #
 # TEST_WRAPPER is an optional command to run sqlite3 under, such as valgrind.
