@@ -54,7 +54,7 @@ You should see `8928308280fffff` as the output.
 * Latitude and longitude are in degrees, both as arguments and as results.
 * H3 indexes are accepted as `INTEGER` or as hexadecimal `TEXT`, such as `'8928308280fffff'`, and are always returned as `INTEGER`. Use `h3_h3_to_string` to get the text form.
 * A function returns `NULL` if any of its arguments is `NULL`.
-* A function fails when H3 reports an error or an argument has the wrong type. The message starts with the function's name, for example `h3_latlng_to_cell: Resolution argument was outside of acceptable range`.
+* H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example `h3_latlng_to_cell: Resolution argument was outside of acceptable range`.
 * As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use `h3_is_valid_cell` to check.
 
 # Implemented functions
