@@ -13,6 +13,10 @@
 #
 #   cmake -DSQLITE3_EXECUTABLE=sqlite3 -DERRORS_FILE=errors.sql \
 #       -P run_error_tests.cmake
+#
+# TEST_WRAPPER is an optional command to run sqlite3 under, such as valgrind.
+# sqlite3 exits with 1 when a statement fails. Any other result, such as the
+# exit code of a wrapper that found a memory error, or a crash, is a failure.
 
 file(STRINGS "${ERRORS_FILE}" lines)
 set(count 0)
@@ -31,7 +35,8 @@ foreach(line IN LISTS lines)
     set(expected "${CMAKE_MATCH_2}")
     math(EXPR count "${count} + 1")
     execute_process(
-        COMMAND "${SQLITE3_EXECUTABLE}" :memory: ".load ./libh3ext" "${sql}"
+        COMMAND ${TEST_WRAPPER} "${SQLITE3_EXECUTABLE}" :memory:
+                ".load ./libh3ext" "${sql}"
         RESULT_VARIABLE result
         OUTPUT_VARIABLE output
         ERROR_VARIABLE error)
@@ -41,6 +46,9 @@ foreach(line IN LISTS lines)
     if(result EQUAL 0)
         math(EXPR failed "${failed} + 1")
         message("FAIL: ${sql}\n  did not fail, and returned: ${output}")
+    elseif(NOT result EQUAL 1)
+        math(EXPR failed "${failed} + 1")
+        message("FAIL: ${sql}\n  exited with: ${result}\n  ${error}")
     elseif(position EQUAL -1)
         math(EXPR failed "${failed} + 1")
         message("FAIL: ${sql}\n  got: ${error}\n  expected: ${expected}")

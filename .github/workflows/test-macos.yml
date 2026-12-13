@@ -1,0 +1,33 @@
+name: test-macos
+
+on:
+  push:
+    branches: [master, stable-*]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test Compile macOS
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # The sqlite3 that comes with macOS cannot load extensions
+      - name: Install dependencies
+        run: brew install sqlite
+
+      - name: Configure build
+        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF -DENABLE_LINTING=OFF -DSQLite3_ROOT="$(brew --prefix sqlite)" -DSQLITE3_EXECUTABLE="$(brew --prefix sqlite)/bin/sqlite3" .
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Tests
+        working-directory: build
+        run: ctest --output-on-failure

@@ -1,0 +1,43 @@
+name: coverage
+
+on:
+  push:
+    branches: [master, stable-*]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt-get install sqlite3 libsqlite3-dev lcov
+
+      - name: Configure build
+        run: cmake -Bbuild -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF -DENABLE_LINTING=OFF .
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Tests with coverage
+        run: cmake --build build --target coverage
+
+      - uses: codecov/codecov-action@v7
+        with:
+          files: build/coverage.cleaned.info
+          # Upload only that file, not the unfiltered report next to it
+          disable_search: true
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
