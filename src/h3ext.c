@@ -6,6 +6,7 @@
 #include "h3ext.h"
 #include "sqlite3ext.h"
 SQLITE_EXTENSION_INIT1
+#include <assert.h>
 #include <h3/h3api.h>
 #include <limits.h>
 
@@ -170,7 +171,7 @@ static int argDouble(sqlite3_context *context, sqlite3_value *value,
 
 static void sql_latLngToCell(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 3);
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -189,7 +190,7 @@ static void sql_latLngToCell(sqlite3_context *context, int argc,
 
 static void sql_cellToLat(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -205,7 +206,7 @@ static void sql_cellToLat(sqlite3_context *context, int argc,
 
 static void sql_cellToLng(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -222,6 +223,7 @@ static void sql_cellToLng(sqlite3_context *context, int argc,
 /** With one argument, the parent resolution is one coarser than the cell. */
 static void sql_cellToParent(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
+  assert(argc == 1 || argc == 2);
   H3Index index;
   int res;
   if (!argIndex(context, argv[0], &index)) {
@@ -243,7 +245,7 @@ static void sql_cellToParent(sqlite3_context *context, int argc,
 
 static void sql_getResolution(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -253,7 +255,7 @@ static void sql_getResolution(sqlite3_context *context, int argc,
 
 static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -267,7 +269,7 @@ static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
  */
 static void sql_isValidCell(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   IndexStatus status = indexFromValue(argv[0], &index);
   if (status == INDEX_NULL) {
@@ -279,7 +281,7 @@ static void sql_isValidCell(sqlite3_context *context, int argc,
 /** Also accepts an INTEGER, which is returned unchanged. */
 static void sql_stringToH3(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -290,7 +292,7 @@ static void sql_stringToH3(sqlite3_context *context, int argc,
 /** Also accepts TEXT, which is returned in lower case. */
 static void sql_h3ToString(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -306,7 +308,7 @@ static void sql_h3ToString(sqlite3_context *context, int argc,
 
 static void sql_isResClassIII(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -316,7 +318,7 @@ static void sql_isResClassIII(sqlite3_context *context, int argc,
 
 static void sql_isPentagon(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
