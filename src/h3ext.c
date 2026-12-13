@@ -1079,7 +1079,7 @@ __declspec(dllexport)
     const H3ExtFunction *f = &h3extFunctions[i];
     int rc = sqlite3_create_function(db, f->name, f->argc,
                                      SQLITE_UTF8 | SQLITE_INNOCUOUS |
-                                         SQLITE_DETERMINISTIC,
+                                         SQLITE_DETERMINISTIC | f->flags,
                                      (void *)f->name, f->function, 0, 0);
     if (rc != SQLITE_OK) {
       return rc;
