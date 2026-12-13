@@ -69,10 +69,3 @@ jobs:
       - name: Tests with coverage
         working-directory: build
         run: make coverage
-
-      - uses: coverallsapp/github-action@v2
-        with:
-          file: build/coverage.cleaned.info
-          format: lcov
-          # Do not fail the build if Coveralls is not set up or is unavailable
-          fail-on-error: false
