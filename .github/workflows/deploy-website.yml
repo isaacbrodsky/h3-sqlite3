@@ -21,7 +21,7 @@ jobs:
       - name: Install Doxygen
         run: |
           sudo apt update
-          sudo apt-get install libsqlite3-dev doxygen graphviz clang-format-14
+          sudo apt-get install libsqlite3-dev doxygen graphviz
 
       - name: Configure build
         run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .

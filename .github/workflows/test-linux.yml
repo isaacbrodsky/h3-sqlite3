@@ -23,7 +23,9 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz clang-format-14
+          sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz
+          # clang-format 14 is no longer packaged for the runner's Ubuntu
+          pipx install clang-format==14.0.6
 
       - name: Configure build
         run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
@@ -31,7 +33,7 @@ jobs:
       - name: Formatting check
         working-directory: build
         run: |
-          clang-format-14 --version
+          clang-format --version
           make format
           git diff --exit-code
 
