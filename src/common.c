@@ -210,13 +210,12 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
 }
 
 /*
- * Implementations shared by SQL functions that differ only in the H3 function
- * they call.
+ * Shared body template of SQL functions.
  */
 
 /** f(index) giving a latitude or a longitude in degrees. */
-void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, LatLng *), int wantLng) {
+void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, LatLng *), int wantLng) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -230,13 +229,33 @@ void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
   sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
 }
 
+/** f(index) giving an index. */
+void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                      H3Error (*function)(H3Index, H3Index *)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
 /**
- * f(index, n) giving an index. With one SQL argument, n is the resolution of
- * the index plus `inferOffset`.
+ * f(index, n) giving an index.
+ *
+ * The SQL function may be called without n when n is a resolution. It then
+ * defaults to the resolution of the index plus `inferOffset`: -1 for the
+ * parent, 1 for a child.
  */
-void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, int, H3Index *),
-                     int inferOffset) {
+void tmplIndexIntToIndex(sqlite3_context *context, int argc,
+                         sqlite3_value **argv,
+                         H3Error (*function)(H3Index, int, H3Index *),
+                         int inferOffset) {
   H3Index index;
   int n;
   if (!argIndex(context, argv[0], &index)) {
@@ -257,8 +276,8 @@ void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
 }
 
 /** f(index) giving an int, including 0 or 1 for a predicate. */
-void indexToInt(sqlite3_context *context, sqlite3_value **argv,
-                int (*function)(H3Index)) {
+void tmplIndexToInt(sqlite3_context *context, sqlite3_value **argv,
+                    int (*function)(H3Index)) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -270,8 +289,8 @@ void indexToInt(sqlite3_context *context, sqlite3_value **argv,
  * Validity checks. Unlike the other functions, a value that cannot be read as
  * an index is reported as not valid rather than as an error.
  */
-void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
-                  int (*function)(H3Index)) {
+void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                      int (*function)(H3Index)) {
   H3Index index;
   IndexStatus status = indexFromValue(argv[0], &index);
   if (status == INDEX_NULL) {
@@ -281,9 +300,9 @@ void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(index) giving a boundary. */
-void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, CellBoundary *),
-                     GeometryType type, GeometryFormat format) {
+void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, CellBoundary *),
+                         GeometryType type, GeometryFormat format) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;

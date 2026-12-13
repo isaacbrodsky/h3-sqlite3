@@ -81,6 +81,26 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_cell_to_local_i(origin, cell)`, `h3_cell_to_local_j(origin, cell)` | The local IJ coordinates of a cell, relative to an origin cell |
 | `h3_local_ij_to_cell(origin, i, j)` | The cell at local IJ coordinates |
 
+## Directed edges
+
+| Function | Returns |
+| --- | --- |
+| `h3_cells_to_directed_edge(origin, destination)` | The directed edge between two neighboring cells |
+| `h3_is_valid_directed_edge(edge)` | 1 if the value is a valid directed edge, otherwise 0 |
+| `h3_get_directed_edge_origin(edge)` | The cell the edge starts from |
+| `h3_get_directed_edge_destination(edge)` | The cell the edge leads to |
+| `h3_reverse_directed_edge(edge)` | The edge in the opposite direction |
+| `h3_directed_edge_to_boundary_wkt(edge)` | The edge as a WKT `LINESTRING` |
+| `h3_directed_edge_to_boundary_geojson(edge)` | The edge as a GeoJSON `LineString` |
+
+## Vertexes
+
+| Function | Returns |
+| --- | --- |
+| `h3_cell_to_vertex(cell, vertex_num)` | A vertex of a cell, numbered from 0 |
+| `h3_vertex_to_lat(vertex)`, `h3_vertex_to_lng(vertex)` | The location of a vertex |
+| `h3_is_valid_vertex(vertex)` | 1 if the value is a valid vertex, otherwise 0 |
+
 # Conventions
 
 * Latitude and longitude are in degrees, both as arguments and as results.
