@@ -1,6 +1,7 @@
 # h3-sqlite3
 
 [![test-linux](https://github.com/isaacbrodsky/h3-sqlite3/workflows/test-linux/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions)
+[![codecov](https://codecov.io/gh/isaacbrodsky/h3-sqlite3/branch/master/graph/badge.svg)](https://codecov.io/gh/isaacbrodsky/h3-sqlite3)
 [![H3 Version](https://img.shields.io/static/v1?label=h3&message=v4.6.0&color=blue)](https://github.com/uber/h3/releases/tag/v4.6.0)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -37,6 +38,12 @@ For a coverage report, which needs `gcc` and `lcov`:
 cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
 make coverage
 ```
+
+To run the tests under a memory or undefined behavior checker, add one of these to the `cmake` command, then build and run `ctest` as usual:
+
+* `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
+* `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
+* `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
 
 # Example
 
