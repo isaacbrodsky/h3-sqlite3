@@ -11,3 +11,7 @@ select h3_reverse_directed_edge('8928308280fffff') -- expect: h3_reverse_directe
 select h3_reverse_directed_edge(1.5) -- expect: h3_reverse_directed_edge: H3 index must be an INTEGER or hexadecimal TEXT
 select h3_directed_edge_to_boundary_wkt('8928308280fffff') -- expect: h3_directed_edge_to_boundary_wkt: Directed edge argument was not valid
 select h3_directed_edge_to_boundary_geojson('8928308280fffff') -- expect: h3_directed_edge_to_boundary_geojson: Directed edge argument was not valid
+
+-- Functions that give several rows
+select * from h3_origin_to_directed_edges(1.5) -- expect: h3_origin_to_directed_edges: H3 index must be an INTEGER or hexadecimal TEXT
+select * from h3_directed_edge_to_cells('8928308280fffff') -- expect: h3_directed_edge_to_cells: Directed edge argument was not valid

@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "functions.h"
+#include "tables.h"
 #include <assert.h>
 
 void sql_getNumCells(sqlite3_context *context, int argc, sqlite3_value **argv) {
@@ -56,4 +57,36 @@ void sql_radsToDegs(sqlite3_context *context, int argc, sqlite3_value **argv) {
     return;
   }
   sqlite3_result_double(context, radsToDegs(radians));
+}
+
+/*
+ * Functions that give several rows
+ */
+
+void table_getRes0Cells(TableResult *result, int argc, sqlite3_value **argv) {
+  assert(argc == 0);
+  (void)argv; /* Unused parameter */
+  H3Index *out = tableAllocate(result, res0CellCount());
+  if (!out) {
+    return;
+  }
+  H3Error err = getRes0Cells(out);
+  assert(!err);
+  (void)err;
+}
+
+void table_getPentagons(TableResult *result, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  int res;
+  if (!tableArgInt(result, argv[0], &res)) {
+    return;
+  }
+  H3Index *out = tableAllocate(result, pentagonCount());
+  if (!out) {
+    return;
+  }
+  H3Error err = getPentagons(res, out);
+  if (err) {
+    tableH3Error(result, err);
+  }
 }

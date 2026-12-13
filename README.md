@@ -66,6 +66,12 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_is_pentagon(cell)` | 1 if the cell is a pentagon |
 | `h3_max_face_count(cell)` | The most icosahedron faces the cell can intersect |
 
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_get_icosahedron_faces(cell)` | `face` | Each icosahedron face the cell intersects, 0 to 19 |
+
 ## Hierarchy
 
 | Function | Returns |
@@ -112,6 +118,13 @@ Table functions:
 | `h3_directed_edge_to_boundary_wkt(edge)` | The edge as a WKT `LINESTRING` |
 | `h3_directed_edge_to_boundary_geojson(edge)` | The edge as a GeoJSON `LineString` |
 
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_origin_to_directed_edges(origin)` | `edge` | Each directed edge that starts from the cell |
+| `h3_directed_edge_to_cells(edge)` | `cell` | The origin of the edge, then its destination |
+
 ## Vertexes
 
 | Function | Returns |
@@ -119,6 +132,13 @@ Table functions:
 | `h3_cell_to_vertex(cell, vertex_num)` | A vertex of a cell, numbered from 0 |
 | `h3_vertex_to_lat(vertex)`, `h3_vertex_to_lng(vertex)` | The location of a vertex |
 | `h3_is_valid_vertex(vertex)` | 1 if the value is a valid vertex, otherwise 0 |
+
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_cell_to_vertexes(cell)` | `vertex` | Each vertex of the cell |
+| `h3_edge_to_vertexes(edge)` | `vertex` | The vertex the edge starts at, then the one it ends at |
 
 ## Measurement
 
@@ -144,6 +164,13 @@ Note: averages do not support radians.
 | `h3_pentagon_count()` | How many pentagons there are at each resolution, constant 12 |
 | `h3_degs_to_rads(degrees)` | An angle in degrees converted to radians |
 | `h3_rads_to_degs(radians)` | An angle in radians converted to degrees |
+
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_get_res0_cells()` | `cell` | Each of the 122 cells at resolution 0 |
+| `h3_get_pentagons(res)` | `cell` | Each of the 12 pentagons at a resolution |
 
 # Conventions
 
@@ -186,7 +213,7 @@ from places, h3_grid_disk(places.cell, 1) as disk
 where disk.cell <> places.cell;
 ```
 
-Each group of [functions](#functions) above lists its table functions and their columns. A table function returns no rows if any of its arguments is `NULL`. Otherwise the conventions above apply: indexes are returned as `TEXT` if the first index argument was `TEXT`, and as `INTEGER` if it was an `INTEGER`.
+A table function returns no rows if any of its arguments is `NULL`.
 
 # TODO
 

@@ -34,6 +34,24 @@ static const TableFunction tableFunctions[] = {
     {"h3_grid_path_cells",
      "CREATE TABLE x(cell, origin HIDDEN, destination HIDDEN)", 1, 1, 2, 2,
      H3_NULL, table_gridPathCells},
+    // Inspection
+    {"h3_get_icosahedron_faces", "CREATE TABLE x(face INTEGER, cell HIDDEN)", 1,
+     0, 1, 1, (H3Index)-1, table_getIcosahedronFaces},
+    // Directed edges
+    {"h3_origin_to_directed_edges", "CREATE TABLE x(edge, origin HIDDEN)", 1, 1,
+     1, 1, H3_NULL, table_originToDirectedEdges},
+    {"h3_directed_edge_to_cells", "CREATE TABLE x(cell, edge HIDDEN)", 1, 1, 1,
+     1, H3_NULL, table_directedEdgeToCells},
+    // Vertexes
+    {"h3_cell_to_vertexes", "CREATE TABLE x(vertex, cell HIDDEN)", 1, 1, 1, 1,
+     H3_NULL, table_cellToVertexes},
+    {"h3_edge_to_vertexes", "CREATE TABLE x(vertex, edge HIDDEN)", 1, 1, 1, 1,
+     H3_NULL, table_edgeToVertexes},
+    // Miscellaneous
+    {"h3_get_res0_cells", "CREATE TABLE x(cell)", 1, 1, 0, 0, H3_NULL,
+     table_getRes0Cells},
+    {"h3_get_pentagons", "CREATE TABLE x(cell, res HIDDEN)", 1, 1, 1, 1,
+     H3_NULL, table_getPentagons},
 };
 
 /** The virtual table of a table-valued function. */
@@ -124,6 +142,23 @@ H3Index *tableAllocate(TableResult *result, sqlite3_int64 rows) {
   }
   result->rows = rows;
   return result->values;
+}
+
+/** Body of a fill function: f(index) giving `count` indexes. */
+void tmplIndexToIndexes(TableResult *result, sqlite3_value **argv, int count,
+                        H3Error (*function)(H3Index, H3Index *)) {
+  H3Index index;
+  if (!tableArgIndex(result, argv[0], &index)) {
+    return;
+  }
+  H3Index *out = tableAllocate(result, count);
+  if (!out) {
+    return;
+  }
+  H3Error err = function(index, out);
+  if (err) {
+    tableH3Error(result, err);
+  }
 }
 
 /*

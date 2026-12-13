@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "functions.h"
+#include "tables.h"
 #include <assert.h>
 
 void sql_getResolution(sqlite3_context *context, int argc,
@@ -146,4 +147,35 @@ void sql_maxFaceCount(sqlite3_context *context, int argc,
     return;                      // LCOV_EXCL_LINE
   }
   sqlite3_result_int(context, out);
+}
+
+/*
+ * Functions that give several rows
+ */
+
+void table_getIcosahedronFaces(TableResult *result, int argc,
+                               sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index cell;
+  if (!tableArgIndex(result, argv[0], &cell)) {
+    return;
+  }
+  // A cell is on at most 5 faces
+  int faces[5];
+  int count;
+  H3Error err = maxFaceCount(cell, &count);
+  assert(!err && count <= 5);
+  err = getIcosahedronFaces(cell, faces);
+  if (err) {
+    tableH3Error(result, err);
+    return;
+  }
+  H3Index *out = tableAllocate(result, count);
+  if (!out) {
+    return;
+  }
+  for (int i = 0; i < count; i++) {
+    // An unused entry is -1, which the table leaves out
+    out[i] = (H3Index)(sqlite3_int64)faces[i];
+  }
 }

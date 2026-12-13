@@ -80,6 +80,8 @@ void tableH3Error(TableResult *result, H3Error err);
 int tableArgIndex(TableResult *result, sqlite3_value *value, H3Index *out);
 int tableArgInt(TableResult *result, sqlite3_value *value, int *out);
 H3Index *tableAllocate(TableResult *result, sqlite3_int64 rows);
+void tmplIndexToIndexes(TableResult *result, sqlite3_value **argv, int count,
+                        H3Error (*function)(H3Index, H3Index *));
 
 /* Hierarchy */
 void table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv);
@@ -90,5 +92,23 @@ void table_gridDiskDistances(TableResult *result, int argc,
                              sqlite3_value **argv);
 void table_gridRing(TableResult *result, int argc, sqlite3_value **argv);
 void table_gridPathCells(TableResult *result, int argc, sqlite3_value **argv);
+
+/* Inspection */
+void table_getIcosahedronFaces(TableResult *result, int argc,
+                               sqlite3_value **argv);
+
+/* Directed edges */
+void table_originToDirectedEdges(TableResult *result, int argc,
+                                 sqlite3_value **argv);
+void table_directedEdgeToCells(TableResult *result, int argc,
+                               sqlite3_value **argv);
+
+/* Vertexes */
+void table_cellToVertexes(TableResult *result, int argc, sqlite3_value **argv);
+void table_edgeToVertexes(TableResult *result, int argc, sqlite3_value **argv);
+
+/* Miscellaneous */
+void table_getRes0Cells(TableResult *result, int argc, sqlite3_value **argv);
+void table_getPentagons(TableResult *result, int argc, sqlite3_value **argv);
 
 #endif

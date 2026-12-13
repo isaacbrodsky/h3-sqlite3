@@ -12,3 +12,12 @@ insert into results values
   ('degs_to_rads null', h3_degs_to_rads(null), null),
   ('rads_to_degs', h3_rads_to_degs(3.141592653589793), 180.0),
   ('rads_to_degs null', h3_rads_to_degs(null), null);
+
+-- Functions that give several rows
+insert into results values
+  ('get_res0_cells', (select printf('%d %x %x %d', count(*), min(cell), max(cell), sum(h3_is_pentagon(cell))) from h3_get_res0_cells), '122 8001fffffffffff 80f3fffffffffff 12'),
+  ('get_res0_cells with parentheses', (select count(distinct h3_get_base_cell_number(cell)) from h3_get_res0_cells()), 122),
+  ('get_pentagons', (select group_concat(printf('%x', cell)) from h3_get_pentagons(1)), '81083ffffffffff,811c3ffffffffff,81303ffffffffff,814c3ffffffffff,81623ffffffffff,81743ffffffffff,817e3ffffffffff,81903ffffffffff,81a63ffffffffff,81c23ffffffffff,81d63ffffffffff,81ea3ffffffffff'),
+  ('get_pentagons are pentagons', (select count(*) || ' ' || sum(h3_is_pentagon(cell)) || ' ' || group_concat(distinct h3_get_resolution(cell)) from h3_get_pentagons(15)), '12 12 15'),
+  ('get_res0_cells and get_pentagons give integers', (select group_concat(distinct typeof(cell)) from (select cell from h3_get_res0_cells union all select cell from h3_get_pentagons(3))), 'integer'),
+  ('get_pentagons null', (select count(*) from h3_get_pentagons(null)), 0);
