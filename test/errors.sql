@@ -1,6 +1,7 @@
 -- Statements that must fail, and text that the error message must contain.
 -- Run by run_error_tests.cmake, which describes the format: one statement per
--- line, without a semicolon, followed by `-- expect:`.
+-- line, followed by `-- expect:`. A line that is neither that nor a comment
+-- fails the run.
 
 -- Errors reported by H3
 select h3_latlng_to_cell(0, 0, 16) -- expect: h3_latlng_to_cell: Resolution argument was outside of acceptable range
