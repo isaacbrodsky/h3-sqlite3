@@ -5,9 +5,9 @@
 #
 #   <one sql statement> -- expect: <text the error message must contain>
 #
-# Lines that do not have an `-- expect:` part are ignored. A statement must not
-# contain a semicolon or square brackets, because of how CMake splits the file
-# into lines.
+# Blank lines and lines that start with `--` are comments. Any other line that
+# does not have an `-- expect:` part is reported as a failure. A statement must
+# not contain square brackets, because of how CMake splits the file into lines.
 #
 # Run from the directory that holds the extension:
 #
@@ -22,7 +22,13 @@ file(STRINGS "${ERRORS_FILE}" lines)
 set(count 0)
 set(failed 0)
 foreach(line IN LISTS lines)
+    # Comments
+    if(line MATCHES "^[ \t]*(--.*)?$")
+        continue()
+    endif()
     if(NOT line MATCHES "^(.+) -- expect: (.+)$")
+        math(EXPR failed "${failed} + 1")
+        message("FAIL: not a comment and has no `-- expect:` part:\n  ${line}")
         continue()
     endif()
     set(sql "${CMAKE_MATCH_1}")
