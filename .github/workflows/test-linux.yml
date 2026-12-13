@@ -23,11 +23,11 @@ jobs:
       - name: Install H3
         run: |
           cd /tmp
-          git clone https://github.com/uber/h3 -b v4.4.1
+          git clone https://github.com/uber/h3 -b v4.6.0
           cd h3
           mkdir build
           cd build
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-fPIC -DBUILD_BENCHMARKS​=OFF -DBUILD_FILTERS=OFF -DBUILD_GENERATORS=OFF -DBUILD_TESTING=OFF -DENABLE_DOCS=OFF -DBUILD_FUZZERS=OFF ..
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-fPIC -DBUILD_BENCHMARKS=OFF -DBUILD_FILTERS=OFF -DBUILD_GENERATORS=OFF -DBUILD_TESTING=OFF -DENABLE_DOCS=OFF -DBUILD_FUZZERS=OFF ..
           make
           sudo make install
 
@@ -52,4 +52,4 @@ jobs:
 
       - name: Test SQLite3
         working-directory: build
-        run: sqlite3 -echo -bail < "../test/test.sql"
+        run: sqlite3 -bail < "../test/test.sql"

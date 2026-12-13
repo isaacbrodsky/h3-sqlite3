@@ -8,7 +8,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(h3-sqlite3 LANGUAGES C)
 
-set(H3EXT_VERSION 4.0.0)
+set(H3EXT_VERSION 4.6.0)
 
 set(LIB_SOURCE_FILES src/h3ext.c src/h3ext.h)
 set(OTHER_SOURCE_FILES "")
