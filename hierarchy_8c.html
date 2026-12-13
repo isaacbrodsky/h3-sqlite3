@@ -87,10 +87,100 @@ Include dependency graph for hierarchy.c:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ac265149073d846b4327eee36c1d62443" id="r_ac265149073d846b4327eee36c1d62443"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac265149073d846b4327eee36c1d62443">sql_cellToParent</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a71b2695a7d5ee2a2e2d74c208b051cc4" id="r_a71b2695a7d5ee2a2e2d74c208b051cc4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71b2695a7d5ee2a2e2d74c208b051cc4">sql_cellToCenterChild</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a31d849595457166e770bd3b564c9b9b4" id="r_a31d849595457166e770bd3b564c9b9b4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31d849595457166e770bd3b564c9b9b4">sql_cellToChildrenSize</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a04b8f1ef0da2d9becb737344f8f92085" id="r_a04b8f1ef0da2d9becb737344f8f92085"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ab5b5faafab0ac1a438bbd7c82fada43b" id="r_ab5b5faafab0ac1a438bbd7c82fada43b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>h3-sqlite3 Copyright 2022, 2026 Isaac Brodsky </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a71b2695a7d5ee2a2e2d74c208b051cc4" name="a71b2695a7d5ee2a2e2d74c208b051cc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71b2695a7d5ee2a2e2d74c208b051cc4">&#9670;&#160;</a></span>sql_cellToCenterChild()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToCenterChild </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>With one argument, the child resolution is one finer than the cell. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>.</p>
+
+</div>
+</div>
+<a id="a04b8f1ef0da2d9becb737344f8f92085" name="a04b8f1ef0da2d9becb737344f8f92085"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04b8f1ef0da2d9becb737344f8f92085">&#9670;&#160;</a></span>sql_cellToChildPos()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToChildPos </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a31d849595457166e770bd3b564c9b9b4" name="a31d849595457166e770bd3b564c9b9b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31d849595457166e770bd3b564c9b9b4">&#9670;&#160;</a></span>sql_cellToChildrenSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToChildrenSize </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>With one argument, the child resolution is one finer than the cell. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+
+</div>
+</div>
 <a id="ac265149073d846b4327eee36c1d62443" name="ac265149073d846b4327eee36c1d62443"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac265149073d846b4327eee36c1d62443">&#9670;&#160;</a></span>sql_cellToParent()</h2>
 
@@ -117,6 +207,34 @@ Functions</h2></td></tr>
 <p>With one argument, the parent resolution is one coarser than the cell. </p>
 
 <p class="reference">References <a class="el" href="common_8c.html#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>.</p>
+
+</div>
+</div>
+<a id="ab5b5faafab0ac1a438bbd7c82fada43b" name="ab5b5faafab0ac1a438bbd7c82fada43b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5b5faafab0ac1a438bbd7c82fada43b">&#9670;&#160;</a></span>sql_childPosToCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_childPosToCell </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8c.html#a60995cb76660473be139bc1c6659ba54">argInt64()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
 
 </div>
 </div>

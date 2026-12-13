@@ -93,6 +93,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6a4279c9b7b9e83005b7fb5a4ceebe0c" id="r_a6a4279c9b7b9e83005b7fb5a4ceebe0c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex</a> (sqlite3_context *context, sqlite3_value *value, H3Index *out)</td></tr>
 <tr class="memitem:a108b4528c527e29e3063078f57948241" id="r_a108b4528c527e29e3063078f57948241"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a108b4528c527e29e3063078f57948241">argInt</a> (sqlite3_context *context, sqlite3_value *value, int *out)</td></tr>
 <tr class="memitem:a84c01e1f86ea251c572872b4267d2ffa" id="r_a84c01e1f86ea251c572872b4267d2ffa"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c01e1f86ea251c572872b4267d2ffa">argDouble</a> (sqlite3_context *context, sqlite3_value *value, double *out)</td></tr>
+<tr class="memitem:a60995cb76660473be139bc1c6659ba54" id="r_a60995cb76660473be139bc1c6659ba54"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60995cb76660473be139bc1c6659ba54">argInt64</a> (sqlite3_context *context, sqlite3_value *value, sqlite3_int64 *out)</td></tr>
 <tr class="memitem:ab29dcfb09e8f12c5f157f648dfaf4ca9" id="r_ab29dcfb09e8f12c5f157f648dfaf4ca9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab29dcfb09e8f12c5f157f648dfaf4ca9">resultBoundary</a> (sqlite3_context *context, const CellBoundary *boundary, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6">GeometryType</a> type, <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9">GeometryFormat</a> format)</td></tr>
 <tr class="memitem:a3cc2cea28841c6acd743e9b46ea0cd80" id="r_a3cc2cea28841c6acd743e9b46ea0cd80"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng</a> (sqlite3_context *context, sqlite3_value **argv, H3Error(*function)(H3Index, LatLng *), int wantLng)</td></tr>
 <tr class="memitem:acee99b83a671548dce45560dc414e36d" id="r_acee99b83a671548dce45560dc414e36d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex</a> (sqlite3_context *context, int argc, sqlite3_value **argv, H3Error(*function)(H3Index, int, H3Index *), int inferOffset)</td></tr>
@@ -163,7 +164,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>, <a class="el" href="common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, <a class="el" href="#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>, and <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>, <a class="el" href="#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>, <a class="el" href="#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, <a class="el" href="functions_8h.html#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString()</a>, <a class="el" href="functions_8h.html#aaa2d1fd3169bb392a554c3958832ddee">sql_maxFaceCount()</a>, and <a class="el" href="functions_8h.html#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>, <a class="el" href="#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>, <a class="el" href="#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>, <a class="el" href="functions_8h.html#a201f4fe1f96c02e0f8ce3caf6353eb2b">sql_areNeighborCells()</a>, <a class="el" href="functions_8h.html#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos()</a>, <a class="el" href="functions_8h.html#a31d849595457166e770bd3b564c9b9b4">sql_cellToChildrenSize()</a>, <a class="el" href="functions_8h.html#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, <a class="el" href="functions_8h.html#a0ffefd44e14ad2f11078ea246ed477e6">sql_gridDistance()</a>, <a class="el" href="functions_8h.html#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString()</a>, <a class="el" href="functions_8h.html#a7889f853aa6d74e463d841a1c9670d76">sql_localIjToCell()</a>, <a class="el" href="functions_8h.html#aaa2d1fd3169bb392a554c3958832ddee">sql_maxFaceCount()</a>, and <a class="el" href="functions_8h.html#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3()</a>.</p>
 
 </div>
 </div>
@@ -195,7 +196,39 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, and <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="functions_8h.html#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos()</a>, <a class="el" href="functions_8h.html#a31d849595457166e770bd3b564c9b9b4">sql_cellToChildrenSize()</a>, <a class="el" href="functions_8h.html#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>, and <a class="el" href="functions_8h.html#a7889f853aa6d74e463d841a1c9670d76">sql_localIjToCell()</a>.</p>
+
+</div>
+</div>
+<a id="a60995cb76660473be139bc1c6659ba54" name="a60995cb76660473be139bc1c6659ba54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60995cb76660473be139bc1c6659ba54">&#9670;&#160;</a></span>argInt64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int argInt64 </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value *</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_int64 *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Read a 64 bit integer argument, such as a child position.</p>
+<dl class="section return"><dt>Returns</dt><dd>1 if <span class="tt">out</span> was set, 0 if the function should return now. </dd></dl>
+
+<p class="reference">References <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="functions_8h.html#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell()</a>.</p>
 
 </div>
 </div>
@@ -262,7 +295,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="functions_8h.html#ac265149073d846b4327eee36c1d62443">sql_cellToParent()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="functions_8h.html#a71b2695a7d5ee2a2e2d74c208b051cc4">sql_cellToCenterChild()</a>, and <a class="el" href="functions_8h.html#ac265149073d846b4327eee36c1d62443">sql_cellToParent()</a>.</p>
 
 </div>
 </div>
@@ -491,7 +524,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Fail the SQL function call with <span class="tt">message</span>, prefixed by its SQL name. </p>
 
-<p class="reference">Referenced by <a class="el" href="#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>, <a class="el" href="#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>, <a class="el" href="#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="#a60995cb76660473be139bc1c6659ba54">argInt64()</a>, <a class="el" href="#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>.</p>
 
 </div>
 </div>
@@ -517,7 +550,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>, <a class="el" href="#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, <a class="el" href="functions_8h.html#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString()</a>, <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>, and <a class="el" href="functions_8h.html#aaa2d1fd3169bb392a554c3958832ddee">sql_maxFaceCount()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>, <a class="el" href="#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>, <a class="el" href="functions_8h.html#a201f4fe1f96c02e0f8ce3caf6353eb2b">sql_areNeighborCells()</a>, <a class="el" href="functions_8h.html#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos()</a>, <a class="el" href="functions_8h.html#a31d849595457166e770bd3b564c9b9b4">sql_cellToChildrenSize()</a>, <a class="el" href="functions_8h.html#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit()</a>, <a class="el" href="functions_8h.html#a0ffefd44e14ad2f11078ea246ed477e6">sql_gridDistance()</a>, <a class="el" href="functions_8h.html#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString()</a>, <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>, <a class="el" href="functions_8h.html#a7889f853aa6d74e463d841a1c9670d76">sql_localIjToCell()</a>, and <a class="el" href="functions_8h.html#aaa2d1fd3169bb392a554c3958832ddee">sql_maxFaceCount()</a>.</p>
 
 </div>
 </div>
@@ -541,7 +574,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Set the result of the SQL function call to an H3 index. </p>
 
-<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>, and <a class="el" href="functions_8h.html#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#acee99b83a671548dce45560dc414e36d">indexIntToIndex()</a>, <a class="el" href="functions_8h.html#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell()</a>, <a class="el" href="functions_8h.html#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell()</a>, <a class="el" href="functions_8h.html#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell()</a>, <a class="el" href="functions_8h.html#a7889f853aa6d74e463d841a1c9670d76">sql_localIjToCell()</a>, and <a class="el" href="functions_8h.html#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3()</a>.</p>
 
 </div>
 </div>

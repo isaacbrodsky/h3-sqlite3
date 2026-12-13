@@ -1,13 +1,15 @@
 <map id="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/common.h" name="/home/runner/work/h3&#45;sqlite3/h3&#45;sqlite3/src/common.h">
-<area shape="rect" id="Node000001" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="381,5,546,67"/>
+<area shape="rect" id="Node000001" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="475,5,639,67"/>
 <area shape="rect" id="Node000002" href="$common_8c.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="5,115,170,177"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="366,66,182,118,171,121,169,116,180,112,367,61"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="457,55,327,84,181,118,171,120,170,115,180,112,326,78,462,54"/>
 <area shape="rect" id="Node000003" href="$h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="193,115,358,177"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="400,74,329,117,327,112,395,76"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="466,72,355,117,354,112,461,74"/>
 <area shape="rect" id="Node000004" href="$hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="381,115,546,177"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="465,81,466,116,461,113,462,84"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="523,78,491,117,488,112,518,80"/>
 <area shape="rect" id="Node000005" href="$indexing_8c.html" title="SQL functions for indexing: points, cells and cell boundaries." alt="" coords="569,115,734,177"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="530,72,602,115,596,114,529,78"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="594,76,627,115,622,114,592,81"/>
 <area shape="rect" id="Node000006" href="$inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="757,115,922,177"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="561,60,747,112,760,119,754,118,745,118,560,66"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="651,70,763,115,757,114,650,75"/>
+<area shape="rect" id="Node000007" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="945,115,1110,177"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="654,52,788,78,935,112,947,118,942,118,934,118,787,84,654,57"/>
 </map>
