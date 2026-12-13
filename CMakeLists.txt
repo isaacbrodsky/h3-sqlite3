@@ -38,20 +38,7 @@ if(SANITIZER_FLAGS)
 endif()
 list(JOIN SANITIZER_FLAGS " " SANITIZER_FLAGS_STRING)
 
-set(LIB_SOURCE_FILES
-    src/h3ext.c
-    src/h3ext.h
-    src/common.c
-    src/common.h
-    src/functions.h
-    src/indexing.c
-    src/inspection.c
-    src/hierarchy.c
-    src/traversal.c
-    src/directedEdges.c
-    src/vertexes.c
-    src/measurement.c
-    src/miscellaneous.c)
+set(LIB_SOURCE_FILES src/h3ext.c src/h3ext.h)
 set(OTHER_SOURCE_FILES "")
 
 include(CMakeDependentOption)
@@ -111,9 +98,6 @@ find_package(SQLite3 REQUIRED)
 add_library(h3ext SHARED ${LIB_SOURCE_FILES})
 # Only the SQLite headers are needed: a loadable extension calls SQLite through
 # the function table it is handed, so it does not link against libsqlite3.
-# The source files share functions with each other that are not for export.
-# The entry point is marked for export in the source.
-set_target_properties(h3ext PROPERTIES C_VISIBILITY_PRESET hidden)
 target_include_directories(h3ext PRIVATE ${SQLite3_INCLUDE_DIRS})
 target_link_libraries(h3ext PRIVATE h3_vendored)
 if(UNIX)
