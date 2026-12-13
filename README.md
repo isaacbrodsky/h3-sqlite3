@@ -72,8 +72,6 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 
 ## Hierarchy
 
-When `res` is left out, it is one resolution coarser than the cell for the parent, and one finer for children.
-
 | Function | Returns |
 | --- | --- |
 | `h3_cell_to_parent(cell [, res])` | The ancestor of a cell at a coarser resolution |
@@ -134,7 +132,7 @@ The `unit` argument is required. It is `'km'`, `'m'` or `'rads'` for a length, a
 
 ## Geometry output
 
-WKT and GeoJSON coordinates are in degrees, longitude first, and a polygon repeats its first point at the end. Coordinates are as H3 gives them: the outline of a cell that crosses the antimeridian is not split.
+WKT and GeoJSON coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.
 
 A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON `Feature` with a geometry object rather than a string:
 
