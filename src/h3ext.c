@@ -32,6 +32,23 @@ typedef struct {
 #define H3EXT_RESULT_SUBTYPE 0
 #endif
 
+/** An aggregate SQL function provided by this extension, of one argument. */
+typedef struct {
+  const char *name; /**< SQL name, also used to prefix error messages */
+  void (*step)(sqlite3_context *, int, sqlite3_value **);
+  void (*final)(sqlite3_context *);
+  int flags; /**< Function flags in addition to the ones all functions have */
+} H3ExtAggregate;
+
+/** Every aggregate SQL function in the extension. */
+static const H3ExtAggregate h3extAggregates[] = {
+    // Regions
+    {"h3_cells_to_multi_polygon_wkt", agg_cellsToMultiPolygonStep,
+     agg_cellsToMultiPolygonWktFinal, 0},
+    {"h3_cells_to_multi_polygon_geojson", agg_cellsToMultiPolygonStep,
+     agg_cellsToMultiPolygonGeoJsonFinal, H3EXT_RESULT_SUBTYPE},
+};
+
 /**
  * Every SQL function in the extension. A name appears more than once when the
  * function accepts different numbers of arguments.
@@ -131,6 +148,17 @@ int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
                                      SQLITE_UTF8 | SQLITE_INNOCUOUS |
                                          SQLITE_DETERMINISTIC | f->flags,
                                      (void *)f->name, f->function, 0, 0);
+    if (rc != SQLITE_OK) {
+      return rc;
+    }
+  }
+  count = sizeof(h3extAggregates) / sizeof(h3extAggregates[0]);
+  for (int i = 0; i < count; i++) {
+    const H3ExtAggregate *f = &h3extAggregates[i];
+    int rc = sqlite3_create_function(db, f->name, 1,
+                                     SQLITE_UTF8 | SQLITE_INNOCUOUS |
+                                         SQLITE_DETERMINISTIC | f->flags,
+                                     (void *)f->name, 0, f->step, f->final);
     if (rc != SQLITE_OK) {
       return rc;
     }

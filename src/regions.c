@@ -4,11 +4,14 @@
  */
 
 /** @file regions.c
- * @brief SQL functions for regions: the cells in a polygon.
+ * @brief SQL functions for regions: the cells in a polygon, and the polygons
+ * that outline cells.
  */
 
+#include "functions.h"
 #include "tables.h"
 #include <assert.h>
+#include <limits.h>
 #include <string.h>
 
 /** The message for an argument that is not a polygon in `format`. */
@@ -355,4 +358,127 @@ void table_polygonWktToCellsExperimental(TableResult *result, int argc,
 void table_polygonGeoJsonToCellsExperimental(TableResult *result, int argc,
                                              sqlite3_value **argv) {
   tmplPolygonToCellsExperimental(result, argc, argv, FORMAT_GEOJSON);
+}
+
+/*
+ * Aggregate functions that give the outline of the cells they are given
+ */
+
+/** The cells an aggregate function has been given so far. */
+typedef struct {
+  H3Index *cells;
+  sqlite3_int64 used;     /**< Number of cells */
+  sqlite3_int64 capacity; /**< Number of cells there is room for */
+} CellSet;
+
+void agg_cellsToMultiPolygonStep(sqlite3_context *context, int argc,
+                                 sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index cell;
+  // Like other aggregate functions, leave out NULL
+  if (!argIndex(context, argv[0], &cell)) {
+    return;
+  }
+  // SQLite keeps this for the group, and sets it to zero at first
+  CellSet *set = sqlite3_aggregate_context(context, sizeof(CellSet));
+  if (set && set->used == set->capacity) {
+    sqlite3_int64 capacity = set->capacity ? set->capacity * 2 : 64;
+    H3Index *grown = sqlite3_realloc64(set->cells, (sqlite3_uint64)capacity *
+                                                       sizeof(H3Index));
+    if (grown) {
+      set->cells = grown;
+      set->capacity = capacity;
+    } else {
+      set = 0;
+    }
+  }
+  if (!set) {
+    sqlite3_result_error_nomem(context);
+    return;
+  }
+  set->cells[set->used++] = cell;
+}
+
+/** Add a point to the text of a geometry. */
+static void appendPoint(sqlite3_str *str, GeometryFormat format, int first,
+                        const LatLng *point) {
+  // `!` keeps a decimal point on whole numbers, such as 0.0
+  sqlite3_str_appendf(
+      str, format == FORMAT_GEOJSON ? "%s[%!.15g,%!.15g]" : "%s%!.15g %!.15g",
+      first ? "" : ",", radsToDegs(point->lng), radsToDegs(point->lat));
+}
+
+/**
+ * Set the result of the SQL function call to polygons, as a WKT
+ * `MULTIPOLYGON` or a GeoJSON `MultiPolygon`. Coordinates are in degrees,
+ * longitude first, and each ring is closed by repeating its first point.
+ */
+static void resultMultiPolygon(sqlite3_context *context,
+                               const LinkedGeoPolygon *polygons,
+                               GeometryFormat format) {
+  int json = format == FORMAT_GEOJSON;
+  const char *open = json ? "[" : "(";
+  const char *close = json ? "]" : ")";
+  sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
+  sqlite3_str_appendall(str,
+                        json ? "{\"type\":\"MultiPolygon\",\"coordinates\":["
+                             : "MULTIPOLYGON(");
+  for (const LinkedGeoPolygon *polygon = polygons; polygon;
+       polygon = polygon->next) {
+    sqlite3_str_appendf(str, "%s%s", polygon == polygons ? "" : ",", open);
+    for (const LinkedGeoLoop *loop = polygon->first; loop; loop = loop->next) {
+      sqlite3_str_appendf(str, "%s%s", loop == polygon->first ? "" : ",", open);
+      for (const LinkedLatLng *point = loop->first; point;
+           point = point->next) {
+        appendPoint(str, format, point == loop->first, &point->vertex);
+        if (!point->next) {
+          // Close the ring
+          appendPoint(str, format, 0, &loop->first->vertex);
+        }
+      }
+      sqlite3_str_appendall(str, close);
+    }
+    sqlite3_str_appendall(str, close);
+  }
+  sqlite3_str_appendall(str, json ? "]}" : ")");
+  char *text = sqlite3_str_finish(str);
+  if (!text) {
+    sqlite3_result_error_nomem(context);
+    return;
+  }
+  sqlite3_result_text(context, text, -1, sqlite3_free);
+  if (json) {
+    sqlite3_result_subtype(context, 'J');
+  }
+}
+
+/** The end of a group of cells: give their outline. */
+static void tmplCellsToMultiPolygonFinal(sqlite3_context *context,
+                                         GeometryFormat format) {
+  // With a size of 0 this gives what the steps made, and nothing otherwise
+  CellSet *set = sqlite3_aggregate_context(context, 0);
+  if (!set || set->used == 0) {
+    // No cells, so the result is NULL
+    return;
+  }
+  // SQLite does not allocate enough for this many cells
+  assert(set->used <= INT_MAX);
+  LinkedGeoPolygon polygons;
+  H3Error err =
+      cellsToLinkedMultiPolygon(set->cells, (int)set->used, &polygons);
+  sqlite3_free(set->cells);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultMultiPolygon(context, &polygons, format);
+  destroyLinkedMultiPolygon(&polygons);
+}
+
+void agg_cellsToMultiPolygonWktFinal(sqlite3_context *context) {
+  tmplCellsToMultiPolygonFinal(context, FORMAT_WKT);
+}
+
+void agg_cellsToMultiPolygonGeoJsonFinal(sqlite3_context *context) {
+  tmplCellsToMultiPolygonFinal(context, FORMAT_GEOJSON);
 }

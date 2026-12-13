@@ -13,6 +13,12 @@
 
 #include "sqlite3ext.h"
 
+/* Regions. These are aggregate functions, with a step and a final function. */
+void agg_cellsToMultiPolygonStep(sqlite3_context *context, int argc,
+                                 sqlite3_value **argv);
+void agg_cellsToMultiPolygonWktFinal(sqlite3_context *context);
+void agg_cellsToMultiPolygonGeoJsonFinal(sqlite3_context *context);
+
 /* Indexing */
 void sql_latLngToCell(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_latLngToCellString(sqlite3_context *context, int argc,

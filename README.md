@@ -135,6 +135,13 @@ Table functions:
 | `h3_polygon_wkt_to_cells_string(polygon, res)`, `h3_polygon_geojson_to_cells_string(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, as `TEXT` |
 | `h3_polygon_wkt_to_cells_experimental_string(polygon, res [, containment])`, `h3_polygon_geojson_to_cells_experimental_string(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it, as `TEXT` |
 
+Aggregate functions, which take a cell from each row of a group:
+
+| Function | Returns |
+| --- | --- |
+| `h3_cells_to_multi_polygon_wkt(cell)` | The outline of the cells as a WKT `MULTIPOLYGON` |
+| `h3_cells_to_multi_polygon_geojson(cell)` | The outline of the cells as a GeoJSON `MultiPolygon` |
+
 ## Directed edges
 
 Each function is described in the [directed edges reference](docs/api/directed-edges.md), with examples.

@@ -120,6 +120,20 @@ static const OomCase oomCases[] = {
      "from json_each('[' || substr(replace(hex(zeroblob(100)), '00', ',0'), 2) "
      "|| ']'))), 9)",
      "10|", 0},
+    // Aggregate functions, the first with enough cells for the memory they are
+    // kept in to grow
+    {"select length(h3_cells_to_multi_polygon_wkt(cell)) > 0 "
+     "from h3_grid_disk('8928308280fffff', 5)",
+     "1|", 0},
+    {"select h3_cells_to_multi_polygon_geojson(cell) ->> 'type' "
+     "from h3_grid_disk(617700169958293503, 1)",
+     "MultiPolygon|", 0},
+    // Aggregate functions that fail
+    {"select h3_cells_to_multi_polygon_wkt(cell) from (select "
+     "'8928308280fffff' as cell union all select '8928308280fffff')",
+     "", "h3_cells_to_multi_polygon_wkt: "},
+    {"select h3_cells_to_multi_polygon_geojson('zzz')", "",
+     "h3_cells_to_multi_polygon_geojson: "},
     // Table-valued functions that fail
     {"select * from h3_grid_disk('8928308280fffff')", "",
      "h3_grid_disk: expected 2 arguments"},
