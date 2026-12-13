@@ -15,10 +15,13 @@
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
 void resultError(sqlite3_context *context, const char *message) {
   const char *name = (const char *)sqlite3_user_data(context);
-  /* Function names and messages are short, so this does not truncate. */
-  char full[256];
-  sqlite3_snprintf(sizeof(full), full, "%s: %s", name, message);
-  sqlite3_result_error(context, full, -1);
+  char *full = sqlite3_mprintf("%s: %s", name, message);
+  if (full) {
+    sqlite3_result_error(context, full, -1);
+    sqlite3_free(full);
+  } else {
+    sqlite3_result_error_nomem(context);
+  }
 }
 
 /** Fail the SQL function call with the H3 library's description of `err`. */
@@ -39,14 +42,7 @@ void resultIndex(sqlite3_context *context, H3Index index) {
  * @return 1 on success, 0 if the text is not an index.
  */
 int parseIndexText(const unsigned char *text, int length, H3Index *out) {
-  /*
-   * SQLite gives no text when it runs out of memory converting the value to
-   * UTF-8, which the tests cannot make happen.
-   */
-  if (text == 0) { // LCOV_EXCL_BR_LINE
-    return 0;      // LCOV_EXCL_LINE
-  }
-  if (length < 1 || length > 16) {
+  if (text == 0 || length < 1 || length > 16) {
     return 0;
   }
   H3Index index = 0;
