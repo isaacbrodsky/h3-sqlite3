@@ -10,6 +10,7 @@
 #include "h3ext.h"
 #include "common.h"
 #include "functions.h"
+#include "tables.h"
 
 SQLITE_EXTENSION_INIT1
 
@@ -115,5 +116,6 @@ int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
       return rc;
     }
   }
-  return SQLITE_OK;
+  // Chain to register table functions
+  return registerTableFunctions(db);
 }

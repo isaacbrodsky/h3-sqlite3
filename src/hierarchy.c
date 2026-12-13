@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "functions.h"
+#include "tables.h"
 #include <assert.h>
 
 /** With one argument, the parent resolution is one coarser than the cell. */
@@ -84,4 +85,35 @@ void sql_childPosToCell(sqlite3_context *context, int argc,
     return;
   }
   resultIndexLike(context, argv[1], out);
+}
+
+/*
+ * Functions that give several rows
+ */
+
+void table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv) {
+  H3Index parent;
+  int res;
+  if (!tableArgIndex(result, argv[0], &parent)) {
+    return;
+  }
+  if (argc == 1) {
+    res = getResolution(parent) + 1;
+  } else if (!tableArgInt(result, argv[1], &res)) {
+    return;
+  }
+  int64_t size;
+  H3Error err = cellToChildrenSize(parent, res, &size);
+  if (err) {
+    tableH3Error(result, err);
+    return;
+  }
+  H3Index *out = tableAllocate(result, size);
+  if (!out) {
+    return;
+  }
+  err = cellToChildren(parent, res, out);
+  // The size was found for the same arguments
+  assert(!err);
+  (void)err;
 }

@@ -69,6 +69,13 @@ extern const UnitSet AREA_UNITS;
 extern const UnitSet LENGTH_UNITS_NO_RADS;
 extern const UnitSet AREA_UNITS_NO_RADS;
 
+/** Result of reading an argument from an SQL value. */
+typedef enum {
+  ARG_OK,   /**< The value was read */
+  ARG_NULL, /**< The value was NULL */
+  ARG_ERROR /**< The value cannot be used, and a message is set */
+} ArgStatus;
+
 /** Shape of the geometry that a boundary is written as. */
 typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
 
@@ -86,6 +93,8 @@ void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
                      H3Index index);
 int parseIndexText(const unsigned char *text, int length, H3Index *out);
 IndexStatus indexFromValue(sqlite3_value *value, H3Index *out);
+ArgStatus readIndex(sqlite3_value *value, H3Index *out, const char **message);
+ArgStatus readInt(sqlite3_value *value, int *out, const char **message);
 int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out);
 int argInt(sqlite3_context *context, sqlite3_value *value, int *out);
 int argDouble(sqlite3_context *context, sqlite3_value *value, double *out);

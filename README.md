@@ -76,6 +76,12 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_cell_to_child_pos(child, parent_res)` | The position of a cell among the descendants of its ancestor at `parent_res` |
 | `h3_child_pos_to_cell(pos, parent, child_res)` | The descendant of `parent` at that position |
 
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_cell_to_children(cell [, res])` | `cell` | Each descendant of a cell at a finer resolution |
+
 ## Traversal
 
 | Function | Returns |
@@ -84,6 +90,15 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_are_neighbor_cells(origin, destination)` | 1 if the cells share an edge |
 | `h3_cell_to_local_i(origin, cell)`, `h3_cell_to_local_j(origin, cell)` | The local IJ coordinates of a cell, relative to an origin cell |
 | `h3_local_ij_to_cell(origin, i, j)` | The cell at local IJ coordinates |
+
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_grid_disk(origin, k)` | `cell` | Each cell within `k` cells of the origin, in no particular order |
+| `h3_grid_disk_distances(origin, k)` | `cell`, `distance` | Each cell within `k` cells of the origin, with its distance in cells |
+| `h3_grid_ring(origin, k)` | `cell` | Each cell that is exactly `k` cells from the origin, in no particular order |
+| `h3_grid_path_cells(origin, destination)` | `cell` | Each cell on a line from the origin to the destination, in that order |
 
 ## Directed edges
 
@@ -155,9 +170,26 @@ select json_object(
   'properties', json_object('cell', h3_h3_to_string(cell)));
 ```
 
+# Table functions
+
+H3 functions that return several values are table functions. They are used in the `FROM` clause:
+
+```sqlite
+select cell from h3_grid_disk('8928308280fffff', 1);
+```
+
+An argument can come from a table that is earlier in the `FROM` clause. This gives each cell of a table with its neighbors:
+
+```sqlite
+select places.cell, disk.cell as neighbor
+from places, h3_grid_disk(places.cell, 1) as disk
+where disk.cell <> places.cell;
+```
+
+Each group of [functions](#functions) above lists its table functions and their columns. A table function returns no rows if any of its arguments is `NULL`. Otherwise the conventions above apply: indexes are returned as `TEXT` if the first index argument was `TEXT`, and as `INTEGER` if it was an `INTEGER`.
+
 # TODO
 
-* H3 functions that return several rows, as table-valued functions
 * Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
 
 # Test
