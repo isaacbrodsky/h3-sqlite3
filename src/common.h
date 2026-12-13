@@ -104,11 +104,11 @@ void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
                          H3Error (*function)(H3Index, CellBoundary *),
                          GeometryType type, GeometryFormat format);
 void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                        const UnitSet *units,
-                        H3Error (*const (*functions)[UNIT_COUNT])(H3Index,
-                                                                  double *));
-void tmplResToMeasure(
-    sqlite3_context *context, sqlite3_value **argv, const UnitSet *units,
-    H3Error (*const (*functions)[UNIT_COUNT_NO_RADS])(int, double *));
+                        const UnitSet *units, H3Error (*km)(H3Index, double *),
+                        H3Error (*m)(H3Index, double *),
+                        H3Error (*rads)(H3Index, double *));
+void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                      const UnitSet *units, H3Error (*km)(int, double *),
+                      H3Error (*m)(int, double *));
 
 #endif
