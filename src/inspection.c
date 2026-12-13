@@ -99,8 +99,10 @@ void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv) {
   char out[17] = {0};
   /* h3ToString fails only when the buffer is too small, and this one is not. */
   H3Error err = h3ToString(index, out, sizeof(out));
-  assert(!err);
-  (void)err;
+  if (err) {                     // LCOV_EXCL_BR_LINE
+    resultH3Error(context, err); // LCOV_EXCL_LINE
+    return;                      // LCOV_EXCL_LINE
+  }
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 
