@@ -48,6 +48,7 @@ set(LIB_SOURCE_FILES
     src/functions.h
     src/tables.c
     src/tables.h
+    src/regions.c
     src/indexing.c
     src/inspection.c
     src/hierarchy.c
@@ -267,7 +268,8 @@ if(SQLITE3_EXECUTABLE)
     # Results that should match expected values. One test for each source
     # file, and one for the conventions that all functions share.
     foreach(group conventions indexing inspection hierarchy traversal
-            directedEdges vertexes measurement miscellaneous tables)
+            directedEdges vertexes measurement miscellaneous tables
+            regions)
         add_test(NAME test_${group}
             COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
                     ".read ${TEST_DIR}/setup.sql"
@@ -279,7 +281,7 @@ if(SQLITE3_EXECUTABLE)
     # Statements that should fail with a given message
     foreach(group arguments conventions inspection hierarchy traversal
             directedEdges vertexes measurement miscellaneous tables
-            loading)
+            regions loading)
         add_test(NAME test_errors_${group}
             COMMAND ${CMAKE_COMMAND}
                     -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}

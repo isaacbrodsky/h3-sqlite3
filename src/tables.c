@@ -38,6 +38,12 @@ static const TableFunction tableFunctions[] = {
     {"h3_grid_path_cells",
      "CREATE TABLE x(cell, origin HIDDEN, destination HIDDEN)", 1, 1, 2, 2,
      H3_NULL, table_gridPathCells},
+    // Regions
+    {"h3_polygon_to_cells", "CREATE TABLE x(cell, polygon HIDDEN, res HIDDEN)",
+     1, 1, 2, 2, H3_NULL, table_polygonToCells},
+    {"h3_polygon_to_cells_experimental",
+     "CREATE TABLE x(cell, polygon HIDDEN, res HIDDEN, containment HIDDEN)", 1,
+     1, 2, 3, H3_NULL, table_polygonToCellsExperimental},
     // Inspection
     {"h3_get_icosahedron_faces", "CREATE TABLE x(face INTEGER, cell HIDDEN)", 1,
      0, 1, 1, (H3Index)-1, table_getIcosahedronFaces},
