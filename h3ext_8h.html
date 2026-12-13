@@ -53,21 +53,94 @@ $(function() {
 </div><!-- top -->
 <div id="doc-content">
 <div class="header">
+  <div class="summary">
+<a href="#define-members">Macros</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">h3ext.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><div class="dynheader">
+
+<p>The entry point of the extension.  
+<a href="#details">More...</a></p>
+<div class="textblock"><code>#include &quot;sqlite3ext.h&quot;</code><br />
+</div><div class="textblock"><div class="dynheader">
+Include dependency graph for h3ext.h:</div>
+<div class="dyncontent">
+<div class="center"><img src="h3ext_8h__incl.png" border="0" usemap="#a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8h" loading="lazy" alt=""/></div>
+<map name="a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8h" id="a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8h">
+<area shape="rect" title="The entry point of the extension." alt="" coords="5,5,170,67"/>
+<area shape="rect" title=" " alt="" coords="38,115,137,143"/>
+<area shape="poly" title=" " alt="" coords="89,65,90,100,85,98,86,69"/>
+</map>
+</div>
+</div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="h3ext_8h__dep__incl.png" border="0" usemap="#a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8hdep" loading="lazy" alt=""/></div>
 <map name="a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8hdep" id="a_2home_2runner_2work_2h3-sqlite3_2h3-sqlite3_2src_2h3ext_8hdep">
-<area shape="rect" title=" " alt="" coords="5,5,170,67"/>
-<area shape="rect" href="h3ext_8c.html" title=" " alt="" coords="5,115,170,177"/>
+<area shape="rect" title="The entry point of the extension." alt="" coords="5,5,170,67"/>
+<area shape="rect" href="h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="5,115,170,177"/>
 <area shape="poly" title=" " alt="" coords="89,80,90,115,85,114,86,85"/>
 </map>
 </div>
 </div>
 <p><a href="h3ext_8h_source.html">Go to the source code of this file.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a7f888385d6c87eb150b3b453598fb874" id="r_a7f888385d6c87eb150b3b453598fb874"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f888385d6c87eb150b3b453598fb874">H3EXT_EXPORT</a>&#160;&#160;&#160;__attribute__((visibility(&quot;default&quot;)))</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:aa6cfe38bac0a3221b69ac606c1046fce" id="r_aa6cfe38bac0a3221b69ac606c1046fce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a7f888385d6c87eb150b3b453598fb874">H3EXT_EXPORT</a> int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6cfe38bac0a3221b69ac606c1046fce">sqlite3_hext_init</a> (sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi)</td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>h3-sqlite3 Copyright 2022, 2026 Isaac Brodsky </p>
+</div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a7f888385d6c87eb150b3b453598fb874" name="a7f888385d6c87eb150b3b453598fb874"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f888385d6c87eb150b3b453598fb874">&#9670;&#160;</a></span>H3EXT_EXPORT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define H3EXT_EXPORT&#160;&#160;&#160;__attribute__((visibility(&quot;default&quot;)))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa6cfe38bac0a3221b69ac606c1046fce" name="aa6cfe38bac0a3221b69ac606c1046fce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6cfe38bac0a3221b69ac606c1046fce">&#9670;&#160;</a></span>sqlite3_hext_init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a7f888385d6c87eb150b3b453598fb874">H3EXT_EXPORT</a> int sqlite3_hext_init </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3 *</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>pzErrMsg</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const sqlite3_api_routines *</td>          <td class="paramname"><span class="paramname"><em>pApi</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Registers the SQL functions with a database connection. SQLite finds this function by its name when it loads the extension. </p>
+
+<p class="reference">References <a class="el" href="struct_h3_ext_function.html#a502aa3d489c65c2c096ac982cde4d2f5">H3ExtFunction::argc</a>, <a class="el" href="struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604">H3ExtFunction::function</a>, and <a class="el" href="struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0">H3ExtFunction::name</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
