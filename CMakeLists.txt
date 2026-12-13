@@ -136,8 +136,16 @@ if(NOT WIN32)
 endif()
 
 # Automatic code formatting
-# Give preference to clang-format-14
-find_program(CLANG_FORMAT_PATH NAMES clang-format-14 clang-format)
+# The clang-format version to use is pinned in dev-requirements.txt. Give
+# preference to an executable named for that major version, such as
+# clang-format-23, for those with several versions installed.
+set(CLANG_FORMAT_NAMES clang-format)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/dev-requirements.txt"
+     CLANG_FORMAT_REQUIREMENT REGEX "^clang-format==[0-9]+")
+if(CLANG_FORMAT_REQUIREMENT MATCHES "^clang-format==([0-9]+)")
+    list(INSERT CLANG_FORMAT_NAMES 0 clang-format-${CMAKE_MATCH_1})
+endif()
+find_program(CLANG_FORMAT_PATH NAMES ${CLANG_FORMAT_NAMES})
 cmake_dependent_option(
     ENABLE_FORMAT "Enable running clang-format before compiling" ON
     "CLANG_FORMAT_PATH" OFF)
