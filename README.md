@@ -42,7 +42,7 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | Function | Returns |
 | --- | --- |
 | `h3_latlng_to_cell(lat, lng, res)` | The cell containing a point |
-| `h3_latlng_to_cell_string(lat, lng, res)` | The same, as `TEXT` |
+| `h3_latlng_to_cell_string(lat, lng, res)` | The cell containing a point, as `TEXT` |
 | `h3_cell_to_lat(cell)`, `h3_cell_to_lng(cell)` | The center of a cell |
 | `h3_cell_to_boundary_wkt(cell)` | The outline of a cell as a WKT `POLYGON` |
 | `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
@@ -55,7 +55,7 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_get_base_cell_number(cell)` | The base cell number of an index, 0 to 121 |
 | `h3_get_index_digit(cell, res)` | The digit of an index at a resolution, 0 to 7 |
 | `h3_construct_cell(res, base_cell, digit, ...)` | The cell with these components, given one digit for each resolution from 1 to `res` |
-| `h3_construct_cell_string(res, base_cell, digit, ...)` | The same, as `TEXT` |
+| `h3_construct_cell_string(res, base_cell, digit, ...)` | The cell with these components, given one digit for each resolution from 1 to `res`, as `TEXT` |
 | `h3_string_to_h3(text)` | An index as an `INTEGER` |
 | `h3_h3_to_string(index)` | An index as hexadecimal `TEXT` |
 | `h3_is_valid_cell(cell)` | 1 if the value is a valid cell, otherwise 0 |
