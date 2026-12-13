@@ -45,6 +45,9 @@ typedef enum {
 /** Units of measurement, in the order of `UnitSet.names`. */
 typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
 
+/** How many units there are without radians, which come last. */
+#define UNIT_COUNT_NO_RADS UNIT_RADS
+
 /** The units that a SQL function accepts. */
 typedef struct {
   const char *names[UNIT_COUNT]; /**< Name of each unit, the first `count` */
@@ -106,6 +109,7 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
                                                                double *));
 void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
                       const UnitSet *units,
-                      H3Error (*const functions[2])(int, double *));
+                      H3Error (*const functions[UNIT_COUNT_NO_RADS])(int,
+                                                                     double *));
 
 #endif

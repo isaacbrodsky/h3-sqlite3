@@ -191,16 +191,16 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
 }
 
 const UnitSet LENGTH_UNITS = {
-    {"km", "m", "rads"}, 3, "unit must be 'km', 'm' or 'rads'"};
+    {"km", "m", "rads"}, UNIT_COUNT, "unit must be 'km', 'm' or 'rads'"};
 
 const UnitSet AREA_UNITS = {
-    {"km2", "m2", "rads2"}, 3, "unit must be 'km2', 'm2' or 'rads2'"};
+    {"km2", "m2", "rads2"}, UNIT_COUNT, "unit must be 'km2', 'm2' or 'rads2'"};
 
 const UnitSet LENGTH_UNITS_NO_RADS = {
-    {"km", "m"}, 2, "unit must be 'km' or 'm'"};
+    {"km", "m"}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
 
 const UnitSet AREA_UNITS_NO_RADS = {
-    {"km2", "m2"}, 2, "unit must be 'km2' or 'm2'"};
+    {"km2", "m2"}, UNIT_COUNT_NO_RADS, "unit must be 'km2' or 'm2'"};
 
 /**
  * Read a unit argument, which must be TEXT naming one of `units`.
@@ -397,9 +397,9 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
 }
 
 /** f(res, unit) giving an average area or length. H3 has no radians form. */
-void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                      const UnitSet *units,
-                      H3Error (*const functions[2])(int, double *)) {
+void tmplResToMeasure(
+    sqlite3_context *context, sqlite3_value **argv, const UnitSet *units,
+    H3Error (*const functions[UNIT_COUNT_NO_RADS])(int, double *)) {
   int res;
   Unit unit;
   if (!argInt(context, argv[0], &res) ||
