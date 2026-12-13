@@ -1,0 +1,152 @@
+/**
+ * h3-sqlite3
+ * Copyright 2022 Isaac Brodsky
+ */
+
+/** @file inspection.c
+ * @brief SQL functions for inspecting, constructing and validating indexes.
+ */
+
+#include "common.h"
+#include "functions.h"
+#include <assert.h>
+
+void sql_getResolution(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToInt(context, argv, getResolution);
+}
+
+void sql_getBaseCellNumber(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToInt(context, argv, getBaseCellNumber);
+}
+
+void sql_getIndexDigit(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  assert(argc == 2);
+  H3Index index;
+  int res;
+  if (!argIndex(context, argv[0], &index) || !argInt(context, argv[1], &res)) {
+    return;
+  }
+  int out;
+  H3Error err = getIndexDigit(index, res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
+}
+
+/**
+ * h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one
+ * digit argument for each resolution from 1 to res.
+ */
+static void constructCellResult(sqlite3_context *context, int argc,
+                                sqlite3_value **argv, int asText) {
+  int res, baseCellNumber;
+  int digits[H3EXT_MAX_RES] = {0};
+  if (argc < 2) {
+    resultError(context, "expected a resolution, a base cell number and one "
+                         "digit for each resolution");
+    return;
+  }
+  if (!argInt(context, argv[0], &res) ||
+      !argInt(context, argv[1], &baseCellNumber)) {
+    return;
+  }
+  if (res < 0 || res > H3EXT_MAX_RES) {
+    resultH3Error(context, E_RES_DOMAIN);
+    return;
+  }
+  if (argc != 2 + res) {
+    resultError(context, "expected one digit for each resolution");
+    return;
+  }
+  for (int i = 0; i < res; i++) {
+    if (!argInt(context, argv[2 + i], &digits[i])) {
+      return;
+    }
+  }
+  H3Index out;
+  H3Error err = constructCell(res, baseCellNumber, digits, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  if (asText) {
+    resultIndexText(context, out);
+  } else {
+    resultIndex(context, out);
+  }
+}
+
+void sql_constructCell(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  constructCellResult(context, argc, argv, 0);
+}
+
+void sql_constructCellString(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  constructCellResult(context, argc, argv, 1);
+}
+
+/** Always returns INTEGER. Also accepts an INTEGER, returned unchanged. */
+void sql_stringToH3(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  resultIndex(context, index);
+}
+
+/** Always returns TEXT. Also accepts TEXT, returned in lower case. */
+void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  resultIndexText(context, index);
+}
+
+void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  indexIsValid(context, argv, isValidCell);
+}
+
+void sql_isValidIndex(sqlite3_context *context, int argc,
+                      sqlite3_value **argv) {
+  assert(argc == 1);
+  indexIsValid(context, argv, isValidIndex);
+}
+
+void sql_isResClassIII(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToInt(context, argv, isResClassIII);
+}
+
+void sql_isPentagon(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToInt(context, argv, isPentagon);
+}
+
+void sql_maxFaceCount(sqlite3_context *context, int argc,
+                      sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  int out;
+  H3Error err = maxFaceCount(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
+}

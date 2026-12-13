@@ -1,0 +1,415 @@
+/**
+ * h3-sqlite3
+ * Copyright 2022 Isaac Brodsky
+ */
+
+/** @file common.c
+ * @brief Reading arguments and setting results, shared by the SQL functions.
+ */
+
+#include "common.h"
+#include <limits.h>
+#include <string.h>
+
+/** Fail the SQL function call with `message`, prefixed by its SQL name. */
+void resultError(sqlite3_context *context, const char *message) {
+  const char *name = (const char *)sqlite3_user_data(context);
+  char *full = sqlite3_mprintf("%s: %s", name, message);
+  if (full) {
+    sqlite3_result_error(context, full, -1);
+    sqlite3_free(full);
+  } else {
+    sqlite3_result_error_nomem(context);
+  }
+}
+
+/** Fail the SQL function call with the H3 library's description of `err`. */
+void resultH3Error(sqlite3_context *context, H3Error err) {
+  resultError(context, describeH3Error(err));
+}
+
+/** Set the result of the SQL function call to an H3 index. */
+void resultIndex(sqlite3_context *context, H3Index index) {
+  sqlite3_result_int64(context, (sqlite3_int64)index);
+}
+
+/** Set the result of the SQL function call to an H3 index as TEXT. */
+void resultIndexText(sqlite3_context *context, H3Index index) {
+  char out[17] = {0};
+  H3Error err = h3ToString(index, out, sizeof(out));
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
+}
+
+/**
+ * Set the result of the SQL function call to an H3 index, in the same form as
+ * the index argument `like`: TEXT if that was TEXT, otherwise INTEGER.
+ */
+void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
+                     H3Index index) {
+  if (sqlite3_value_type(like) == SQLITE_TEXT) {
+    resultIndexText(context, index);
+  } else {
+    resultIndex(context, index);
+  }
+}
+
+/**
+ * Parse the text form of an H3 index: 1 to 16 hexadecimal digits and nothing
+ * else. This is stricter than stringToH3, which stops at the first character
+ * it does not understand and so accepts trailing garbage.
+ *
+ * @return 1 on success, 0 if the text is not an index.
+ */
+int parseIndexText(const unsigned char *text, int length, H3Index *out) {
+  if (text == 0 || length < 1 || length > 16) {
+    return 0;
+  }
+  H3Index index = 0;
+  for (int i = 0; i < length; i++) {
+    unsigned char c = text[i];
+    unsigned int digit;
+    if (c >= '0' && c <= '9') {
+      digit = c - '0';
+    } else if (c >= 'a' && c <= 'f') {
+      digit = c - 'a' + 10;
+    } else if (c >= 'A' && c <= 'F') {
+      digit = c - 'A' + 10;
+    } else {
+      return 0;
+    }
+    index = (index << 4) | digit;
+  }
+  *out = index;
+  return 1;
+}
+
+/** Read an H3 index from an SQL value without reporting errors. */
+IndexStatus indexFromValue(sqlite3_value *value, H3Index *out) {
+  switch (sqlite3_value_type(value)) {
+  case SQLITE_NULL:
+    return INDEX_NULL;
+  case SQLITE_INTEGER:
+    *out = (H3Index)sqlite3_value_int64(value);
+    return INDEX_OK;
+  case SQLITE_TEXT: {
+    const unsigned char *text = sqlite3_value_text(value);
+    int length = sqlite3_value_bytes(value);
+    return parseIndexText(text, length, out) ? INDEX_OK : INDEX_BAD_TEXT;
+  }
+  default:
+    return INDEX_BAD_TYPE;
+  }
+}
+
+/**
+ * Read an H3 index argument.
+ *
+ * @return 1 if `out` was set. 0 if the function should return now, because
+ * the argument was NULL or because an error has been reported.
+ */
+int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out) {
+  switch (indexFromValue(value, out)) {
+  case INDEX_OK:
+    return 1;
+  case INDEX_NULL:
+    return 0;
+  case INDEX_BAD_TEXT:
+    resultError(context, "H3 index text must be 1 to 16 hexadecimal digits");
+    return 0;
+  default:
+    resultError(context, "H3 index must be an INTEGER or hexadecimal TEXT");
+    return 0;
+  }
+}
+
+/**
+ * Read an integer argument, such as a resolution. Text that holds an integer
+ * is accepted. Fractional numbers are not.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argInt(sqlite3_context *context, sqlite3_value *value, int *out) {
+  switch (sqlite3_value_numeric_type(value)) {
+  case SQLITE_NULL:
+    return 0;
+  case SQLITE_INTEGER: {
+    sqlite3_int64 v = sqlite3_value_int64(value);
+    if (v < INT_MIN || v > INT_MAX) {
+      resultError(context, "integer argument is out of range");
+      return 0;
+    }
+    *out = (int)v;
+    return 1;
+  }
+  default:
+    resultError(context, "expected an integer argument");
+    return 0;
+  }
+}
+
+/**
+ * Read a floating point argument, such as a latitude. Integers and text that
+ * holds a number are accepted.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argDouble(sqlite3_context *context, sqlite3_value *value, double *out) {
+  switch (sqlite3_value_numeric_type(value)) {
+  case SQLITE_NULL:
+    return 0;
+  case SQLITE_INTEGER:
+  case SQLITE_FLOAT:
+    *out = sqlite3_value_double(value);
+    return 1;
+  default:
+    resultError(context, "expected a numeric argument");
+    return 0;
+  }
+}
+
+/**
+ * Read a 64 bit integer argument, such as a child position.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argInt64(sqlite3_context *context, sqlite3_value *value,
+             sqlite3_int64 *out) {
+  switch (sqlite3_value_numeric_type(value)) {
+  case SQLITE_NULL:
+    return 0;
+  case SQLITE_INTEGER:
+    *out = sqlite3_value_int64(value);
+    return 1;
+  default:
+    resultError(context, "expected an integer argument");
+    return 0;
+  }
+}
+
+const char *const LENGTH_UNITS[UNIT_COUNT] = {"km", "m", "rads"};
+
+const char *const AREA_UNITS[UNIT_COUNT] = {"km2", "m2", "rads2"};
+
+/**
+ * Read a unit argument, which must be TEXT equal to one of the first `count`
+ * entries of `names`.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argUnit(sqlite3_context *context, sqlite3_value *value,
+            const char *const *names, int count, Unit *out) {
+  int type = sqlite3_value_type(value);
+  if (type == SQLITE_NULL) {
+    return 0;
+  }
+  if (type == SQLITE_TEXT) {
+    const char *text = (const char *)sqlite3_value_text(value);
+    for (int i = 0; text && i < count; i++) {
+      if (strcmp(text, names[i]) == 0) {
+        *out = (Unit)i;
+        return 1;
+      }
+    }
+  }
+  char *message =
+      count == UNIT_COUNT
+          ? sqlite3_mprintf("unit must be '%s', '%s' or '%s'", names[0],
+                            names[1], names[2])
+          : sqlite3_mprintf("unit must be '%s' or '%s'", names[0], names[1]);
+  if (message) {
+    resultError(context, message);
+    sqlite3_free(message);
+  } else {
+    sqlite3_result_error_nomem(context);
+  }
+  return 0;
+}
+
+/**
+ * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
+ * text. Coordinates are in degrees, longitude first. A polygon is closed by
+ * repeating its first vertex. GeoJSON results are marked as JSON, so that the
+ * SQLite JSON functions embed them as objects rather than as strings.
+ */
+void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
+                    GeometryType type, GeometryFormat format) {
+  int polygon = type == GEOMETRY_POLYGON;
+  int json = format == FORMAT_GEOJSON;
+  sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
+  if (json) {
+    sqlite3_str_appendall(
+        str, polygon ? "{\"type\":\"Polygon\",\"coordinates\":[["
+                     : "{\"type\":\"LineString\",\"coordinates\":[");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "POLYGON((" : "LINESTRING(");
+  }
+  // One extra vertex closes a polygon
+  int count = boundary->numVerts + (polygon ? 1 : 0);
+  for (int i = 0; i < count; i++) {
+    const LatLng *vert = &boundary->verts[i % boundary->numVerts];
+    // `!` keeps a decimal point on whole numbers, such as 0.0
+    sqlite3_str_appendf(str, json ? "%s[%!.15g,%!.15g]" : "%s%!.15g %!.15g",
+                        i == 0 ? "" : ",", radsToDegs(vert->lng),
+                        radsToDegs(vert->lat));
+  }
+  if (json) {
+    sqlite3_str_appendall(str, polygon ? "]]}" : "]}");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "))" : ")");
+  }
+  char *text = sqlite3_str_finish(str);
+  if (!text) {
+    sqlite3_result_error_nomem(context);
+    return;
+  }
+  sqlite3_result_text(context, text, -1, sqlite3_free);
+  if (json) {
+    sqlite3_result_subtype(context, 'J');
+  }
+}
+
+/*
+ * Implementations shared by SQL functions that differ only in the H3 function
+ * they call.
+ */
+
+/** f(index) giving a latitude or a longitude in degrees. */
+void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, LatLng *), int wantLng) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  LatLng ll;
+  H3Error err = function(index, &ll);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
+}
+
+/** f(index) giving an index in the same form. */
+void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                  H3Error (*function)(H3Index, H3Index *)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndexLike(context, argv[0], out);
+}
+
+/**
+ * f(index, n) giving an index. With one SQL argument, n is the resolution of
+ * the index plus `inferOffset`.
+ */
+void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, int, H3Index *),
+                     int inferOffset) {
+  H3Index index;
+  int n;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  if (argc == 1) {
+    n = getResolution(index) + inferOffset;
+  } else if (!argInt(context, argv[1], &n)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, n, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndexLike(context, argv[0], out);
+}
+
+/** f(index) giving an int, including 0 or 1 for a predicate. */
+void indexToInt(sqlite3_context *context, sqlite3_value **argv,
+                int (*function)(H3Index)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  sqlite3_result_int(context, function(index));
+}
+
+/**
+ * Validity checks. Unlike the other functions, a value that cannot be read as
+ * an index is reported as not valid rather than as an error.
+ */
+void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                  int (*function)(H3Index)) {
+  H3Index index;
+  IndexStatus status = indexFromValue(argv[0], &index);
+  if (status == INDEX_NULL) {
+    return;
+  }
+  sqlite3_result_int(context, status == INDEX_OK && function(index));
+}
+
+/** f(index) giving a boundary. */
+void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, CellBoundary *),
+                     GeometryType type, GeometryFormat format) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  CellBoundary boundary;
+  H3Error err = function(index, &boundary);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultBoundary(context, &boundary, type, format);
+}
+
+/** f(index, unit) giving an area or a length. */
+void indexToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                    const char *const *unitNames,
+                    H3Error (*const functions[UNIT_COUNT])(H3Index, double *)) {
+  H3Index index;
+  Unit unit;
+  if (!argIndex(context, argv[0], &index) ||
+      !argUnit(context, argv[1], unitNames, UNIT_COUNT, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = functions[unit](index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
+}
+
+/** f(res, unit) giving an average area or length. H3 has no radians form. */
+void resToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                  const char *const *unitNames,
+                  H3Error (*const functions[2])(int, double *)) {
+  int res;
+  Unit unit;
+  if (!argInt(context, argv[0], &res) ||
+      !argUnit(context, argv[1], unitNames, 2, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = functions[unit](res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
+}
