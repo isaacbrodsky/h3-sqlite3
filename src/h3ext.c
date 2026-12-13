@@ -6,6 +6,7 @@
 #include "h3ext.h"
 #include "sqlite3ext.h"
 SQLITE_EXTENSION_INIT1
+#include <assert.h>
 #include <h3/h3api.h>
 #include <limits.h>
 #include <string.h>
@@ -433,7 +434,7 @@ static void resToMeasure(sqlite3_context *context, sqlite3_value **argv,
 
 static void sql_latLngToCell(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 3);
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -452,25 +453,25 @@ static void sql_latLngToCell(sqlite3_context *context, int argc,
 
 static void sql_cellToLat(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToLatOrLng(context, argv, cellToLatLng, 0);
 }
 
 static void sql_cellToLng(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToLatOrLng(context, argv, cellToLatLng, 1);
 }
 
 static void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON, FORMAT_WKT);
 }
 
 static void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
                                       sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
                   FORMAT_GEOJSON);
 }
@@ -479,19 +480,19 @@ static void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
 
 static void sql_getResolution(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToInt(context, argv, getResolution);
 }
 
 static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToInt(context, argv, getBaseCellNumber);
 }
 
 static void sql_getIndexDigit(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   H3Index index;
   int res;
   if (!argIndex(context, argv[0], &index) || !argInt(context, argv[1], &res)) {
@@ -548,7 +549,7 @@ static void sql_constructCell(sqlite3_context *context, int argc,
 /** Also accepts an INTEGER, which is returned unchanged. */
 static void sql_stringToH3(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -559,7 +560,7 @@ static void sql_stringToH3(sqlite3_context *context, int argc,
 /** Also accepts TEXT, which is returned in lower case. */
 static void sql_h3ToString(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -575,31 +576,31 @@ static void sql_h3ToString(sqlite3_context *context, int argc,
 
 static void sql_isValidCell(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexIsValid(context, argv, isValidCell);
 }
 
 static void sql_isValidIndex(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexIsValid(context, argv, isValidIndex);
 }
 
 static void sql_isResClassIII(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToInt(context, argv, isResClassIII);
 }
 
 static void sql_isPentagon(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToInt(context, argv, isPentagon);
 }
 
 static void sql_maxFaceCount(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -618,18 +619,21 @@ static void sql_maxFaceCount(sqlite3_context *context, int argc,
 /** With one argument, the parent resolution is one coarser than the cell. */
 static void sql_cellToParent(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
+  assert(argc == 1 || argc == 2);
   indexIntToIndex(context, argc, argv, cellToParent, -1);
 }
 
 /** With one argument, the child resolution is one finer than the cell. */
 static void sql_cellToCenterChild(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
+  assert(argc == 1 || argc == 2);
   indexIntToIndex(context, argc, argv, cellToCenterChild, 1);
 }
 
 /** With one argument, the child resolution is one finer than the cell. */
 static void sql_cellToChildrenSize(sqlite3_context *context, int argc,
                                    sqlite3_value **argv) {
+  assert(argc == 1 || argc == 2);
   H3Index index;
   int res;
   if (!argIndex(context, argv[0], &index)) {
@@ -651,7 +655,7 @@ static void sql_cellToChildrenSize(sqlite3_context *context, int argc,
 
 static void sql_cellToChildPos(sqlite3_context *context, int argc,
                                sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   H3Index child;
   int parentRes;
   if (!argIndex(context, argv[0], &child) ||
@@ -669,7 +673,7 @@ static void sql_cellToChildPos(sqlite3_context *context, int argc,
 
 static void sql_childPosToCell(sqlite3_context *context, int argc,
                                sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 3);
   sqlite3_int64 childPos;
   H3Index parent;
   int childRes;
@@ -691,7 +695,7 @@ static void sql_childPosToCell(sqlite3_context *context, int argc,
 
 static void sql_gridDistance(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   H3Index origin, destination;
   if (!argIndex(context, argv[0], &origin) ||
       !argIndex(context, argv[1], &destination)) {
@@ -708,7 +712,7 @@ static void sql_gridDistance(sqlite3_context *context, int argc,
 
 static void sql_areNeighborCells(sqlite3_context *context, int argc,
                                  sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   H3Index origin, destination;
   if (!argIndex(context, argv[0], &origin) ||
       !argIndex(context, argv[1], &destination)) {
@@ -742,19 +746,19 @@ static void cellToLocalIOrJ(sqlite3_context *context, sqlite3_value **argv,
 
 static void sql_cellToLocalI(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   cellToLocalIOrJ(context, argv, 0);
 }
 
 static void sql_cellToLocalJ(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   cellToLocalIOrJ(context, argv, 1);
 }
 
 static void sql_localIjToCell(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 3);
   H3Index origin;
   CoordIJ ij;
   if (!argIndex(context, argv[0], &origin) ||
@@ -774,7 +778,7 @@ static void sql_localIjToCell(sqlite3_context *context, int argc,
 
 static void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
                                     sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 2);
   H3Index origin, destination;
   if (!argIndex(context, argv[0], &origin) ||
       !argIndex(context, argv[1], &destination)) {
@@ -791,38 +795,38 @@ static void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
 
 static void sql_isValidDirectedEdge(sqlite3_context *context, int argc,
                                     sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexIsValid(context, argv, isValidDirectedEdge);
 }
 
 static void sql_getDirectedEdgeOrigin(sqlite3_context *context, int argc,
                                       sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToIndex(context, argv, getDirectedEdgeOrigin);
 }
 
 static void sql_getDirectedEdgeDestination(sqlite3_context *context, int argc,
                                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToIndex(context, argv, getDirectedEdgeDestination);
 }
 
 static void sql_reverseDirectedEdge(sqlite3_context *context, int argc,
                                     sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToIndex(context, argv, reverseDirectedEdge);
 }
 
 static void sql_directedEdgeToBoundaryWkt(sqlite3_context *context, int argc,
                                           sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
                   FORMAT_WKT);
 }
 
 static void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context,
                                               int argc, sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
                   FORMAT_GEOJSON);
 }
@@ -831,24 +835,25 @@ static void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context,
 
 static void sql_cellToVertex(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
+  assert(argc == 2);
   indexIntToIndex(context, argc, argv, cellToVertex, 0);
 }
 
 static void sql_vertexToLat(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToLatOrLng(context, argv, vertexToLatLng, 0);
 }
 
 static void sql_vertexToLng(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexToLatOrLng(context, argv, vertexToLatLng, 1);
 }
 
 static void sql_isValidVertex(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   indexIsValid(context, argv, isValidVertex);
 }
 
@@ -857,46 +862,46 @@ static void sql_isValidVertex(sqlite3_context *context, int argc,
 /** h3_cell_area(cell, unit), where unit is 'km2', 'm2' or 'rads2'. */
 static void sql_cellArea(sqlite3_context *context, int argc,
                          sqlite3_value **argv) {
+  assert(argc == 2);
   static H3Error (*const functions[UNIT_COUNT])(H3Index, double *) = {
       [UNIT_KM] = cellAreaKm2,
       [UNIT_M] = cellAreaM2,
       [UNIT_RADS] = cellAreaRads2,
   };
-  (void)argc;
   indexToMeasure(context, argv, AREA_UNITS, functions);
 }
 
 /** h3_edge_length(edge, unit), where unit is 'km', 'm' or 'rads'. */
 static void sql_edgeLength(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
+  assert(argc == 2);
   static H3Error (*const functions[UNIT_COUNT])(H3Index, double *) = {
       [UNIT_KM] = edgeLengthKm,
       [UNIT_M] = edgeLengthM,
       [UNIT_RADS] = edgeLengthRads,
   };
-  (void)argc;
   indexToMeasure(context, argv, LENGTH_UNITS, functions);
 }
 
 /** h3_get_hexagon_area_avg(res, unit), where unit is 'km2' or 'm2'. */
 static void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
+  assert(argc == 2);
   static H3Error (*const functions[2])(int, double *) = {
       [UNIT_KM] = getHexagonAreaAvgKm2,
       [UNIT_M] = getHexagonAreaAvgM2,
   };
-  (void)argc;
   resToMeasure(context, argv, AREA_UNITS, functions);
 }
 
 /** h3_get_hexagon_edge_length_avg(res, unit), where unit is 'km' or 'm'. */
 static void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
                                         sqlite3_value **argv) {
+  assert(argc == 2);
   static H3Error (*const functions[2])(int, double *) = {
       [UNIT_KM] = getHexagonEdgeLengthAvgKm,
       [UNIT_M] = getHexagonEdgeLengthAvgM,
   };
-  (void)argc;
   resToMeasure(context, argv, LENGTH_UNITS, functions);
 }
 
@@ -906,7 +911,7 @@ static void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
  */
 static void sql_greatCircleDistance(sqlite3_context *context, int argc,
                                     sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 5);
   double coords[4];
   Unit unit;
   for (int i = 0; i < 4; i++) {
@@ -934,7 +939,7 @@ static void sql_greatCircleDistance(sqlite3_context *context, int argc,
 
 static void sql_getNumCells(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   int res;
   if (!argInt(context, argv[0], &res)) {
     return;
@@ -950,21 +955,21 @@ static void sql_getNumCells(sqlite3_context *context, int argc,
 
 static void sql_res0CellCount(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 0);
   (void)argv;
   sqlite3_result_int(context, res0CellCount());
 }
 
 static void sql_pentagonCount(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 0);
   (void)argv;
   sqlite3_result_int(context, pentagonCount());
 }
 
 static void sql_degsToRads(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   double degrees;
   if (!argDouble(context, argv[0], &degrees)) {
     return;
@@ -974,7 +979,7 @@ static void sql_degsToRads(sqlite3_context *context, int argc,
 
 static void sql_radsToDegs(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
-  (void)argc;
+  assert(argc == 1);
   double radians;
   if (!argDouble(context, argv[0], &radians)) {
     return;
