@@ -353,12 +353,11 @@ void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
   resultBoundary(context, &boundary, type, format);
 }
 
-/** f(index, unit) giving an area or a length. */
+/** f(index) giving an area or a length, where f is chosen by the unit. */
 void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
-                        const UnitSet *units,
-                        H3Error (*const (*functions)[UNIT_COUNT])(H3Index,
-                                                                  double *)) {
-  // argUnit gives a unit below units->count, which must fit `functions`
+                        const UnitSet *units, H3Error (*km)(H3Index, double *),
+                        H3Error (*m)(H3Index, double *),
+                        H3Error (*rads)(H3Index, double *)) {
   assert(units->count == UNIT_COUNT);
   H3Index index;
   Unit unit;
@@ -367,7 +366,7 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
     return;
   }
   double out;
-  H3Error err = (*functions)[unit](index, &out);
+  H3Error err = (unit == UNIT_KM ? km : unit == UNIT_M ? m : rads)(index, &out);
   if (err) {
     resultH3Error(context, err);
     return;
@@ -375,11 +374,13 @@ void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
   sqlite3_result_double(context, out);
 }
 
-/** f(res, unit) giving an average area or length. H3 has no radians form. */
-void tmplResToMeasure(
-    sqlite3_context *context, sqlite3_value **argv, const UnitSet *units,
-    H3Error (*const (*functions)[UNIT_COUNT_NO_RADS])(int, double *)) {
-  // argUnit gives a unit below units->count, which must fit `functions`
+/**
+ * f(res) giving an average area or length, where f is chosen by the unit. H3
+ * has no radians form.
+ */
+void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                      const UnitSet *units, H3Error (*km)(int, double *),
+                      H3Error (*m)(int, double *)) {
   assert(units->count == UNIT_COUNT_NO_RADS);
   int res;
   Unit unit;
@@ -388,7 +389,7 @@ void tmplResToMeasure(
     return;
   }
   double out;
-  H3Error err = (*functions)[unit](res, &out);
+  H3Error err = (unit == UNIT_KM ? km : m)(res, &out);
   if (err) {
     resultH3Error(context, err);
     return;
