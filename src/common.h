@@ -56,6 +56,8 @@ IndexStatus indexFromValue(sqlite3_value *value, H3Index *out);
 int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out);
 int argInt(sqlite3_context *context, sqlite3_value *value, int *out);
 int argDouble(sqlite3_context *context, sqlite3_value *value, double *out);
+int argInt64(sqlite3_context *context, sqlite3_value *value,
+             sqlite3_int64 *out);
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
 void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,

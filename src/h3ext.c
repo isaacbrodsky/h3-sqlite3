@@ -58,6 +58,18 @@ static const H3ExtFunction h3extFunctions[] = {
     // Hierarchy
     {"h3_cell_to_parent", sql_cellToParent, 1, 0},
     {"h3_cell_to_parent", sql_cellToParent, 2, 0},
+    {"h3_cell_to_center_child", sql_cellToCenterChild, 1, 0},
+    {"h3_cell_to_center_child", sql_cellToCenterChild, 2, 0},
+    {"h3_cell_to_children_size", sql_cellToChildrenSize, 1, 0},
+    {"h3_cell_to_children_size", sql_cellToChildrenSize, 2, 0},
+    {"h3_cell_to_child_pos", sql_cellToChildPos, 2, 0},
+    {"h3_child_pos_to_cell", sql_childPosToCell, 3, 0},
+    // Traversal
+    {"h3_grid_distance", sql_gridDistance, 2, 0},
+    {"h3_are_neighbor_cells", sql_areNeighborCells, 2, 0},
+    {"h3_cell_to_local_i", sql_cellToLocalI, 2, 0},
+    {"h3_cell_to_local_j", sql_cellToLocalJ, 2, 0},
+    {"h3_local_ij_to_cell", sql_localIjToCell, 3, 0},
 };
 
 int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
