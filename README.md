@@ -132,9 +132,10 @@ Note: averages do not support radians.
 
 * Latitude and longitude are in degrees, both as arguments and as results.
 * H3 indexes are accepted as `INTEGER` or as hexadecimal `TEXT`, such as `'8928308280fffff'`.
-* A function that is given an index and returns one returns it in the form it was given: `TEXT` for `TEXT`, and `INTEGER` for `INTEGER`. When there are two index arguments, the first decides. Text results are lower case, without leading zeros.
-* Functions that create an index from other values, such as `h3_latlng_to_cell`, return `INTEGER`. Each has a variant with a `_string` suffix that returns `TEXT`.
-* An `INTEGER` index never equals a `TEXT` one in SQLite, so store and compare indexes in one form. `h3_string_to_h3` and `h3_h3_to_string` convert between them.
+* When indexes are passed as `TEXT` or `INTEGER` the return type will match. If a function accepts multiple indexes, the types should match.
+* Text indexes are in canonical form (no leading zeros, lower case).
+* Functions that create an index, such as `h3_latlng_to_cell`, return `INTEGER`. Each has a variant with a `_string` suffix that returns `TEXT`.
+* An `INTEGER` index never equals a `TEXT` one in SQLite, so prefer to store indexes in one form.
 * A function returns `NULL` if any of its arguments is `NULL`.
 * H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example `h3_latlng_to_cell: Resolution argument was outside of acceptable range`.
 * As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use `h3_is_valid_cell` to check.
