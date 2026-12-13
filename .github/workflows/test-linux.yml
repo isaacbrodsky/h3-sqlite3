@@ -28,7 +28,6 @@ jobs:
         run: |
           sudo apt update
           sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz
-          # The clang-format version is pinned in dev-requirements.txt
           pipx install "$(grep '^clang-format==' dev-requirements.txt)"
 
       - name: Configure build
