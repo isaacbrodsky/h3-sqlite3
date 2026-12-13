@@ -8,6 +8,7 @@
  */
 
 #include "common.h"
+#include <assert.h>
 #include <limits.h>
 #include <string.h>
 
@@ -166,6 +167,42 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
   }
 }
 
+const UnitSet LENGTH_UNITS = {
+    {"km", "m", "rads"}, UNIT_COUNT, "unit must be 'km', 'm' or 'rads'"};
+
+const UnitSet AREA_UNITS = {
+    {"km2", "m2", "rads2"}, UNIT_COUNT, "unit must be 'km2', 'm2' or 'rads2'"};
+
+const UnitSet LENGTH_UNITS_NO_RADS = {
+    {"km", "m"}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
+
+const UnitSet AREA_UNITS_NO_RADS = {
+    {"km2", "m2"}, UNIT_COUNT_NO_RADS, "unit must be 'km2' or 'm2'"};
+
+/**
+ * Read a unit argument, which must be TEXT naming one of `units`.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+int argUnit(sqlite3_context *context, sqlite3_value *value,
+            const UnitSet *units, Unit *out) {
+  int type = sqlite3_value_type(value);
+  if (type == SQLITE_NULL) {
+    return 0;
+  }
+  if (type == SQLITE_TEXT) {
+    const char *text = (const char *)sqlite3_value_text(value);
+    for (int i = 0; text && i < units->count; i++) {
+      if (strcmp(text, units->names[i]) == 0) {
+        *out = (Unit)i;
+        return 1;
+      }
+    }
+  }
+  resultError(context, units->message);
+  return 0;
+}
+
 /**
  * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
  * text. Coordinates are in degrees, longitude first. A polygon is closed by
@@ -314,4 +351,48 @@ void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
     return;
   }
   resultBoundary(context, &boundary, type, format);
+}
+
+/** f(index) giving an area or a length, where f is chosen by the unit. */
+void tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                        const UnitSet *units, H3Error (*km)(H3Index, double *),
+                        H3Error (*m)(H3Index, double *),
+                        H3Error (*rads)(H3Index, double *)) {
+  assert(units->count == UNIT_COUNT);
+  H3Index index;
+  Unit unit;
+  if (!argIndex(context, argv[0], &index) ||
+      !argUnit(context, argv[1], units, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = (unit == UNIT_KM ? km : unit == UNIT_M ? m : rads)(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
+}
+
+/**
+ * f(res) giving an average area or length, where f is chosen by the unit.
+ * Averages do not have radians support.
+ */
+void tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                      const UnitSet *units, H3Error (*km)(int, double *),
+                      H3Error (*m)(int, double *)) {
+  assert(units->count == UNIT_COUNT_NO_RADS);
+  int res;
+  Unit unit;
+  if (!argInt(context, argv[0], &res) ||
+      !argUnit(context, argv[1], units, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = (unit == UNIT_KM ? km : m)(res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
 }

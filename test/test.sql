@@ -5,6 +5,9 @@
 --
 -- Statements that are expected to fail are in errors.sql.
 --
+-- SQLite's math functions, such as pi(), are a build option that some
+-- sqlite3 shells are built without, so the tests do not use them.
+--
 -- Each test inserts a row of (name, actual, expected). A statement that fails
 -- outright stops the run because of -bail. Mismatches are all listed at the
 -- end, and the final statement fails if there were any.
@@ -186,6 +189,44 @@ insert into results values
   ('is_valid_vertex', h3_is_valid_vertex('229283082803ffff'), 1),
   ('is_valid_vertex cell', h3_is_valid_vertex('8928308280fffff'), 0),
   ('is_valid_vertex null', h3_is_valid_vertex(null), null);
+
+-- Measurement
+insert into results values
+  ('cell_area km2', round(h3_cell_area('8928308280fffff', 'km2'), 9), 0.109398189),
+  ('cell_area m2', round(h3_cell_area('8928308280fffff', 'm2'), 3), 109398.189),
+  ('cell_area rads2', printf('%.6e', h3_cell_area('8928308280fffff', 'rads2')), '2.695218e-09'),
+  ('cell_area null', h3_cell_area(null, 'km2'), null),
+  ('cell_area null unit', h3_cell_area('8928308280fffff', null), null),
+  ('edge_length km', round(h3_edge_length('16928308280fffff', 'km'), 9), 0.209462075),
+  ('edge_length m', round(h3_edge_length('16928308280fffff', 'm'), 6), 209.462075),
+  ('edge_length rads', printf('%.6e', h3_edge_length('16928308280fffff', 'rads')), '3.287739e-05'),
+  ('edge_length null', h3_edge_length(null, 'km'), null),
+  ('edge_length null unit', h3_edge_length('16928308280fffff', null), null),
+  ('get_hexagon_area_avg km2', round(h3_get_hexagon_area_avg(9, 'km2'), 9), 0.105332513),
+  ('get_hexagon_area_avg m2', round(h3_get_hexagon_area_avg(9, 'm2'), 3), 105332.513),
+  ('get_hexagon_area_avg null', h3_get_hexagon_area_avg(null, 'km2'), null),
+  ('get_hexagon_area_avg null unit', h3_get_hexagon_area_avg(9, null), null),
+  ('get_hexagon_edge_length_avg km', h3_get_hexagon_edge_length_avg(9, 'km'), 0.200786148),
+  ('get_hexagon_edge_length_avg m', h3_get_hexagon_edge_length_avg(9, 'm'), 200.7861476),
+  ('get_hexagon_edge_length_avg null', h3_get_hexagon_edge_length_avg(null, 'km'), null),
+  ('get_hexagon_edge_length_avg null unit', h3_get_hexagon_edge_length_avg(9, null), null),
+  ('great_circle_distance km', round(h3_great_circle_distance(0, 0, 0, 90, 'km'), 6), 10007.554678),
+  ('great_circle_distance m', round(h3_great_circle_distance(0, 0, 0, 90, 'm'), 3), 10007554.678),
+  ('great_circle_distance rads', round(h3_great_circle_distance(0, 0, 0, 90, 'rads'), 9), round(3.141592653589793 / 2, 9)),
+  ('great_circle_distance null lat', h3_great_circle_distance(0, 0, null, 90, 'km'), null),
+  ('great_circle_distance null unit', h3_great_circle_distance(0, 0, 0, 90, null), null);
+
+-- Miscellaneous
+insert into results values
+  ('get_num_cells res 0', h3_get_num_cells(0), 122),
+  ('get_num_cells res 15', h3_get_num_cells(15), 569707381193162),
+  ('get_num_cells null', h3_get_num_cells(null), null),
+  ('res0_cell_count', h3_res0_cell_count(), 122),
+  ('pentagon_count', h3_pentagon_count(), 12),
+  ('degs_to_rads', round(h3_degs_to_rads(180), 9), round(3.141592653589793, 9)),
+  ('degs_to_rads null', h3_degs_to_rads(null), null),
+  ('rads_to_degs', h3_rads_to_degs(3.141592653589793), 180.0),
+  ('rads_to_degs null', h3_rads_to_degs(null), null);
 
 .mode list
 select 'FAIL: ' || name || ': got ' || quote(actual) || ', expected ' || quote(expected)

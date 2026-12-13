@@ -83,4 +83,23 @@ void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_isValidVertex(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 
+/* Measurement */
+void sql_cellArea(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_edgeLength(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
+                                 sqlite3_value **argv);
+void sql_greatCircleDistance(sqlite3_context *context, int argc,
+                             sqlite3_value **argv);
+
+/* Miscellaneous */
+void sql_getNumCells(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_res0CellCount(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+void sql_pentagonCount(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+void sql_degsToRads(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_radsToDegs(sqlite3_context *context, int argc, sqlite3_value **argv);
+
 #endif

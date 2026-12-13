@@ -101,6 +101,31 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_vertex_to_lat(vertex)`, `h3_vertex_to_lng(vertex)` | The location of a vertex |
 | `h3_is_valid_vertex(vertex)` | 1 if the value is a valid vertex, otherwise 0 |
 
+## Measurement
+
+* Length units: `'km'`, `'m'` or `'rads'`
+* Area units: `'km2'`, `'m2'` or `'rads2'`
+
+Note: averages do not support radians.
+
+| Function | Returns |
+| --- | --- |
+| `h3_cell_area(cell, unit)` | The area of a cell |
+| `h3_edge_length(edge, unit)` | The length of a directed edge |
+| `h3_get_hexagon_area_avg(res, unit)` | The average area of a hexagon at a resolution |
+| `h3_get_hexagon_edge_length_avg(res, unit)` | The average edge length of a hexagon at a resolution |
+| `h3_great_circle_distance(lat1, lng1, lat2, lng2, unit)` | The distance between two points |
+
+## Miscellaneous
+
+| Function | Returns |
+| --- | --- |
+| `h3_get_num_cells(res)` | How many cells there are at a resolution |
+| `h3_res0_cell_count()` | How many resolution 0 cells there are, constant 122 |
+| `h3_pentagon_count()` | How many pentagons there are at each resolution, constant 12 |
+| `h3_degs_to_rads(degrees)` | An angle in degrees converted to radians |
+| `h3_rads_to_degs(radians)` | An angle in radians converted to degrees |
+
 # Conventions
 
 * Latitude and longitude are in degrees, both as arguments and as results.

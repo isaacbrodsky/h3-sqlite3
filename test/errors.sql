@@ -110,6 +110,27 @@ select h3_cell_to_vertex('8928308280fffff', 'x') -- expect: h3_cell_to_vertex: e
 select h3_vertex_to_lat('20ffffffffffffff') -- expect: h3_vertex_to_lat: Cell argument was not valid
 select h3_vertex_to_lng('20ffffffffffffff') -- expect: h3_vertex_to_lng: Cell argument was not valid
 
+-- Measurement
+select h3_cell_area('80fffffffffffff', 'km2') -- expect: h3_cell_area: Cell argument was not valid
+select h3_cell_area('8928308280fffff', 'km') -- expect: h3_cell_area: unit must be 'km2', 'm2' or 'rads2'
+select h3_cell_area('8928308280fffff', 2) -- expect: h3_cell_area: unit must be 'km2', 'm2' or 'rads2'
+select h3_cell_area(1.5, 'km2') -- expect: h3_cell_area: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_edge_length('8928308280fffff', 'km') -- expect: h3_edge_length: Directed edge argument was not valid
+select h3_edge_length('16928308280fffff', 'KM') -- expect: h3_edge_length: unit must be 'km', 'm' or 'rads'
+select h3_get_hexagon_area_avg(16, 'km2') -- expect: h3_get_hexagon_area_avg: Resolution argument was outside of acceptable range
+select h3_get_hexagon_area_avg(9, 'rads2') -- expect: h3_get_hexagon_area_avg: unit must be 'km2' or 'm2'
+select h3_get_hexagon_area_avg('x', 'km2') -- expect: h3_get_hexagon_area_avg: expected an integer argument
+select h3_get_hexagon_edge_length_avg(16, 'km') -- expect: h3_get_hexagon_edge_length_avg: Resolution argument was outside of acceptable range
+select h3_get_hexagon_edge_length_avg(9, 'rads') -- expect: h3_get_hexagon_edge_length_avg: unit must be 'km' or 'm'
+select h3_great_circle_distance(0, 0, 0, 90, 'miles') -- expect: h3_great_circle_distance: unit must be 'km', 'm' or 'rads'
+select h3_great_circle_distance(0, 0, 'x', 90, 'km') -- expect: h3_great_circle_distance: expected a numeric argument
+
+-- Miscellaneous
+select h3_get_num_cells(16) -- expect: h3_get_num_cells: Resolution argument was outside of acceptable range
+select h3_get_num_cells('x') -- expect: h3_get_num_cells: expected an integer argument
+select h3_degs_to_rads('x') -- expect: h3_degs_to_rads: expected a numeric argument
+select h3_rads_to_degs('x') -- expect: h3_rads_to_degs: expected a numeric argument
+
 -- Loading
 
 -- Functions cannot be replaced while a statement is running, so loading the
