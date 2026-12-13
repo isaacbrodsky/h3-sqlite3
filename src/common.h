@@ -42,6 +42,9 @@ typedef enum {
   INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
 } IndexStatus;
 
+/** The form in which an H3 index is returned. */
+typedef enum { INDEX_AS_INTEGER, INDEX_AS_TEXT } IndexForm;
+
 /** Units of measurement, in the order of `UnitSet.names`. */
 typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
 
@@ -75,6 +78,7 @@ void resultError(sqlite3_context *context, const char *message);
 void resultH3Error(sqlite3_context *context, H3Error err);
 void resultIndex(sqlite3_context *context, H3Index index);
 void resultIndexText(sqlite3_context *context, H3Index index);
+void resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index);
 void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
                      H3Index index);
 int parseIndexText(const unsigned char *text, int length, H3Index *out);

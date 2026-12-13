@@ -45,17 +45,25 @@ void resultIndexText(sqlite3_context *context, H3Index index) {
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 
+/** Set the result of the SQL function call to an H3 index in `form`. */
+void resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index) {
+  if (form == INDEX_AS_TEXT) {
+    resultIndexText(context, index);
+  } else {
+    resultIndex(context, index);
+  }
+}
+
 /**
  * Set the result of the SQL function call to an H3 index, in the same form as
  * the index argument `like`: TEXT if that was TEXT, otherwise INTEGER.
  */
 void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
                      H3Index index) {
-  if (sqlite3_value_type(like) == SQLITE_TEXT) {
-    resultIndexText(context, index);
-  } else {
-    resultIndex(context, index);
-  }
+  resultIndexAs(context,
+                sqlite3_value_type(like) == SQLITE_TEXT ? INDEX_AS_TEXT
+                                                        : INDEX_AS_INTEGER,
+                index);
 }
 
 /**

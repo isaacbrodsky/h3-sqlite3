@@ -45,7 +45,7 @@ void sql_getIndexDigit(sqlite3_context *context, int argc,
  * digit argument for each resolution from 1 to res.
  */
 static void tmplConstructCell(sqlite3_context *context, int argc,
-                              sqlite3_value **argv, int asText) {
+                              sqlite3_value **argv, IndexForm form) {
   int res, baseCellNumber;
   int digits[H3EXT_MAX_RES] = {0};
   if (argc < 2) {
@@ -76,21 +76,17 @@ static void tmplConstructCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  if (asText) {
-    resultIndexText(context, out);
-  } else {
-    resultIndex(context, out);
-  }
+  resultIndexAs(context, form, out);
 }
 
 void sql_constructCell(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
-  tmplConstructCell(context, argc, argv, 0);
+  tmplConstructCell(context, argc, argv, INDEX_AS_INTEGER);
 }
 
 void sql_constructCellString(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
-  tmplConstructCell(context, argc, argv, 1);
+  tmplConstructCell(context, argc, argv, INDEX_AS_TEXT);
 }
 
 /** Always returns INTEGER. Also accepts an INTEGER, returned unchanged. */

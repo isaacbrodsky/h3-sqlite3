@@ -13,7 +13,7 @@
 
 /** The cell containing a point, as INTEGER or as TEXT. */
 static void tmplLatLngToCell(sqlite3_context *context, sqlite3_value **argv,
-                             int asText) {
+                             IndexForm form) {
   double lat, lng;
   int res;
   if (!argDouble(context, argv[0], &lat) ||
@@ -27,23 +27,19 @@ static void tmplLatLngToCell(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  if (asText) {
-    resultIndexText(context, out);
-  } else {
-    resultIndex(context, out);
-  }
+  resultIndexAs(context, form, out);
 }
 
 void sql_latLngToCell(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 3);
-  tmplLatLngToCell(context, argv, 0);
+  tmplLatLngToCell(context, argv, INDEX_AS_INTEGER);
 }
 
 void sql_latLngToCellString(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
   assert(argc == 3);
-  tmplLatLngToCell(context, argv, 1);
+  tmplLatLngToCell(context, argv, INDEX_AS_TEXT);
 }
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
