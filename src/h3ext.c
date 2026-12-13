@@ -8,6 +8,7 @@
 SQLITE_EXTENSION_INIT1
 #include <h3/h3api.h>
 #include <limits.h>
+#include <string.h>
 
 /*
  * Conventions shared by every SQL function in this extension:
@@ -21,6 +22,9 @@ SQLITE_EXTENSION_INIT1
  * - Errors are reported as "<sql function name>: <message>". The name comes
  *   from the user data pointer given at registration.
  */
+
+/** The finest H3 resolution. */
+#define H3EXT_MAX_RES 15
 
 /** Result of reading an H3 index from an SQL value. */
 typedef enum {
@@ -168,6 +172,265 @@ static int argDouble(sqlite3_context *context, sqlite3_value *value,
   }
 }
 
+/**
+ * Read a 64 bit integer argument, such as a child position.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+static int argInt64(sqlite3_context *context, sqlite3_value *value,
+                    sqlite3_int64 *out) {
+  switch (sqlite3_value_numeric_type(value)) {
+  case SQLITE_NULL:
+    return 0;
+  case SQLITE_INTEGER:
+    *out = sqlite3_value_int64(value);
+    return 1;
+  default:
+    resultError(context, "expected an integer argument");
+    return 0;
+  }
+}
+
+/** Units of measurement, in the order used by the unit name arrays below. */
+typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
+
+/** Names of the units of length. */
+static const char *const LENGTH_UNITS[UNIT_COUNT] = {"km", "m", "rads"};
+/** Names of the units of area. */
+static const char *const AREA_UNITS[UNIT_COUNT] = {"km2", "m2", "rads2"};
+
+/**
+ * Read a unit argument, which must be TEXT equal to one of the first `count`
+ * entries of `names`.
+ *
+ * @return 1 if `out` was set, 0 if the function should return now.
+ */
+static int argUnit(sqlite3_context *context, sqlite3_value *value,
+                   const char *const *names, int count, Unit *out) {
+  int type = sqlite3_value_type(value);
+  if (type == SQLITE_NULL) {
+    return 0;
+  }
+  if (type == SQLITE_TEXT) {
+    const char *text = (const char *)sqlite3_value_text(value);
+    for (int i = 0; text && i < count; i++) {
+      if (strcmp(text, names[i]) == 0) {
+        *out = (Unit)i;
+        return 1;
+      }
+    }
+  }
+  char *message =
+      count == UNIT_COUNT
+          ? sqlite3_mprintf("unit must be '%s', '%s' or '%s'", names[0],
+                            names[1], names[2])
+          : sqlite3_mprintf("unit must be '%s' or '%s'", names[0], names[1]);
+  if (message) {
+    resultError(context, message);
+    sqlite3_free(message);
+  } else {
+    sqlite3_result_error_nomem(context);
+  }
+  return 0;
+}
+
+/** Shape of the geometry that a boundary is written as. */
+typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
+
+/** Text format that a boundary is written in. */
+typedef enum { FORMAT_WKT, FORMAT_GEOJSON } GeometryFormat;
+
+/**
+ * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
+ * text. Coordinates are in degrees, longitude first. A polygon is closed by
+ * repeating its first vertex. GeoJSON results are marked as JSON, so that the
+ * SQLite JSON functions embed them as objects rather than as strings.
+ */
+static void resultBoundary(sqlite3_context *context,
+                           const CellBoundary *boundary, GeometryType type,
+                           GeometryFormat format) {
+  int polygon = type == GEOMETRY_POLYGON;
+  int json = format == FORMAT_GEOJSON;
+  sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
+  if (json) {
+    sqlite3_str_appendall(
+        str, polygon ? "{\"type\":\"Polygon\",\"coordinates\":[["
+                     : "{\"type\":\"LineString\",\"coordinates\":[");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "POLYGON((" : "LINESTRING(");
+  }
+  // One extra vertex closes a polygon
+  int count = boundary->numVerts + (polygon ? 1 : 0);
+  for (int i = 0; i < count; i++) {
+    const LatLng *vert = &boundary->verts[i % boundary->numVerts];
+    // `!` keeps a decimal point on whole numbers, such as 0.0
+    sqlite3_str_appendf(str, json ? "%s[%!.15g,%!.15g]" : "%s%!.15g %!.15g",
+                        i == 0 ? "" : ",", radsToDegs(vert->lng),
+                        radsToDegs(vert->lat));
+  }
+  if (json) {
+    sqlite3_str_appendall(str, polygon ? "]]}" : "]}");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "))" : ")");
+  }
+  char *text = sqlite3_str_finish(str);
+  if (!text) {
+    sqlite3_result_error_nomem(context);
+    return;
+  }
+  sqlite3_result_text(context, text, -1, sqlite3_free);
+  if (json) {
+    sqlite3_result_subtype(context, 'J');
+  }
+}
+
+/*
+ * Implementations shared by SQL functions that differ only in the H3 function
+ * they call.
+ */
+
+/** f(index) giving a latitude or a longitude in degrees. */
+static void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                            H3Error (*function)(H3Index, LatLng *),
+                            int wantLng) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  LatLng ll;
+  H3Error err = function(index, &ll);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
+}
+
+/** f(index) giving an index. */
+static void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, H3Index *)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+/**
+ * f(index, n) giving an index. With one SQL argument, n is the resolution of
+ * the index plus `inferOffset`.
+ */
+static void indexIntToIndex(sqlite3_context *context, int argc,
+                            sqlite3_value **argv,
+                            H3Error (*function)(H3Index, int, H3Index *),
+                            int inferOffset) {
+  H3Index index;
+  int n;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  if (argc == 1) {
+    n = getResolution(index) + inferOffset;
+  } else if (!argInt(context, argv[1], &n)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, n, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+/** f(index) giving an int, including 0 or 1 for a predicate. */
+static void indexToInt(sqlite3_context *context, sqlite3_value **argv,
+                       int (*function)(H3Index)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  sqlite3_result_int(context, function(index));
+}
+
+/**
+ * Validity checks. Unlike the other functions, a value that cannot be read as
+ * an index is reported as not valid rather than as an error.
+ */
+static void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                         int (*function)(H3Index)) {
+  H3Index index;
+  IndexStatus status = indexFromValue(argv[0], &index);
+  if (status == INDEX_NULL) {
+    return;
+  }
+  sqlite3_result_int(context, status == INDEX_OK && function(index));
+}
+
+/** f(index) giving a boundary. */
+static void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                            H3Error (*function)(H3Index, CellBoundary *),
+                            GeometryType type, GeometryFormat format) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  CellBoundary boundary;
+  H3Error err = function(index, &boundary);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultBoundary(context, &boundary, type, format);
+}
+
+/** f(index, unit) giving an area or a length. */
+static void indexToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                           const char *const *unitNames,
+                           H3Error (*const functions[UNIT_COUNT])(H3Index,
+                                                                  double *)) {
+  H3Index index;
+  Unit unit;
+  if (!argIndex(context, argv[0], &index) ||
+      !argUnit(context, argv[1], unitNames, UNIT_COUNT, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = functions[unit](index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
+}
+
+/** f(res, unit) giving an average area or length. H3 has no radians form. */
+static void resToMeasure(sqlite3_context *context, sqlite3_value **argv,
+                         const char *const *unitNames,
+                         H3Error (*const functions[2])(int, double *)) {
+  int res;
+  Unit unit;
+  if (!argInt(context, argv[0], &res) ||
+      !argUnit(context, argv[1], unitNames, 2, &unit)) {
+    return;
+  }
+  double out;
+  H3Error err = functions[unit](res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, out);
+}
+
+/* Indexing */
+
 static void sql_latLngToCell(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
   (void)argc;
@@ -190,90 +453,96 @@ static void sql_latLngToCell(sqlite3_context *context, int argc,
 static void sql_cellToLat(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
   (void)argc;
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  LatLng ll;
-  H3Error err = cellToLatLng(index, &ll);
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  sqlite3_result_double(context, radsToDegs(ll.lat));
+  indexToLatOrLng(context, argv, cellToLatLng, 0);
 }
 
 static void sql_cellToLng(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
   (void)argc;
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  LatLng ll;
-  H3Error err = cellToLatLng(index, &ll);
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  sqlite3_result_double(context, radsToDegs(ll.lng));
+  indexToLatOrLng(context, argv, cellToLatLng, 1);
 }
 
-/** With one argument, the parent resolution is one coarser than the cell. */
-static void sql_cellToParent(sqlite3_context *context, int argc,
-                             sqlite3_value **argv) {
-  H3Index index;
-  int res;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  if (argc == 1) {
-    res = getResolution(index) - 1;
-  } else if (!argInt(context, argv[1], &res)) {
-    return;
-  }
-  H3Index parent;
-  H3Error err = cellToParent(index, res, &parent);
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  resultIndex(context, parent);
+static void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv) {
+  (void)argc;
+  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON, FORMAT_WKT);
 }
+
+static void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
+                                      sqlite3_value **argv) {
+  (void)argc;
+  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                  FORMAT_GEOJSON);
+}
+
+/* Inspection */
 
 static void sql_getResolution(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
   (void)argc;
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  sqlite3_result_int(context, getResolution(index));
+  indexToInt(context, argv, getResolution);
 }
 
 static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
   (void)argc;
+  indexToInt(context, argv, getBaseCellNumber);
+}
+
+static void sql_getIndexDigit(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  (void)argc;
   H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
+  int res;
+  if (!argIndex(context, argv[0], &index) || !argInt(context, argv[1], &res)) {
     return;
   }
-  sqlite3_result_int(context, getBaseCellNumber(index));
+  int out;
+  H3Error err = getIndexDigit(index, res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
 }
 
 /**
- * Unlike the other functions, a value that cannot be read as an index is
- * reported as not valid rather than as an error.
+ * h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one
+ * digit argument for each resolution from 1 to res.
  */
-static void sql_isValidCell(sqlite3_context *context, int argc,
-                            sqlite3_value **argv) {
-  (void)argc;
-  H3Index index;
-  IndexStatus status = indexFromValue(argv[0], &index);
-  if (status == INDEX_NULL) {
+static void sql_constructCell(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  int res, baseCellNumber;
+  int digits[H3EXT_MAX_RES] = {0};
+  if (argc < 2) {
+    resultError(context, "expected a resolution, a base cell number and one "
+                         "digit for each resolution");
     return;
   }
-  sqlite3_result_int(context, status == INDEX_OK && isValidCell(index));
+  if (!argInt(context, argv[0], &res) ||
+      !argInt(context, argv[1], &baseCellNumber)) {
+    return;
+  }
+  if (res < 0 || res > H3EXT_MAX_RES) {
+    resultH3Error(context, E_RES_DOMAIN);
+    return;
+  }
+  if (argc != 2 + res) {
+    resultError(context, "expected one digit for each resolution");
+    return;
+  }
+  for (int i = 0; i < res; i++) {
+    if (!argInt(context, argv[2 + i], &digits[i])) {
+      return;
+    }
+  }
+  H3Index out;
+  H3Error err = constructCell(res, baseCellNumber, digits, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
 }
 
 /** Also accepts an INTEGER, which is returned unchanged. */
@@ -304,50 +573,498 @@ static void sql_h3ToString(sqlite3_context *context, int argc,
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 
+static void sql_isValidCell(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  (void)argc;
+  indexIsValid(context, argv, isValidCell);
+}
+
+static void sql_isValidIndex(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  (void)argc;
+  indexIsValid(context, argv, isValidIndex);
+}
+
 static void sql_isResClassIII(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
   (void)argc;
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  sqlite3_result_int(context, isResClassIII(index));
+  indexToInt(context, argv, isResClassIII);
 }
 
 static void sql_isPentagon(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   (void)argc;
+  indexToInt(context, argv, isPentagon);
+}
+
+static void sql_maxFaceCount(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  (void)argc;
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
   }
-  sqlite3_result_int(context, isPentagon(index));
+  int out;
+  H3Error err = maxFaceCount(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
+}
+
+/* Hierarchy */
+
+/** With one argument, the parent resolution is one coarser than the cell. */
+static void sql_cellToParent(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  indexIntToIndex(context, argc, argv, cellToParent, -1);
+}
+
+/** With one argument, the child resolution is one finer than the cell. */
+static void sql_cellToCenterChild(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv) {
+  indexIntToIndex(context, argc, argv, cellToCenterChild, 1);
+}
+
+/** With one argument, the child resolution is one finer than the cell. */
+static void sql_cellToChildrenSize(sqlite3_context *context, int argc,
+                                   sqlite3_value **argv) {
+  H3Index index;
+  int res;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  if (argc == 1) {
+    res = getResolution(index) + 1;
+  } else if (!argInt(context, argv[1], &res)) {
+    return;
+  }
+  int64_t out;
+  H3Error err = cellToChildrenSize(index, res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int64(context, out);
+}
+
+static void sql_cellToChildPos(sqlite3_context *context, int argc,
+                               sqlite3_value **argv) {
+  (void)argc;
+  H3Index child;
+  int parentRes;
+  if (!argIndex(context, argv[0], &child) ||
+      !argInt(context, argv[1], &parentRes)) {
+    return;
+  }
+  int64_t out;
+  H3Error err = cellToChildPos(child, parentRes, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int64(context, out);
+}
+
+static void sql_childPosToCell(sqlite3_context *context, int argc,
+                               sqlite3_value **argv) {
+  (void)argc;
+  sqlite3_int64 childPos;
+  H3Index parent;
+  int childRes;
+  if (!argInt64(context, argv[0], &childPos) ||
+      !argIndex(context, argv[1], &parent) ||
+      !argInt(context, argv[2], &childRes)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = childPosToCell(childPos, parent, childRes, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+/* Traversal */
+
+static void sql_gridDistance(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  (void)argc;
+  H3Index origin, destination;
+  if (!argIndex(context, argv[0], &origin) ||
+      !argIndex(context, argv[1], &destination)) {
+    return;
+  }
+  int64_t out;
+  H3Error err = gridDistance(origin, destination, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int64(context, out);
+}
+
+static void sql_areNeighborCells(sqlite3_context *context, int argc,
+                                 sqlite3_value **argv) {
+  (void)argc;
+  H3Index origin, destination;
+  if (!argIndex(context, argv[0], &origin) ||
+      !argIndex(context, argv[1], &destination)) {
+    return;
+  }
+  int out;
+  H3Error err = areNeighborCells(origin, destination, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
+}
+
+/** The I or the J coordinate of a cell, relative to an origin cell. */
+static void cellToLocalIOrJ(sqlite3_context *context, sqlite3_value **argv,
+                            int wantJ) {
+  H3Index origin, index;
+  if (!argIndex(context, argv[0], &origin) ||
+      !argIndex(context, argv[1], &index)) {
+    return;
+  }
+  CoordIJ ij;
+  H3Error err = cellToLocalIj(origin, index, 0, &ij);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, wantJ ? ij.j : ij.i);
+}
+
+static void sql_cellToLocalI(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  (void)argc;
+  cellToLocalIOrJ(context, argv, 0);
+}
+
+static void sql_cellToLocalJ(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  (void)argc;
+  cellToLocalIOrJ(context, argv, 1);
+}
+
+static void sql_localIjToCell(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  (void)argc;
+  H3Index origin;
+  CoordIJ ij;
+  if (!argIndex(context, argv[0], &origin) ||
+      !argInt(context, argv[1], &ij.i) || !argInt(context, argv[2], &ij.j)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = localIjToCell(origin, &ij, 0, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+/* Directed edges */
+
+static void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  (void)argc;
+  H3Index origin, destination;
+  if (!argIndex(context, argv[0], &origin) ||
+      !argIndex(context, argv[1], &destination)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = cellsToDirectedEdge(origin, destination, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+static void sql_isValidDirectedEdge(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  (void)argc;
+  indexIsValid(context, argv, isValidDirectedEdge);
+}
+
+static void sql_getDirectedEdgeOrigin(sqlite3_context *context, int argc,
+                                      sqlite3_value **argv) {
+  (void)argc;
+  indexToIndex(context, argv, getDirectedEdgeOrigin);
+}
+
+static void sql_getDirectedEdgeDestination(sqlite3_context *context, int argc,
+                                           sqlite3_value **argv) {
+  (void)argc;
+  indexToIndex(context, argv, getDirectedEdgeDestination);
+}
+
+static void sql_reverseDirectedEdge(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  (void)argc;
+  indexToIndex(context, argv, reverseDirectedEdge);
+}
+
+static void sql_directedEdgeToBoundaryWkt(sqlite3_context *context, int argc,
+                                          sqlite3_value **argv) {
+  (void)argc;
+  indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
+                  FORMAT_WKT);
+}
+
+static void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context,
+                                              int argc, sqlite3_value **argv) {
+  (void)argc;
+  indexToBoundary(context, argv, directedEdgeToBoundary, GEOMETRY_LINESTRING,
+                  FORMAT_GEOJSON);
+}
+
+/* Vertexes */
+
+static void sql_cellToVertex(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  indexIntToIndex(context, argc, argv, cellToVertex, 0);
+}
+
+static void sql_vertexToLat(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  (void)argc;
+  indexToLatOrLng(context, argv, vertexToLatLng, 0);
+}
+
+static void sql_vertexToLng(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  (void)argc;
+  indexToLatOrLng(context, argv, vertexToLatLng, 1);
+}
+
+static void sql_isValidVertex(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  (void)argc;
+  indexIsValid(context, argv, isValidVertex);
+}
+
+/* Measurement */
+
+/** h3_cell_area(cell, unit), where unit is 'km2', 'm2' or 'rads2'. */
+static void sql_cellArea(sqlite3_context *context, int argc,
+                         sqlite3_value **argv) {
+  static H3Error (*const functions[UNIT_COUNT])(H3Index, double *) = {
+      [UNIT_KM] = cellAreaKm2,
+      [UNIT_M] = cellAreaM2,
+      [UNIT_RADS] = cellAreaRads2,
+  };
+  (void)argc;
+  indexToMeasure(context, argv, AREA_UNITS, functions);
+}
+
+/** h3_edge_length(edge, unit), where unit is 'km', 'm' or 'rads'. */
+static void sql_edgeLength(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  static H3Error (*const functions[UNIT_COUNT])(H3Index, double *) = {
+      [UNIT_KM] = edgeLengthKm,
+      [UNIT_M] = edgeLengthM,
+      [UNIT_RADS] = edgeLengthRads,
+  };
+  (void)argc;
+  indexToMeasure(context, argv, LENGTH_UNITS, functions);
+}
+
+/** h3_get_hexagon_area_avg(res, unit), where unit is 'km2' or 'm2'. */
+static void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv) {
+  static H3Error (*const functions[2])(int, double *) = {
+      [UNIT_KM] = getHexagonAreaAvgKm2,
+      [UNIT_M] = getHexagonAreaAvgM2,
+  };
+  (void)argc;
+  resToMeasure(context, argv, AREA_UNITS, functions);
+}
+
+/** h3_get_hexagon_edge_length_avg(res, unit), where unit is 'km' or 'm'. */
+static void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
+                                        sqlite3_value **argv) {
+  static H3Error (*const functions[2])(int, double *) = {
+      [UNIT_KM] = getHexagonEdgeLengthAvgKm,
+      [UNIT_M] = getHexagonEdgeLengthAvgM,
+  };
+  (void)argc;
+  resToMeasure(context, argv, LENGTH_UNITS, functions);
+}
+
+/**
+ * h3_great_circle_distance(lat1, lng1, lat2, lng2, unit), where the
+ * coordinates are in degrees and unit is 'km', 'm' or 'rads'.
+ */
+static void sql_greatCircleDistance(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  (void)argc;
+  double coords[4];
+  Unit unit;
+  for (int i = 0; i < 4; i++) {
+    if (!argDouble(context, argv[i], &coords[i])) {
+      return;
+    }
+  }
+  if (!argUnit(context, argv[4], LENGTH_UNITS, UNIT_COUNT, &unit)) {
+    return;
+  }
+  LatLng a = {.lat = degsToRads(coords[0]), .lng = degsToRads(coords[1])};
+  LatLng b = {.lat = degsToRads(coords[2]), .lng = degsToRads(coords[3])};
+  double out;
+  if (unit == UNIT_KM) {
+    out = greatCircleDistanceKm(&a, &b);
+  } else if (unit == UNIT_M) {
+    out = greatCircleDistanceM(&a, &b);
+  } else {
+    out = greatCircleDistanceRads(&a, &b);
+  }
+  sqlite3_result_double(context, out);
+}
+
+/* Miscellaneous */
+
+static void sql_getNumCells(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  (void)argc;
+  int res;
+  if (!argInt(context, argv[0], &res)) {
+    return;
+  }
+  int64_t out;
+  H3Error err = getNumCells(res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int64(context, out);
+}
+
+static void sql_res0CellCount(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  (void)argc;
+  (void)argv;
+  sqlite3_result_int(context, res0CellCount());
+}
+
+static void sql_pentagonCount(sqlite3_context *context, int argc,
+                              sqlite3_value **argv) {
+  (void)argc;
+  (void)argv;
+  sqlite3_result_int(context, pentagonCount());
+}
+
+static void sql_degsToRads(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  (void)argc;
+  double degrees;
+  if (!argDouble(context, argv[0], &degrees)) {
+    return;
+  }
+  sqlite3_result_double(context, degsToRads(degrees));
+}
+
+static void sql_radsToDegs(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  (void)argc;
+  double radians;
+  if (!argDouble(context, argv[0], &radians)) {
+    return;
+  }
+  sqlite3_result_double(context, radsToDegs(radians));
 }
 
 /** An SQL function provided by this extension. */
 typedef struct {
   const char *name; /**< SQL name, also used to prefix error messages */
-  int argc;         /**< Number of arguments */
   void (*function)(sqlite3_context *, int, sqlite3_value **);
+  int argc;  /**< Number of arguments, or -1 for any number */
+  int flags; /**< Function flags in addition to the ones all functions have */
 } H3ExtFunction;
+
+/*
+ * Flag for functions that mark their result as JSON. Versions of SQLite that
+ * do not have the flag do not need it.
+ */
+#ifdef SQLITE_RESULT_SUBTYPE
+#define H3EXT_RESULT_SUBTYPE SQLITE_RESULT_SUBTYPE
+#else
+#define H3EXT_RESULT_SUBTYPE 0
+#endif
 
 /**
  * Every SQL function in the extension. A name appears more than once when the
  * function accepts different numbers of arguments.
  */
 static const H3ExtFunction h3extFunctions[] = {
-    {"h3_latlng_to_cell", 3, sql_latLngToCell},
-    {"h3_cell_to_lat", 1, sql_cellToLat},
-    {"h3_cell_to_lng", 1, sql_cellToLng},
-    {"h3_cell_to_parent", 1, sql_cellToParent},
-    {"h3_cell_to_parent", 2, sql_cellToParent},
-    {"h3_get_resolution", 1, sql_getResolution},
-    {"h3_get_base_cell_number", 1, sql_getBaseCellNumber},
-    {"h3_string_to_h3", 1, sql_stringToH3},
-    {"h3_h3_to_string", 1, sql_h3ToString},
-    {"h3_is_valid_cell", 1, sql_isValidCell},
-    {"h3_is_res_class_iii", 1, sql_isResClassIII},
-    {"h3_is_pentagon", 1, sql_isPentagon},
+    // Indexing
+    {"h3_latlng_to_cell", sql_latLngToCell, 3, 0},
+    {"h3_cell_to_lat", sql_cellToLat, 1, 0},
+    {"h3_cell_to_lng", sql_cellToLng, 1, 0},
+    {"h3_cell_to_boundary_wkt", sql_cellToBoundaryWkt, 1, 0},
+    {"h3_cell_to_boundary_geojson", sql_cellToBoundaryGeoJson, 1,
+     H3EXT_RESULT_SUBTYPE},
+    // Inspection
+    {"h3_get_resolution", sql_getResolution, 1, 0},
+    {"h3_get_base_cell_number", sql_getBaseCellNumber, 1, 0},
+    {"h3_get_index_digit", sql_getIndexDigit, 2, 0},
+    {"h3_construct_cell", sql_constructCell, -1, 0},
+    {"h3_string_to_h3", sql_stringToH3, 1, 0},
+    {"h3_h3_to_string", sql_h3ToString, 1, 0},
+    {"h3_is_valid_cell", sql_isValidCell, 1, 0},
+    {"h3_is_valid_index", sql_isValidIndex, 1, 0},
+    {"h3_is_res_class_iii", sql_isResClassIII, 1, 0},
+    {"h3_is_pentagon", sql_isPentagon, 1, 0},
+    {"h3_max_face_count", sql_maxFaceCount, 1, 0},
+    // Hierarchy
+    {"h3_cell_to_parent", sql_cellToParent, 1, 0},
+    {"h3_cell_to_parent", sql_cellToParent, 2, 0},
+    {"h3_cell_to_center_child", sql_cellToCenterChild, 1, 0},
+    {"h3_cell_to_center_child", sql_cellToCenterChild, 2, 0},
+    {"h3_cell_to_children_size", sql_cellToChildrenSize, 1, 0},
+    {"h3_cell_to_children_size", sql_cellToChildrenSize, 2, 0},
+    {"h3_cell_to_child_pos", sql_cellToChildPos, 2, 0},
+    {"h3_child_pos_to_cell", sql_childPosToCell, 3, 0},
+    // Traversal
+    {"h3_grid_distance", sql_gridDistance, 2, 0},
+    {"h3_are_neighbor_cells", sql_areNeighborCells, 2, 0},
+    {"h3_cell_to_local_i", sql_cellToLocalI, 2, 0},
+    {"h3_cell_to_local_j", sql_cellToLocalJ, 2, 0},
+    {"h3_local_ij_to_cell", sql_localIjToCell, 3, 0},
+    // Directed edges
+    {"h3_cells_to_directed_edge", sql_cellsToDirectedEdge, 2, 0},
+    {"h3_is_valid_directed_edge", sql_isValidDirectedEdge, 1, 0},
+    {"h3_get_directed_edge_origin", sql_getDirectedEdgeOrigin, 1, 0},
+    {"h3_get_directed_edge_destination", sql_getDirectedEdgeDestination, 1, 0},
+    {"h3_reverse_directed_edge", sql_reverseDirectedEdge, 1, 0},
+    {"h3_directed_edge_to_boundary_wkt", sql_directedEdgeToBoundaryWkt, 1, 0},
+    {"h3_directed_edge_to_boundary_geojson", sql_directedEdgeToBoundaryGeoJson,
+     1, H3EXT_RESULT_SUBTYPE},
+    // Vertexes
+    {"h3_cell_to_vertex", sql_cellToVertex, 2, 0},
+    {"h3_vertex_to_lat", sql_vertexToLat, 1, 0},
+    {"h3_vertex_to_lng", sql_vertexToLng, 1, 0},
+    {"h3_is_valid_vertex", sql_isValidVertex, 1, 0},
+    // Measurement
+    {"h3_cell_area", sql_cellArea, 2, 0},
+    {"h3_edge_length", sql_edgeLength, 2, 0},
+    {"h3_get_hexagon_area_avg", sql_getHexagonAreaAvg, 2, 0},
+    {"h3_get_hexagon_edge_length_avg", sql_getHexagonEdgeLengthAvg, 2, 0},
+    {"h3_great_circle_distance", sql_greatCircleDistance, 5, 0},
+    // Miscellaneous
+    {"h3_get_num_cells", sql_getNumCells, 1, 0},
+    {"h3_res0_cell_count", sql_res0CellCount, 0, 0},
+    {"h3_pentagon_count", sql_pentagonCount, 0, 0},
+    {"h3_degs_to_rads", sql_degsToRads, 1, 0},
+    {"h3_rads_to_degs", sql_radsToDegs, 1, 0},
 };
 
 #ifdef _WIN32
