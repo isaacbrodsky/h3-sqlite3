@@ -37,7 +37,7 @@ void sql_edgeLength(sqlite3_context *context, int argc, sqlite3_value **argv) {
 void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 2);
-  static H3Error (*const functions[2])(int, double *) = {
+  static H3Error (*const functions[UNIT_COUNT_NO_RADS])(int, double *) = {
       [UNIT_KM] = getHexagonAreaAvgKm2,
       [UNIT_M] = getHexagonAreaAvgM2,
   };
@@ -48,7 +48,7 @@ void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
 void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
                                  sqlite3_value **argv) {
   assert(argc == 2);
-  static H3Error (*const functions[2])(int, double *) = {
+  static H3Error (*const functions[UNIT_COUNT_NO_RADS])(int, double *) = {
       [UNIT_KM] = getHexagonEdgeLengthAvgKm,
       [UNIT_M] = getHexagonEdgeLengthAvgM,
   };
