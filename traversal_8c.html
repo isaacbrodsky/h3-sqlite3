@@ -76,6 +76,7 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">traversal.c File Reference</div></div>
 </div><!--header-->
@@ -106,6 +107,12 @@ Include dependency graph for traversal.c:</div>
 </map>
 </div>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:af0063c259063c47cbaa4e81d4710efe8" id="r_af0063c259063c47cbaa4e81d4710efe8"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af0063c259063c47cbaa4e81d4710efe8">LocalCoordinate</a> { <a class="el" href="#af0063c259063c47cbaa4e81d4710efe8a6098963301cc8e64b12f01671649299c">LOCAL_I</a>
+, <a class="el" href="#af0063c259063c47cbaa4e81d4710efe8ad90113d0bae00f7010cd0b6e4cb748db">LOCAL_J</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a0ffefd44e14ad2f11078ea246ed477e6" id="r_a0ffefd44e14ad2f11078ea246ed477e6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ffefd44e14ad2f11078ea246ed477e6">sql_gridDistance</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
@@ -114,6 +121,26 @@ Functions</h2></td></tr>
 <tr class="memitem:a2ecb484fe39ebff2f5577e735059af1c" id="r_a2ecb484fe39ebff2f5577e735059af1c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ecb484fe39ebff2f5577e735059af1c">sql_cellToLocalJ</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a7889f853aa6d74e463d841a1c9670d76" id="r_a7889f853aa6d74e463d841a1c9670d76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7889f853aa6d74e463d841a1c9670d76">sql_localIjToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="af0063c259063c47cbaa4e81d4710efe8" name="af0063c259063c47cbaa4e81d4710efe8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0063c259063c47cbaa4e81d4710efe8">&#9670;&#160;</a></span>LocalCoordinate</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#af0063c259063c47cbaa4e81d4710efe8">LocalCoordinate</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Which local IJ coordinate to return. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="af0063c259063c47cbaa4e81d4710efe8a6098963301cc8e64b12f01671649299c" name="af0063c259063c47cbaa4e81d4710efe8a6098963301cc8e64b12f01671649299c"></a>LOCAL_I&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af0063c259063c47cbaa4e81d4710efe8ad90113d0bae00f7010cd0b6e4cb748db" name="af0063c259063c47cbaa4e81d4710efe8ad90113d0bae00f7010cd0b6e4cb748db"></a>LOCAL_J&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a201f4fe1f96c02e0f8ce3caf6353eb2b" name="a201f4fe1f96c02e0f8ce3caf6353eb2b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a201f4fe1f96c02e0f8ce3caf6353eb2b">&#9670;&#160;</a></span>sql_areNeighborCells()</h2>
@@ -167,6 +194,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p class="reference">References <a class="el" href="#af0063c259063c47cbaa4e81d4710efe8a6098963301cc8e64b12f01671649299c">LOCAL_I</a>.</p>
+
 </div>
 </div>
 <a id="a2ecb484fe39ebff2f5577e735059af1c" name="a2ecb484fe39ebff2f5577e735059af1c"></a>
@@ -192,6 +221,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#af0063c259063c47cbaa4e81d4710efe8ad90113d0bae00f7010cd0b6e4cb748db">LOCAL_J</a>.</p>
 
 </div>
 </div>
@@ -247,7 +278,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#ae4f7580f5c437cb76e9dd6ca58813f01">resultIndexLike()</a>.</p>
 
 </div>
 </div>

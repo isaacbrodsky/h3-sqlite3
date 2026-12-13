@@ -103,10 +103,12 @@ Indexing</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_latlng_to_cell(lat, lng, res)</span>  </td><td class="markdownTableBodyNone">The cell containing a point  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_lat(cell)</span>, <span class="tt">h3_cell_to_lng(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">h3_latlng_to_cell_string(lat, lng, res)</span>  </td><td class="markdownTableBodyNone">The cell containing a point, as <span class="tt">TEXT</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKT <span class="tt">POLYGON</span>  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_lat(cell)</span>, <span class="tt">h3_cell_to_lng(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKT <span class="tt">POLYGON</span>  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_geojson(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a GeoJSON <span class="tt">Polygon</span>  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
@@ -123,18 +125,20 @@ Inspection</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_construct_cell(res, base_cell, digit, ...)</span>  </td><td class="markdownTableBodyNone">The cell with these components, given one digit for each resolution from 1 to <span class="tt">res</span>  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_construct_cell_string(res, base_cell, digit, ...)</span>  </td><td class="markdownTableBodyNone">The cell with these components, given one digit for each resolution from 1 to <span class="tt">res</span>, as <span class="tt">TEXT</span>  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_string_to_h3(text)</span>  </td><td class="markdownTableBodyNone">An index as an <span class="tt">INTEGER</span>  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_h3_to_string(index)</span>  </td><td class="markdownTableBodyNone">An index as hexadecimal <span class="tt">TEXT</span>  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_is_valid_cell(cell)</span>  </td><td class="markdownTableBodyNone">1 if the value is a valid cell, otherwise 0  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_is_valid_index(index)</span>  </td><td class="markdownTableBodyNone">1 if the value is a valid cell, directed edge or vertex, otherwise 0  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">h3_is_res_class_iii(cell)</span>  </td><td class="markdownTableBodyNone">1 if the cell's resolution has Class III orientation  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">h3_is_pentagon(cell)</span>  </td><td class="markdownTableBodyNone">1 if the cell is a pentagon  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">h3_is_res_class_iii(cell)</span>  </td><td class="markdownTableBodyNone">1 if the cell's resolution has Class III orientation  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_is_pentagon(cell)</span>  </td><td class="markdownTableBodyNone">1 if the cell is a pentagon  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_max_face_count(cell)</span>  </td><td class="markdownTableBodyNone">The most icosahedron faces the cell can intersect  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
@@ -240,7 +244,11 @@ Miscellaneous</h2>
 Conventions</h1>
 <ul>
 <li>Latitude and longitude are in degrees, both as arguments and as results.</li>
-<li>H3 indexes are accepted as <span class="tt">INTEGER</span> or as hexadecimal <span class="tt">TEXT</span>, such as <span class="tt">'8928308280fffff'</span>, and are always returned as <span class="tt">INTEGER</span>. Use <span class="tt">h3_h3_to_string</span> to get the text form.</li>
+<li>H3 indexes are accepted as <span class="tt">INTEGER</span> or as hexadecimal <span class="tt">TEXT</span>, such as <span class="tt">'8928308280fffff'</span>.</li>
+<li>When indexes are passed as <span class="tt">TEXT</span> or <span class="tt">INTEGER</span> the return type will match. If a function accepts multiple indexes, the types should match.</li>
+<li>Text indexes are in canonical form (no leading zeros, lower case).</li>
+<li>Functions that create an index, such as <span class="tt">h3_latlng_to_cell</span>, return <span class="tt">INTEGER</span>. Each has a variant with a <span class="tt">_string</span> suffix that returns <span class="tt">TEXT</span>.</li>
+<li>An <span class="tt">INTEGER</span> index never equals a <span class="tt">TEXT</span> one in SQLite, so prefer to store indexes in one form.</li>
 <li>A function returns <span class="tt">NULL</span> if any of its arguments is <span class="tt">NULL</span>.</li>
 <li>H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example <span class="tt">h3_latlng_to_cell: Resolution argument was outside of acceptable range</span>.</li>
 <li>As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use <span class="tt">h3_is_valid_cell</span> to check.</li>

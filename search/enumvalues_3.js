@@ -1,7 +1,9 @@
 var searchData=
 [
-  ['unit_5fcount_0',['UNIT_COUNT',['../common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d',1,'common.h']]],
-  ['unit_5fkm_1',['UNIT_KM',['../common_8h.html#abceb2331ad056e3c5ad27894199a49eda314fd6c28cbf8b3ef34f7bc34ae7da20',1,'common.h']]],
-  ['unit_5fm_2',['UNIT_M',['../common_8h.html#abceb2331ad056e3c5ad27894199a49edafe006d08c29151b50b918e9a43cc06f1',1,'common.h']]],
-  ['unit_5frads_3',['UNIT_RADS',['../common_8h.html#abceb2331ad056e3c5ad27894199a49eda2bfb1e2f53b8c6678ca9a288d6a65841',1,'common.h']]]
+  ['index_5fas_5finteger_0',['INDEX_AS_INTEGER',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb',1,'common.h']]],
+  ['index_5fas_5ftext_1',['INDEX_AS_TEXT',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c',1,'common.h']]],
+  ['index_5fbad_5ftext_2',['INDEX_BAD_TEXT',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97',1,'common.h']]],
+  ['index_5fbad_5ftype_3',['INDEX_BAD_TYPE',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f',1,'common.h']]],
+  ['index_5fnull_4',['INDEX_NULL',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534',1,'common.h']]],
+  ['index_5fok_5',['INDEX_OK',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c',1,'common.h']]]
 ];

@@ -109,6 +109,7 @@ Include dependency graph for indexing.c:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7c0071d3df6ce27850d3660468fda565" id="r_a7c0071d3df6ce27850d3660468fda565"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a4ffe118112f8140083d4949098e16103" id="r_a4ffe118112f8140083d4949098e16103"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ffe118112f8140083d4949098e16103">sql_latLngToCellString</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a4b188d44243fc6b9ef59bb930ff6634f" id="r_a4b188d44243fc6b9ef59bb930ff6634f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b188d44243fc6b9ef59bb930ff6634f">sql_cellToLat</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a43f600190b7f91e2781864d57f934fd7" id="r_a43f600190b7f91e2781864d57f934fd7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f600190b7f91e2781864d57f934fd7">sql_cellToLng</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:aea28c30694cabf712cca6d1281a9126d" id="r_aea28c30694cabf712cca6d1281a9126d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
@@ -195,7 +196,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a91e094404769d34eeb2877adb1dc9058">tmplIndexToLatOrLng()</a>.</p>
+<p class="reference">References <a class="el" href="common_8h.html#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26">COORDINATE_LAT</a>, and <a class="el" href="common_8c.html#af479cc9d972311b4864395d21306ed2b">tmplIndexToLatOrLng()</a>.</p>
 
 </div>
 </div>
@@ -223,7 +224,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a91e094404769d34eeb2877adb1dc9058">tmplIndexToLatOrLng()</a>.</p>
+<p class="reference">References <a class="el" href="common_8h.html#af8f339ad433d08316f2b66477f69083fac0a0c5c6016df005926696767a4d2198">COORDINATE_LNG</a>, and <a class="el" href="common_8c.html#af479cc9d972311b4864395d21306ed2b">tmplIndexToLatOrLng()</a>.</p>
 
 </div>
 </div>
@@ -251,7 +252,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a84c01e1f86ea251c572872b4267d2ffa">argDouble()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb">INDEX_AS_INTEGER</a>.</p>
+
+</div>
+</div>
+<a id="a4ffe118112f8140083d4949098e16103" name="a4ffe118112f8140083d4949098e16103"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ffe118112f8140083d4949098e16103">&#9670;&#160;</a></span>sql_latLngToCellString()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_latLngToCellString </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c">INDEX_AS_TEXT</a>.</p>
 
 </div>
 </div>

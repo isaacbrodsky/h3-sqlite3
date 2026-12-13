@@ -5,8 +5,8 @@ var indexSectionsWithContent =
   2: "cdfhimrtv",
   3: "aiprst",
   4: "acflmn",
-  5: "giu",
-  6: "fgiu",
+  5: "cgilu",
+  6: "cfgilu",
   7: "hu",
   8: "cdefghilmostv"
 };

@@ -112,6 +112,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a7719f4562824ce2bd3fc36f477c6deea" id="r_a7719f4562824ce2bd3fc36f477c6deea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7719f4562824ce2bd3fc36f477c6deea">sql_getBaseCellNumber</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a88e2f15300430b640c6ab3713567a367" id="r_a88e2f15300430b640c6ab3713567a367"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:af09ce0fdb15d98603b217c3503ca69b5" id="r_af09ce0fdb15d98603b217c3503ca69b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a81abe6ee3ab9ec9521cf58f6ba40d877" id="r_a81abe6ee3ab9ec9521cf58f6ba40d877"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81abe6ee3ab9ec9521cf58f6ba40d877">sql_constructCellString</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a0f483ad90a8e578b038e38e25947ce05" id="r_a0f483ad90a8e578b038e38e25947ce05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a8ae8e091f4b09ca29a0c5d08ab80958c" id="r_a8ae8e091f4b09ca29a0c5d08ab80958c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a147911c73a29ee953cfba319537052c1" id="r_a147911c73a29ee953cfba319537052c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a147911c73a29ee953cfba319537052c1">sql_isValidCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
@@ -144,9 +145,36 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one digit argument for each resolution from 1 to res. </p>
 
-<p class="reference">References <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8h.html#a0df90cc5d95aa0850f521a7b7b1156f3">H3EXT_MAX_RES</a>, <a class="el" href="common_8c.html#a4f67d58863594d857a9d99d5466242a2">resultError()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb">INDEX_AS_INTEGER</a>.</p>
+
+</div>
+</div>
+<a id="a81abe6ee3ab9ec9521cf58f6ba40d877" name="a81abe6ee3ab9ec9521cf58f6ba40d877"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81abe6ee3ab9ec9521cf58f6ba40d877">&#9670;&#160;</a></span>sql_constructCellString()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_constructCellString </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c">INDEX_AS_TEXT</a>.</p>
 
 </div>
 </div>
@@ -257,9 +285,9 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Also accepts TEXT, which is returned in lower case. </p>
+<p>Always returns TEXT. Also accepts TEXT, returned in lower case. </p>
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#a7f47a05e82dc50fe36d9a3ee8e070003">resultIndexText()</a>.</p>
 
 </div>
 </div>
@@ -426,7 +454,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Also accepts an INTEGER, which is returned unchanged. </p>
+<p>Always returns INTEGER. Also accepts an INTEGER, returned unchanged. </p>
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
 
