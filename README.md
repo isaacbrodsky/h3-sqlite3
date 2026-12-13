@@ -77,6 +77,19 @@ When `res` is left out, it is one resolution coarser than the cell for the paren
 | Function | Returns |
 | --- | --- |
 | `h3_cell_to_parent(cell [, res])` | The ancestor of a cell at a coarser resolution |
+| `h3_cell_to_center_child(cell [, res])` | The center descendant of a cell at a finer resolution |
+| `h3_cell_to_children_size(cell [, res])` | How many descendants a cell has at a finer resolution |
+| `h3_cell_to_child_pos(child, parent_res)` | The position of a cell among the descendants of its ancestor at `parent_res` |
+| `h3_child_pos_to_cell(pos, parent, child_res)` | The descendant of `parent` at that position |
+
+## Traversal
+
+| Function | Returns |
+| --- | --- |
+| `h3_grid_distance(origin, destination)` | The distance between two cells, in cells |
+| `h3_are_neighbor_cells(origin, destination)` | 1 if the cells share an edge |
+| `h3_cell_to_local_i(origin, cell)`, `h3_cell_to_local_j(origin, cell)` | The local IJ coordinates of a cell, relative to an origin cell |
+| `h3_local_ij_to_cell(origin, i, j)` | The cell at local IJ coordinates |
 
 ## Geometry output
 

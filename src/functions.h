@@ -42,5 +42,22 @@ void sql_maxFaceCount(sqlite3_context *context, int argc, sqlite3_value **argv);
 
 /* Hierarchy */
 void sql_cellToParent(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToCenterChild(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_cellToChildrenSize(sqlite3_context *context, int argc,
+                            sqlite3_value **argv);
+void sql_cellToChildPos(sqlite3_context *context, int argc,
+                        sqlite3_value **argv);
+void sql_childPosToCell(sqlite3_context *context, int argc,
+                        sqlite3_value **argv);
+
+/* Traversal */
+void sql_gridDistance(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_areNeighborCells(sqlite3_context *context, int argc,
+                          sqlite3_value **argv);
+void sql_cellToLocalI(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToLocalJ(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_localIjToCell(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
 
 #endif

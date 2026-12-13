@@ -60,6 +60,39 @@ select h3_cell_to_boundary_wkt('80fffffffffffff') -- expect: h3_cell_to_boundary
 select h3_cell_to_boundary_geojson('80fffffffffffff') -- expect: h3_cell_to_boundary_geojson: Cell argument was not valid
 select h3_cell_to_boundary_wkt(1.5) -- expect: h3_cell_to_boundary_wkt: H3 index must be an INTEGER or hexadecimal TEXT
 
+-- Hierarchy
+select h3_cell_to_center_child('8928308280fffff', 8) -- expect: h3_cell_to_center_child: Resolution argument was outside of acceptable range
+select h3_cell_to_center_child(h3_latlng_to_cell(0, 0, 15)) -- expect: h3_cell_to_center_child: Resolution argument was outside of acceptable range
+select h3_cell_to_center_child(1.5) -- expect: h3_cell_to_center_child: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cell_to_center_child('8928308280fffff', 'x') -- expect: h3_cell_to_center_child: expected an integer argument
+select h3_cell_to_children_size('8928308280fffff', 8) -- expect: h3_cell_to_children_size: Resolution argument was outside of acceptable range
+select h3_cell_to_children_size(1.5) -- expect: h3_cell_to_children_size: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cell_to_children_size('8928308280fffff', 'x') -- expect: h3_cell_to_children_size: expected an integer argument
+select h3_cell_to_child_pos('8928308280fffff', 10) -- expect: h3_cell_to_child_pos: Cell arguments had incompatible resolutions
+select h3_cell_to_child_pos(1.5, 7) -- expect: h3_cell_to_child_pos: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cell_to_child_pos('8928308280fffff', 'x') -- expect: h3_cell_to_child_pos: expected an integer argument
+select h3_child_pos_to_cell(49, '872830828ffffff', 9) -- expect: h3_child_pos_to_cell: Argument was outside of acceptable range
+select h3_child_pos_to_cell('x', '872830828ffffff', 9) -- expect: h3_child_pos_to_cell: expected an integer argument
+select h3_child_pos_to_cell(1.5, '872830828ffffff', 9) -- expect: h3_child_pos_to_cell: expected an integer argument
+select h3_child_pos_to_cell(3, 1.5, 9) -- expect: h3_child_pos_to_cell: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_child_pos_to_cell(3, '872830828ffffff', 'x') -- expect: h3_child_pos_to_cell: expected an integer argument
+
+-- Traversal
+select h3_grid_distance('8928308280fffff', '872830828ffffff') -- expect: h3_grid_distance: Cell arguments had incompatible resolutions
+select h3_grid_distance(1.5, '8928308280fffff') -- expect: h3_grid_distance: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_grid_distance('8928308280fffff', 1.5) -- expect: h3_grid_distance: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_are_neighbor_cells('8928308280fffff', '872830828ffffff') -- expect: h3_are_neighbor_cells: Cell arguments had incompatible resolutions
+select h3_are_neighbor_cells(1.5, '8928308280fffff') -- expect: h3_are_neighbor_cells: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_are_neighbor_cells('8928308280fffff', 1.5) -- expect: h3_are_neighbor_cells: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cell_to_local_i('8928308280fffff', '872830828ffffff') -- expect: h3_cell_to_local_i: Cell arguments had incompatible resolutions
+select h3_cell_to_local_j('8928308280fffff', '872830828ffffff') -- expect: h3_cell_to_local_j: Cell arguments had incompatible resolutions
+select h3_cell_to_local_i(1.5, '8928308280fffff') -- expect: h3_cell_to_local_i: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cell_to_local_j('8928308280fffff', 1.5) -- expect: h3_cell_to_local_j: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_local_ij_to_cell('80fffffffffffff', 0, 0) -- expect: h3_local_ij_to_cell: Cell argument was not valid
+select h3_local_ij_to_cell(1.5, 0, 0) -- expect: h3_local_ij_to_cell: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_local_ij_to_cell('8928308280fffff', 'x', 0) -- expect: h3_local_ij_to_cell: expected an integer argument
+select h3_local_ij_to_cell('8928308280fffff', 0, 'x') -- expect: h3_local_ij_to_cell: expected an integer argument
+
 -- Loading
 
 -- Functions cannot be replaced while a statement is running, so loading the

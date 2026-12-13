@@ -46,7 +46,8 @@ set(LIB_SOURCE_FILES
     src/functions.h
     src/indexing.c
     src/inspection.c
-    src/hierarchy.c)
+    src/hierarchy.c
+    src/traversal.c)
 set(OTHER_SOURCE_FILES "")
 
 include(CMakeDependentOption)
