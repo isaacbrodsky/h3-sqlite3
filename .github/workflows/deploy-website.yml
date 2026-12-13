@@ -18,24 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install H3
-        run: |
-          cd /tmp
-          git clone https://github.com/uber/h3 -b v4.6.0
-          cd h3
-          mkdir build
-          cd build
-          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-fPIC -DBUILD_BENCHMARKS=OFF -DBUILD_FILTERS=OFF -DBUILD_GENERATORS=OFF -DBUILD_TESTING=OFF -DENABLE_DOCS=OFF -DBUILD_FUZZERS=OFF ..
-          make
-          sudo make install
-
       - name: Install Doxygen
         run: |
           sudo apt update
-          sudo apt-get install doxygen graphviz
+          sudo apt-get install libsqlite3-dev doxygen graphviz
 
       - name: Configure build
-        run: cmake -Bbuild -DBUILD_SHARED_LIBS=ON -DWARNINGS_AS_ERRORS=ON .
+        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
 
       - name: Build
         working-directory: build

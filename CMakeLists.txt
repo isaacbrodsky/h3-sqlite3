@@ -10,6 +10,17 @@ project(h3-sqlite3 LANGUAGES C)
 
 set(H3EXT_VERSION 4.6.0)
 
+# The H3 release that is built into the extension. The commit is the one the
+# tag points at, so that the build does not change if the tag is moved.
+set(H3_VERSION 4.6.0)
+set(H3_GIT_COMMIT 33ec62807261311a26eb59f8a1c95163c988efff)
+set(H3_GIT_REPOSITORY "https://github.com/uber/h3" CACHE STRING
+    "Git repository to download H3 from")
+set(H3_SOURCE_DIR "" CACHE PATH
+    "Build H3 from this source directory instead of downloading it")
+
+option(ENABLE_COVERAGE "Enable compiling with coverage (Debug builds)." OFF)
+
 set(LIB_SOURCE_FILES src/h3ext.c src/h3ext.h)
 set(OTHER_SOURCE_FILES "")
 
@@ -18,9 +29,70 @@ include(CMakeDependentOption)
 set(ALL_SOURCE_FILES
     ${LIB_SOURCE_FILES} ${OTHER_SOURCE_FILES})
 
-add_library(h3ext ${LIB_SOURCE_FILES})
+# H3 is built as a static library in its own build tree and linked into the
+# extension, so that the extension is one self-contained loadable library.
+# Building it as an external project keeps H3's CMake options and targets (it
+# also has ENABLE_FORMAT, docs and so on) apart from the ones in this file.
+include(ExternalProject)
+set(H3_PREFIX_DIR "${CMAKE_CURRENT_BINARY_DIR}/h3")
+set(H3_INSTALL_DIR "${H3_PREFIX_DIR}/install")
+set(H3_STATIC_LIB
+    "${H3_INSTALL_DIR}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}h3${CMAKE_STATIC_LIBRARY_SUFFIX}")
+if(H3_SOURCE_DIR)
+    set(H3_SOURCE_ARGS SOURCE_DIR "${H3_SOURCE_DIR}")
+else()
+    set(H3_SOURCE_ARGS
+        GIT_REPOSITORY "${H3_GIT_REPOSITORY}"
+        GIT_TAG ${H3_GIT_COMMIT})
+endif()
+ExternalProject_Add(h3_external
+    PREFIX "${H3_PREFIX_DIR}"
+    ${H3_SOURCE_ARGS}
+    UPDATE_DISCONNECTED ON
+    CMAKE_ARGS
+        -DCMAKE_INSTALL_PREFIX=${H3_INSTALL_DIR}
+        -DCMAKE_INSTALL_LIBDIR=lib
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+        -DBUILD_SHARED_LIBS=OFF
+        -DBUILD_BENCHMARKS=OFF
+        -DBUILD_FILTERS=OFF
+        -DBUILD_FUZZERS=OFF
+        -DBUILD_GENERATORS=OFF
+        -DBUILD_TESTING=OFF
+        -DENABLE_DOCS=OFF
+        -DENABLE_FORMAT=OFF
+        -DENABLE_LINTING=OFF
+    BUILD_BYPRODUCTS "${H3_STATIC_LIB}")
 
-set_property(TARGET h3ext PROPERTY POSITION_INDEPENDENT_CODE ON)
+# The include directory has to exist when the imported target is defined.
+file(MAKE_DIRECTORY "${H3_INSTALL_DIR}/include")
+add_library(h3_vendored STATIC IMPORTED)
+set_target_properties(h3_vendored PROPERTIES
+    IMPORTED_LOCATION "${H3_STATIC_LIB}"
+    INTERFACE_INCLUDE_DIRECTORIES "${H3_INSTALL_DIR}/include")
+add_dependencies(h3_vendored h3_external)
+
+find_package(SQLite3 REQUIRED)
+
+# Always a shared library, as SQLite loads it at run time.
+add_library(h3ext SHARED ${LIB_SOURCE_FILES})
+# Only the SQLite headers are needed: a loadable extension calls SQLite through
+# the function table it is handed, so it does not link against libsqlite3.
+target_include_directories(h3ext PRIVATE ${SQLite3_INCLUDE_DIRS})
+target_link_libraries(h3ext PRIVATE h3_vendored)
+if(UNIX)
+    target_link_libraries(h3ext PRIVATE m)
+endif()
+
+# Do not export the H3 library's own symbols from the extension, so that they
+# cannot clash with another copy of H3 in the process that loads it.
+include(CheckLinkerFlag)
+check_linker_flag(C "-Wl,--exclude-libs,ALL" HAVE_EXCLUDE_LIBS)
+if(HAVE_EXCLUDE_LIBS)
+    target_link_options(h3ext PRIVATE "-Wl,--exclude-libs,ALL")
+endif()
 if(NOT WIN32)
     # Compiler options are set only on non-Windows, since these options
     # are not correct for MSVC.
@@ -28,14 +100,18 @@ if(NOT WIN32)
 
     target_compile_options(h3ext PRIVATE $<$<CONFIG:Debug>:-gdwarf-2 -g3 -O0 -fno-inline -fno-eliminate-unused-debug-types>)
 
+    if(ENABLE_COVERAGE)
+        target_compile_options(h3ext PRIVATE $<$<CONFIG:Debug>:--coverage>)
+        # --coverage is not passed to the linker, so this option is needed
+        # to fully enable coverage.
+        target_link_options(h3ext PRIVATE $<$<CONFIG:Debug>:--coverage>)
+    endif()
+
     option(WARNINGS_AS_ERRORS "Warnings are treated as errors" OFF)
     if(WARNINGS_AS_ERRORS)
         target_compile_options(h3ext PRIVATE -Werror)
     endif()
 endif()
-
-find_library(H3_LIB h3)
-target_link_libraries(h3ext PUBLIC h3)
 
 # Automatic code formatting
 # Give preference to clang-format-14
@@ -93,5 +169,50 @@ else()
         )
 endif()
 
-# TODO: Testing
+# Testing. The tests are SQL scripts run by the sqlite3 command line shell,
+# from the directory holding the extension so that they can `.load ./libh3ext`.
+enable_testing()
+find_program(SQLITE3_EXECUTABLE sqlite3)
+if(SQLITE3_EXECUTABLE)
+    # Results that should match expected values
+    add_test(NAME test_sql
+        COMMAND ${SQLITE3_EXECUTABLE} -bail :memory:
+                ".read ${CMAKE_CURRENT_SOURCE_DIR}/test/test.sql"
+        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    # Statements that should fail with a given message
+    add_test(NAME test_errors
+        COMMAND ${CMAKE_COMMAND}
+                -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
+                -DERRORS_FILE=${CMAKE_CURRENT_SOURCE_DIR}/test/errors.sql
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/test/run_error_tests.cmake
+        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+else()
+    message(WARNING "sqlite3 was not detected, so tests are disabled")
+endif()
+
+# Coverage report, for Debug builds with gcc and lcov:
+#   cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
+#   make coverage
+if(ENABLE_COVERAGE)
+    # Do not require branch coverage for assertions
+    set(LCOV_ARGS --rc branch_coverage=1
+        --rc "lcov_excl_br_line=LCOV_EXCL_BR_LINE|assert\\(")
+    set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
+        coverage.info coverage.cleaned.info coverage)
+    add_custom_target(coverage
+        COMMAND lcov ${LCOV_ARGS} --directory . --zerocounters
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        COMMAND lcov ${LCOV_ARGS} --directory . --capture
+                --output-file coverage.info
+        COMMAND lcov ${LCOV_ARGS} --extract coverage.info
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/*"
+                --output-file coverage.cleaned.info
+        COMMAND genhtml --branch-coverage -o coverage coverage.cleaned.info
+                --title "h3-sqlite3 coverage"
+        DEPENDS h3ext
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "Running tests and generating the coverage report"
+        VERBATIM)
+endif()
+
 # TODO: Installation

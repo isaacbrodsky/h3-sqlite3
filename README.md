@@ -8,7 +8,7 @@ h3-sqlite3 provides bindings for the [H3](https://github.com/uber/h3) library to
 
 # Compile
 
-Install `libsqlite3-dev` on Debian like systems.
+You need CMake, a C compiler, Git and the SQLite development headers (`libsqlite3-dev` on Debian like systems).
 
 To compile:
 
@@ -19,7 +19,24 @@ cmake ..
 make
 ```
 
-TODO: You must compile H3 with `-fPIC` too - this should all be in a single build script!
+This downloads H3 and builds it into the extension. To build from an H3 source directory you already have, add `-DH3_SOURCE_DIR=/path/to/h3` to the `cmake` command.
+
+# Test
+
+Install `sqlite3` on Debian like systems, then in the build directory run:
+
+```bash
+ctest --output-on-failure
+```
+
+Tests are in [test](./test).
+
+For a coverage report, which needs `gcc` and `lcov`:
+
+```bash
+cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
+make coverage
+```
 
 # Example
 
@@ -35,9 +52,10 @@ You should see `8928308280fffff` as the output.
 # Conventions
 
 * Latitude and longitude are in degrees, both as arguments and as results.
-* H3 indexes are SQLite `INTEGER` values. Use `h3_string_to_h3` and `h3_h3_to_string` to convert from and to the hexadecimal text form.
+* H3 indexes are accepted as `INTEGER` or as hexadecimal `TEXT`, such as `'8928308280fffff'`, and are always returned as `INTEGER`. Use `h3_h3_to_string` to get the text form.
 * A function returns `NULL` if any of its arguments is `NULL`.
-* H3 function calls that encounter an error will fail the query.
+* H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example `h3_latlng_to_cell: Resolution argument was outside of acceptable range`.
+* As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use `h3_is_valid_cell` to check.
 
 # Implemented functions
 
@@ -55,7 +73,6 @@ You should see `8928308280fffff` as the output.
 
 # TODO
 
-* Better build and CI system, including testing, coverage, etc.
 * All H3 functions supported
 * Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
 
