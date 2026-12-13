@@ -37,10 +37,11 @@ void resultIndex(sqlite3_context *context, H3Index index) {
 /** Set the result of the SQL function call to an H3 index as TEXT. */
 void resultIndexText(sqlite3_context *context, H3Index index) {
   char out[17] = {0};
+  /* h3ToString fails only when the buffer is too small, and this one is not. */
   H3Error err = h3ToString(index, out, sizeof(out));
-  if (err) {
-    resultH3Error(context, err);
-    return;
+  if (err) {                     // LCOV_EXCL_BR_LINE
+    resultH3Error(context, err); // LCOV_EXCL_LINE
+    return;                      // LCOV_EXCL_LINE
   }
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
