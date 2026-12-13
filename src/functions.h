@@ -17,18 +17,28 @@
 void sql_latLngToCell(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
+                               sqlite3_value **argv);
 
 /* Inspection */
 void sql_getResolution(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                            sqlite3_value **argv);
+void sql_getIndexDigit(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+void sql_constructCell(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
 void sql_stringToH3(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_isValidIndex(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_isResClassIII(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 void sql_isPentagon(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_maxFaceCount(sqlite3_context *context, int argc, sqlite3_value **argv);
 
 /* Hierarchy */
 void sql_cellToParent(sqlite3_context *context, int argc, sqlite3_value **argv);

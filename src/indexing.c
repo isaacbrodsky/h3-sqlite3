@@ -32,30 +32,23 @@ void sql_latLngToCell(sqlite3_context *context, int argc,
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  LatLng ll;
-  H3Error err = cellToLatLng(index, &ll);
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  sqlite3_result_double(context, radsToDegs(ll.lat));
+  indexToLatOrLng(context, argv, cellToLatLng, 0);
 }
 
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  LatLng ll;
-  H3Error err = cellToLatLng(index, &ll);
-  if (err) {
-    resultH3Error(context, err);
-    return;
-  }
-  sqlite3_result_double(context, radsToDegs(ll.lng));
+  indexToLatOrLng(context, argv, cellToLatLng, 1);
+}
+
+void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON, FORMAT_WKT);
+}
+
+void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
+                               sqlite3_value **argv) {
+  assert(argc == 1);
+  indexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                  FORMAT_GEOJSON);
 }

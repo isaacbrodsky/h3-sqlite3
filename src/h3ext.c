@@ -16,27 +16,48 @@ SQLITE_EXTENSION_INIT1
 /** An SQL function provided by this extension. */
 typedef struct {
   const char *name; /**< SQL name, also used to prefix error messages */
-  int argc;         /**< Number of arguments */
   void (*function)(sqlite3_context *, int, sqlite3_value **);
+  int argc;  /**< Number of arguments, or -1 for any number */
+  int flags; /**< Function flags in addition to the ones all functions have */
 } H3ExtFunction;
+
+/*
+ * Flag for functions that mark their result as JSON. Versions of SQLite that
+ * do not have the flag do not need it.
+ */
+#ifdef SQLITE_RESULT_SUBTYPE
+#define H3EXT_RESULT_SUBTYPE SQLITE_RESULT_SUBTYPE
+#else
+#define H3EXT_RESULT_SUBTYPE 0
+#endif
 
 /**
  * Every SQL function in the extension. A name appears more than once when the
  * function accepts different numbers of arguments.
  */
 static const H3ExtFunction h3extFunctions[] = {
-    {"h3_latlng_to_cell", 3, sql_latLngToCell},
-    {"h3_cell_to_lat", 1, sql_cellToLat},
-    {"h3_cell_to_lng", 1, sql_cellToLng},
-    {"h3_cell_to_parent", 1, sql_cellToParent},
-    {"h3_cell_to_parent", 2, sql_cellToParent},
-    {"h3_get_resolution", 1, sql_getResolution},
-    {"h3_get_base_cell_number", 1, sql_getBaseCellNumber},
-    {"h3_string_to_h3", 1, sql_stringToH3},
-    {"h3_h3_to_string", 1, sql_h3ToString},
-    {"h3_is_valid_cell", 1, sql_isValidCell},
-    {"h3_is_res_class_iii", 1, sql_isResClassIII},
-    {"h3_is_pentagon", 1, sql_isPentagon},
+    // Indexing
+    {"h3_latlng_to_cell", sql_latLngToCell, 3, 0},
+    {"h3_cell_to_lat", sql_cellToLat, 1, 0},
+    {"h3_cell_to_lng", sql_cellToLng, 1, 0},
+    {"h3_cell_to_boundary_wkt", sql_cellToBoundaryWkt, 1, 0},
+    {"h3_cell_to_boundary_geojson", sql_cellToBoundaryGeoJson, 1,
+     H3EXT_RESULT_SUBTYPE},
+    // Inspection
+    {"h3_get_resolution", sql_getResolution, 1, 0},
+    {"h3_get_base_cell_number", sql_getBaseCellNumber, 1, 0},
+    {"h3_get_index_digit", sql_getIndexDigit, 2, 0},
+    {"h3_construct_cell", sql_constructCell, -1, 0},
+    {"h3_string_to_h3", sql_stringToH3, 1, 0},
+    {"h3_h3_to_string", sql_h3ToString, 1, 0},
+    {"h3_is_valid_cell", sql_isValidCell, 1, 0},
+    {"h3_is_valid_index", sql_isValidIndex, 1, 0},
+    {"h3_is_res_class_iii", sql_isResClassIII, 1, 0},
+    {"h3_is_pentagon", sql_isPentagon, 1, 0},
+    {"h3_max_face_count", sql_maxFaceCount, 1, 0},
+    // Hierarchy
+    {"h3_cell_to_parent", sql_cellToParent, 1, 0},
+    {"h3_cell_to_parent", sql_cellToParent, 2, 0},
 };
 
 /*
@@ -58,7 +79,7 @@ H3EXT_EXPORT int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
     const H3ExtFunction *f = &h3extFunctions[i];
     int rc = sqlite3_create_function(db, f->name, f->argc,
                                      SQLITE_UTF8 | SQLITE_INNOCUOUS |
-                                         SQLITE_DETERMINISTIC,
+                                         SQLITE_DETERMINISTIC | f->flags,
                                      (void *)f->name, f->function, 0, 0);
     if (rc != SQLITE_OK) {
       return rc;
