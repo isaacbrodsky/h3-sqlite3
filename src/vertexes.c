@@ -1,4 +1,4 @@
-/**
+/*
  * h3-sqlite3
  * Copyright 2026 Isaac Brodsky
  */
