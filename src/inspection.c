@@ -14,13 +14,13 @@
 void sql_getResolution(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);
-  indexToInt(context, argv, getResolution);
+  tmplIndexToInt(context, argv, getResolution);
 }
 
 void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
-  indexToInt(context, argv, getBaseCellNumber);
+  tmplIndexToInt(context, argv, getBaseCellNumber);
 }
 
 void sql_getIndexDigit(sqlite3_context *context, int argc,
@@ -107,24 +107,24 @@ void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv) {
 
 void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexIsValid(context, argv, isValidCell);
+  tmplIndexIsValid(context, argv, isValidCell);
 }
 
 void sql_isValidIndex(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 1);
-  indexIsValid(context, argv, isValidIndex);
+  tmplIndexIsValid(context, argv, isValidIndex);
 }
 
 void sql_isResClassIII(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);
-  indexToInt(context, argv, isResClassIII);
+  tmplIndexToInt(context, argv, isResClassIII);
 }
 
 void sql_isPentagon(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  indexToInt(context, argv, isPentagon);
+  tmplIndexToInt(context, argv, isPentagon);
 }
 
 void sql_maxFaceCount(sqlite3_context *context, int argc,

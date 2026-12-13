@@ -60,19 +60,20 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
              sqlite3_int64 *out);
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
-void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, LatLng *), int wantLng);
-void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
-                  H3Error (*function)(H3Index, H3Index *));
-void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, int, H3Index *),
-                     int inferOffset);
-void indexToInt(sqlite3_context *context, sqlite3_value **argv,
-                int (*function)(H3Index));
-void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
-                  int (*function)(H3Index));
-void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
-                     H3Error (*function)(H3Index, CellBoundary *),
-                     GeometryType type, GeometryFormat format);
+void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, LatLng *), int wantLng);
+void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                      H3Error (*function)(H3Index, H3Index *));
+void tmplIndexIntToIndex(sqlite3_context *context, int argc,
+                         sqlite3_value **argv,
+                         H3Error (*function)(H3Index, int, H3Index *),
+                         int inferOffset);
+void tmplIndexToInt(sqlite3_context *context, sqlite3_value **argv,
+                    int (*function)(H3Index));
+void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                      int (*function)(H3Index));
+void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                         H3Error (*function)(H3Index, CellBoundary *),
+                         GeometryType type, GeometryFormat format);
 
 #endif
