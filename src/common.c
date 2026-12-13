@@ -285,7 +285,8 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
 
 /** f(index) giving a latitude or a longitude in degrees. */
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                         H3Error (*function)(H3Index, LatLng *), int wantLng) {
+                         H3Error (*function)(H3Index, LatLng *),
+                         Coordinate coordinate) {
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
@@ -296,7 +297,8 @@ void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
+  sqlite3_result_double(
+      context, radsToDegs(coordinate == COORDINATE_LNG ? ll.lng : ll.lat));
 }
 
 /** f(index) giving an index in the same form. */

@@ -42,6 +42,9 @@ typedef enum {
   INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
 } IndexStatus;
 
+/** Which coordinate of a point to return. */
+typedef enum { COORDINATE_LAT, COORDINATE_LNG } Coordinate;
+
 /** The form in which an H3 index is returned. */
 typedef enum { INDEX_AS_INTEGER, INDEX_AS_TEXT } IndexForm;
 
@@ -93,7 +96,8 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                         H3Error (*function)(H3Index, LatLng *), int wantLng);
+                         H3Error (*function)(H3Index, LatLng *),
+                         Coordinate coordinate);
 void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
                       H3Error (*function)(H3Index, H3Index *));
 void tmplIndexIntToIndex(sqlite3_context *context, int argc,

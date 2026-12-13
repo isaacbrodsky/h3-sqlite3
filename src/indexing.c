@@ -44,12 +44,12 @@ void sql_latLngToCellString(sqlite3_context *context, int argc,
 
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, cellToLatLng, 0);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, COORDINATE_LAT);
 }
 
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
-  tmplIndexToLatOrLng(context, argv, cellToLatLng, 1);
+  tmplIndexToLatOrLng(context, argv, cellToLatLng, COORDINATE_LNG);
 }
 
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,

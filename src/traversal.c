@@ -46,9 +46,12 @@ void sql_areNeighborCells(sqlite3_context *context, int argc,
   sqlite3_result_int(context, out);
 }
 
+/** Which local IJ coordinate to return. */
+typedef enum { LOCAL_I, LOCAL_J } LocalCoordinate;
+
 /** The I or the J coordinate of a cell, relative to an origin cell. */
 static void tmplCellToLocalIOrJ(sqlite3_context *context, sqlite3_value **argv,
-                                int wantJ) {
+                                LocalCoordinate coordinate) {
   H3Index origin, index;
   if (!argIndex(context, argv[0], &origin) ||
       !argIndex(context, argv[1], &index)) {
@@ -60,19 +63,19 @@ static void tmplCellToLocalIOrJ(sqlite3_context *context, sqlite3_value **argv,
     resultH3Error(context, err);
     return;
   }
-  sqlite3_result_int(context, wantJ ? ij.j : ij.i);
+  sqlite3_result_int(context, coordinate == LOCAL_J ? ij.j : ij.i);
 }
 
 void sql_cellToLocalI(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 2);
-  tmplCellToLocalIOrJ(context, argv, 0);
+  tmplCellToLocalIOrJ(context, argv, LOCAL_I);
 }
 
 void sql_cellToLocalJ(sqlite3_context *context, int argc,
                       sqlite3_value **argv) {
   assert(argc == 2);
-  tmplCellToLocalIOrJ(context, argv, 1);
+  tmplCellToLocalIOrJ(context, argv, LOCAL_J);
 }
 
 void sql_localIjToCell(sqlite3_context *context, int argc,
