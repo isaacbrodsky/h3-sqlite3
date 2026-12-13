@@ -19,7 +19,7 @@ void sql_cellArea(sqlite3_context *context, int argc, sqlite3_value **argv) {
       [UNIT_M] = cellAreaM2,
       [UNIT_RADS] = cellAreaRads2,
   };
-  indexToMeasure(context, argv, AREA_UNITS, functions);
+  tmplIndexToMeasure(context, argv, AREA_UNITS, functions);
 }
 
 /** h3_edge_length(edge, unit), where unit is 'km', 'm' or 'rads'. */
@@ -30,7 +30,7 @@ void sql_edgeLength(sqlite3_context *context, int argc, sqlite3_value **argv) {
       [UNIT_M] = edgeLengthM,
       [UNIT_RADS] = edgeLengthRads,
   };
-  indexToMeasure(context, argv, LENGTH_UNITS, functions);
+  tmplIndexToMeasure(context, argv, LENGTH_UNITS, functions);
 }
 
 /** h3_get_hexagon_area_avg(res, unit), where unit is 'km2' or 'm2'. */
@@ -41,7 +41,7 @@ void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
       [UNIT_KM] = getHexagonAreaAvgKm2,
       [UNIT_M] = getHexagonAreaAvgM2,
   };
-  resToMeasure(context, argv, AREA_UNITS, functions);
+  tmplResToMeasure(context, argv, AREA_UNITS, functions);
 }
 
 /** h3_get_hexagon_edge_length_avg(res, unit), where unit is 'km' or 'm'. */
@@ -52,7 +52,7 @@ void sql_getHexagonEdgeLengthAvg(sqlite3_context *context, int argc,
       [UNIT_KM] = getHexagonEdgeLengthAvgKm,
       [UNIT_M] = getHexagonEdgeLengthAvgM,
   };
-  resToMeasure(context, argv, LENGTH_UNITS, functions);
+  tmplResToMeasure(context, argv, LENGTH_UNITS, functions);
 }
 
 /**
