@@ -246,7 +246,9 @@ endif()
 #   cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..
 #   make coverage
 if(ENABLE_COVERAGE)
-    set(LCOV_ARGS --rc branch_coverage=1)
+    # Do not require branch coverage for assertions
+    set(LCOV_ARGS --rc branch_coverage=1
+        --rc "lcov_excl_br_line=LCOV_EXCL_BR_LINE|assert\\(")
     set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
         coverage.info coverage.cleaned.info coverage)
     add_custom_target(coverage
