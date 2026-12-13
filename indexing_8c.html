@@ -89,10 +89,68 @@ Functions</h2></td></tr>
 <tr class="memitem:a7c0071d3df6ce27850d3660468fda565" id="r_a7c0071d3df6ce27850d3660468fda565"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c0071d3df6ce27850d3660468fda565">sql_latLngToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a4b188d44243fc6b9ef59bb930ff6634f" id="r_a4b188d44243fc6b9ef59bb930ff6634f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b188d44243fc6b9ef59bb930ff6634f">sql_cellToLat</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a43f600190b7f91e2781864d57f934fd7" id="r_a43f600190b7f91e2781864d57f934fd7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f600190b7f91e2781864d57f934fd7">sql_cellToLng</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aea28c30694cabf712cca6d1281a9126d" id="r_aea28c30694cabf712cca6d1281a9126d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ad43f709b97a293ea47a47101f674fe99" id="r_ad43f709b97a293ea47a47101f674fe99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>h3-sqlite3 Copyright 2022, 2026 Isaac Brodsky </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ad43f709b97a293ea47a47101f674fe99" name="ad43f709b97a293ea47a47101f674fe99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad43f709b97a293ea47a47101f674fe99">&#9670;&#160;</a></span>sql_cellToBoundaryGeoJson()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToBoundaryGeoJson </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>, and <a class="el" href="common_8c.html#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>.</p>
+
+</div>
+</div>
+<a id="aea28c30694cabf712cca6d1281a9126d" name="aea28c30694cabf712cca6d1281a9126d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea28c30694cabf712cca6d1281a9126d">&#9670;&#160;</a></span>sql_cellToBoundaryWkt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToBoundaryWkt </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>, and <a class="el" href="common_8c.html#a1db146e9299a5bf71ae2b1548d610489">indexToBoundary()</a>.</p>
+
+</div>
+</div>
 <a id="a4b188d44243fc6b9ef59bb930ff6634f" name="a4b188d44243fc6b9ef59bb930ff6634f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4b188d44243fc6b9ef59bb930ff6634f">&#9670;&#160;</a></span>sql_cellToLat()</h2>
 
@@ -117,7 +175,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>.</p>
 
 </div>
 </div>
@@ -145,7 +203,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a3cc2cea28841c6acd743e9b46ea0cd80">indexToLatOrLng()</a>.</p>
 
 </div>
 </div>

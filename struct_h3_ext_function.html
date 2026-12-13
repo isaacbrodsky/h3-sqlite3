@@ -58,8 +58,9 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
 <tr class="memitem:aa09a9576fd1d40ffd3f563ace3cf1ba0" id="r_aa09a9576fd1d40ffd3f563ace3cf1ba0"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa09a9576fd1d40ffd3f563ace3cf1ba0">name</a></td></tr>
-<tr class="memitem:a502aa3d489c65c2c096ac982cde4d2f5" id="r_a502aa3d489c65c2c096ac982cde4d2f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a502aa3d489c65c2c096ac982cde4d2f5">argc</a></td></tr>
 <tr class="memitem:a04d9fb41aa36e0839e6501d0b0abf604" id="r_a04d9fb41aa36e0839e6501d0b0abf604"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04d9fb41aa36e0839e6501d0b0abf604">function</a> )(sqlite3_context *, int, sqlite3_value **)</td></tr>
+<tr class="memitem:a502aa3d489c65c2c096ac982cde4d2f5" id="r_a502aa3d489c65c2c096ac982cde4d2f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a502aa3d489c65c2c096ac982cde4d2f5">argc</a></td></tr>
+<tr class="memitem:abb8752af645cd1297c20f2cf078ba2f6" id="r_abb8752af645cd1297c20f2cf078ba2f6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb8752af645cd1297c20f2cf078ba2f6">flags</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An SQL function provided by this extension. </p>
@@ -75,7 +76,24 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Number of arguments </p>
+<p>Number of arguments, or -1 for any number </p>
+
+<p class="reference">Referenced by <a class="el" href="h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5">sqlite3_hext_init()</a>.</p>
+
+</div>
+</div>
+<a id="abb8752af645cd1297c20f2cf078ba2f6" name="abb8752af645cd1297c20f2cf078ba2f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb8752af645cd1297c20f2cf078ba2f6">&#9670;&#160;</a></span>flags</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int H3ExtFunction::flags</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Function flags in addition to the ones all functions have </p>
 
 <p class="reference">Referenced by <a class="el" href="h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5">sqlite3_hext_init()</a>.</p>
 

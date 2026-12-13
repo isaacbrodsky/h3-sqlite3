@@ -88,15 +88,48 @@ Include dependency graph for inspection.c:</div>
 Functions</h2></td></tr>
 <tr class="memitem:aba799802eb32dfcbf0f24029f30810e2" id="r_aba799802eb32dfcbf0f24029f30810e2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba799802eb32dfcbf0f24029f30810e2">sql_getResolution</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a7719f4562824ce2bd3fc36f477c6deea" id="r_a7719f4562824ce2bd3fc36f477c6deea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7719f4562824ce2bd3fc36f477c6deea">sql_getBaseCellNumber</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
-<tr class="memitem:a147911c73a29ee953cfba319537052c1" id="r_a147911c73a29ee953cfba319537052c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a147911c73a29ee953cfba319537052c1">sql_isValidCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a88e2f15300430b640c6ab3713567a367" id="r_a88e2f15300430b640c6ab3713567a367"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e2f15300430b640c6ab3713567a367">sql_getIndexDigit</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:af09ce0fdb15d98603b217c3503ca69b5" id="r_af09ce0fdb15d98603b217c3503ca69b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af09ce0fdb15d98603b217c3503ca69b5">sql_constructCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a0f483ad90a8e578b038e38e25947ce05" id="r_a0f483ad90a8e578b038e38e25947ce05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f483ad90a8e578b038e38e25947ce05">sql_stringToH3</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a8ae8e091f4b09ca29a0c5d08ab80958c" id="r_a8ae8e091f4b09ca29a0c5d08ab80958c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ae8e091f4b09ca29a0c5d08ab80958c">sql_h3ToString</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a147911c73a29ee953cfba319537052c1" id="r_a147911c73a29ee953cfba319537052c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a147911c73a29ee953cfba319537052c1">sql_isValidCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:abd0ed376978b722946898e1c9475aa0d" id="r_abd0ed376978b722946898e1c9475aa0d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd0ed376978b722946898e1c9475aa0d">sql_isValidIndex</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:acf8f1edc62ba5f376b28a58ef88b6b76" id="r_acf8f1edc62ba5f376b28a58ef88b6b76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf8f1edc62ba5f376b28a58ef88b6b76">sql_isResClassIII</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a035fa074ca500d21d53a884e9c1a13fa" id="r_a035fa074ca500d21d53a884e9c1a13fa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a035fa074ca500d21d53a884e9c1a13fa">sql_isPentagon</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aaa2d1fd3169bb392a554c3958832ddee" id="r_aaa2d1fd3169bb392a554c3958832ddee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa2d1fd3169bb392a554c3958832ddee">sql_maxFaceCount</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>h3-sqlite3 Copyright 2022, 2026 Isaac Brodsky </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="af09ce0fdb15d98603b217c3503ca69b5" name="af09ce0fdb15d98603b217c3503ca69b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af09ce0fdb15d98603b217c3503ca69b5">&#9670;&#160;</a></span>sql_constructCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_constructCell </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one digit argument for each resolution from 1 to res. </p>
+
+<p class="reference">References <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8h.html#a0df90cc5d95aa0850f521a7b7b1156f3">H3EXT_MAX_RES</a>, <a class="el" href="common_8c.html#a4f67d58863594d857a9d99d5466242a2">resultError()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#a1ef27651d8ef1f440471523a00da665d">resultIndex()</a>.</p>
+
+</div>
+</div>
 <a id="a7719f4562824ce2bd3fc36f477c6deea" name="a7719f4562824ce2bd3fc36f477c6deea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7719f4562824ce2bd3fc36f477c6deea">&#9670;&#160;</a></span>sql_getBaseCellNumber()</h2>
 
@@ -121,7 +154,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>.</p>
+
+</div>
+</div>
+<a id="a88e2f15300430b640c6ab3713567a367" name="a88e2f15300430b640c6ab3713567a367"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88e2f15300430b640c6ab3713567a367">&#9670;&#160;</a></span>sql_getIndexDigit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_getIndexDigit </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
 
 </div>
 </div>
@@ -149,7 +210,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>.</p>
 
 </div>
 </div>
@@ -206,7 +267,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>.</p>
 
 </div>
 </div>
@@ -234,7 +295,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a16250f1eae0edd5061ef842ca85d2775">indexToInt()</a>.</p>
 
 </div>
 </div>
@@ -261,9 +322,64 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Unlike the other functions, a value that cannot be read as an index is reported as not valid rather than as an error. </p>
 
-<p class="reference">References <a class="el" href="common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>.</p>
+<p class="reference">References <a class="el" href="common_8c.html#a0a0a41e6b1123a083017704acf9b0c9b">indexIsValid()</a>.</p>
+
+</div>
+</div>
+<a id="abd0ed376978b722946898e1c9475aa0d" name="abd0ed376978b722946898e1c9475aa0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd0ed376978b722946898e1c9475aa0d">&#9670;&#160;</a></span>sql_isValidIndex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_isValidIndex </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a0a0a41e6b1123a083017704acf9b0c9b">indexIsValid()</a>.</p>
+
+</div>
+</div>
+<a id="aaa2d1fd3169bb392a554c3958832ddee" name="aaa2d1fd3169bb392a554c3958832ddee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa2d1fd3169bb392a554c3958832ddee">&#9670;&#160;</a></span>sql_maxFaceCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_maxFaceCount </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
 
 </div>
 </div>

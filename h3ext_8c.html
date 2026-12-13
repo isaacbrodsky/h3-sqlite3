@@ -55,6 +55,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Data Structures</a> &#124;
+<a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">h3ext.c File Reference</div></div>
 </div><!--header-->
@@ -90,13 +91,32 @@ Include dependency graph for h3ext.c:</div>
 Data Structures</h2></td></tr>
 <tr class="memitem:H3ExtFunction" id="r_H3ExtFunction"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h3_ext_function.html">H3ExtFunction</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a698e8eb8836e645bf08f76fb6cf361f3" id="r_a698e8eb8836e645bf08f76fb6cf361f3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a698e8eb8836e645bf08f76fb6cf361f3">H3EXT_RESULT_SUBTYPE</a>&#160;&#160;&#160;0</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:af662e2bfab41439972913c2d84c73bc5" id="r_af662e2bfab41439972913c2d84c73bc5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af662e2bfab41439972913c2d84c73bc5">sqlite3_hext_init</a> (sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>h3-sqlite3 Copyright 2022, 2026 Isaac Brodsky </p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+</div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a698e8eb8836e645bf08f76fb6cf361f3" name="a698e8eb8836e645bf08f76fb6cf361f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a698e8eb8836e645bf08f76fb6cf361f3">&#9670;&#160;</a></span>H3EXT_RESULT_SUBTYPE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define H3EXT_RESULT_SUBTYPE&#160;&#160;&#160;0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="af662e2bfab41439972913c2d84c73bc5" name="af662e2bfab41439972913c2d84c73bc5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af662e2bfab41439972913c2d84c73bc5">&#9670;&#160;</a></span>sqlite3_hext_init()</h2>
 
@@ -122,7 +142,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Registers the SQL functions with a database connection. SQLite finds this function by its name when it loads the extension. </p>
 
-<p class="reference">References <a class="el" href="struct_h3_ext_function.html#a502aa3d489c65c2c096ac982cde4d2f5">H3ExtFunction::argc</a>, <a class="el" href="struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604">H3ExtFunction::function</a>, and <a class="el" href="struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0">H3ExtFunction::name</a>.</p>
+<p class="reference">References <a class="el" href="struct_h3_ext_function.html#a502aa3d489c65c2c096ac982cde4d2f5">H3ExtFunction::argc</a>, <a class="el" href="struct_h3_ext_function.html#abb8752af645cd1297c20f2cf078ba2f6">H3ExtFunction::flags</a>, <a class="el" href="struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604">H3ExtFunction::function</a>, and <a class="el" href="struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0">H3ExtFunction::name</a>.</p>
 
 </div>
 </div>
