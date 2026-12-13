@@ -22,7 +22,7 @@ make
 
 This downloads H3 and builds it into the extension. To build from an H3 source directory you already have, add `-DH3_SOURCE_DIR=/path/to/h3` to the `cmake` command.
 
-The build formats the source with `clang-format` if it is installed. CI checks the formatting with the version pinned in `dev-requirements.txt`, which `pip install -r dev-requirements.txt` installs.
+The source should be formatted with `clang-format` 23.
 
 # Test
 
