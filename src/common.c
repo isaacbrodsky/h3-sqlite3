@@ -230,6 +230,22 @@ void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
   sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
 }
 
+/** f(index) giving an index. */
+void indexToIndex(sqlite3_context *context, sqlite3_value **argv,
+                  H3Error (*function)(H3Index, H3Index *)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
 /**
  * f(index, n) giving an index. With one SQL argument, n is the resolution of
  * the index plus `inferOffset`.

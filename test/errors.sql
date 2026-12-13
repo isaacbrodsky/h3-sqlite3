@@ -93,6 +93,23 @@ select h3_local_ij_to_cell(1.5, 0, 0) -- expect: h3_local_ij_to_cell: H3 index m
 select h3_local_ij_to_cell('8928308280fffff', 'x', 0) -- expect: h3_local_ij_to_cell: expected an integer argument
 select h3_local_ij_to_cell('8928308280fffff', 0, 'x') -- expect: h3_local_ij_to_cell: expected an integer argument
 
+-- Directed edges
+select h3_cells_to_directed_edge('8928308280fffff', '8928308280fffff') -- expect: h3_cells_to_directed_edge: Cell arguments were not neighbors
+select h3_cells_to_directed_edge(1.5, '8928308280bffff') -- expect: h3_cells_to_directed_edge: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cells_to_directed_edge('8928308280fffff', 1.5) -- expect: h3_cells_to_directed_edge: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_get_directed_edge_origin('8928308280fffff') -- expect: h3_get_directed_edge_origin: Directed edge argument was not valid
+select h3_get_directed_edge_destination('8928308280fffff') -- expect: h3_get_directed_edge_destination: Directed edge argument was not valid
+select h3_reverse_directed_edge('8928308280fffff') -- expect: h3_reverse_directed_edge: Directed edge argument was not valid
+select h3_reverse_directed_edge(1.5) -- expect: h3_reverse_directed_edge: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_directed_edge_to_boundary_wkt('8928308280fffff') -- expect: h3_directed_edge_to_boundary_wkt: Directed edge argument was not valid
+select h3_directed_edge_to_boundary_geojson('8928308280fffff') -- expect: h3_directed_edge_to_boundary_geojson: Directed edge argument was not valid
+
+-- Vertexes
+select h3_cell_to_vertex('8928308280fffff', 6) -- expect: h3_cell_to_vertex: Argument was outside of acceptable range
+select h3_cell_to_vertex('8928308280fffff', 'x') -- expect: h3_cell_to_vertex: expected an integer argument
+select h3_vertex_to_lat('20ffffffffffffff') -- expect: h3_vertex_to_lat: Cell argument was not valid
+select h3_vertex_to_lng('20ffffffffffffff') -- expect: h3_vertex_to_lng: Cell argument was not valid
+
 -- Loading
 
 -- Functions cannot be replaced while a statement is running, so loading the

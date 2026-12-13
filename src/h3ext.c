@@ -70,6 +70,20 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_cell_to_local_i", sql_cellToLocalI, 2, 0},
     {"h3_cell_to_local_j", sql_cellToLocalJ, 2, 0},
     {"h3_local_ij_to_cell", sql_localIjToCell, 3, 0},
+    // Directed edges
+    {"h3_cells_to_directed_edge", sql_cellsToDirectedEdge, 2, 0},
+    {"h3_is_valid_directed_edge", sql_isValidDirectedEdge, 1, 0},
+    {"h3_get_directed_edge_origin", sql_getDirectedEdgeOrigin, 1, 0},
+    {"h3_get_directed_edge_destination", sql_getDirectedEdgeDestination, 1, 0},
+    {"h3_reverse_directed_edge", sql_reverseDirectedEdge, 1, 0},
+    {"h3_directed_edge_to_boundary_wkt", sql_directedEdgeToBoundaryWkt, 1, 0},
+    {"h3_directed_edge_to_boundary_geojson", sql_directedEdgeToBoundaryGeoJson,
+     1, H3EXT_RESULT_SUBTYPE},
+    // Vertexes
+    {"h3_cell_to_vertex", sql_cellToVertex, 2, 0},
+    {"h3_vertex_to_lat", sql_vertexToLat, 1, 0},
+    {"h3_vertex_to_lng", sql_vertexToLng, 1, 0},
+    {"h3_is_valid_vertex", sql_isValidVertex, 1, 0},
 };
 
 /*
