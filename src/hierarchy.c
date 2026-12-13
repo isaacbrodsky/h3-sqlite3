@@ -117,3 +117,45 @@ void table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv) {
   assert(!err);
   (void)err;
 }
+
+void table_compactCells(TableResult *result, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  H3Index *cells;
+  sqlite3_int64 count;
+  if (!tableArgIndexArray(result, argv[0], &cells, &count)) {
+    return;
+  }
+  // The compacted set has at most as many cells
+  H3Index *out = tableAllocate(result, count);
+  if (out) {
+    H3Error err = compactCells(cells, out, count);
+    if (err) {
+      tableH3Error(result, err);
+    }
+  }
+  sqlite3_free(cells);
+}
+
+void table_uncompactCells(TableResult *result, int argc, sqlite3_value **argv) {
+  assert(argc == 2);
+  H3Index *cells;
+  sqlite3_int64 count;
+  int res;
+  // The resolution is read first, as there is nothing to free if it is NULL
+  if (!tableArgInt(result, argv[1], &res) ||
+      !tableArgIndexArray(result, argv[0], &cells, &count)) {
+    return;
+  }
+  int64_t size;
+  H3Error err = uncompactCellsSize(cells, count, res, &size);
+  if (!err) {
+    H3Index *out = tableAllocate(result, size);
+    if (out) {
+      err = uncompactCells(cells, count, out, size, res);
+    }
+  }
+  if (err) {
+    tableH3Error(result, err);
+  }
+  sqlite3_free(cells);
+}
