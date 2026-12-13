@@ -130,3 +130,9 @@ select h3_get_num_cells(16) -- expect: h3_get_num_cells: Resolution argument was
 select h3_get_num_cells('x') -- expect: h3_get_num_cells: expected an integer argument
 select h3_degs_to_rads('x') -- expect: h3_degs_to_rads: expected a numeric argument
 select h3_rads_to_degs('x') -- expect: h3_rads_to_degs: expected a numeric argument
+
+-- Loading
+
+-- Functions cannot be replaced while a statement is running, so loading the
+-- extension again from a statement fails.
+select load_extension('./libh3ext') -- expect: error during initialization
