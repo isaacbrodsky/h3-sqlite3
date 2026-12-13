@@ -14,35 +14,69 @@
 void sql_getResolution(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  sqlite3_result_int(context, getResolution(index));
+  indexToInt(context, argv, getResolution);
 }
 
 void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
+  indexToInt(context, argv, getBaseCellNumber);
+}
+
+void sql_getIndexDigit(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  assert(argc == 2);
   H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
+  int res;
+  if (!argIndex(context, argv[0], &index) || !argInt(context, argv[1], &res)) {
     return;
   }
-  sqlite3_result_int(context, getBaseCellNumber(index));
+  int out;
+  H3Error err = getIndexDigit(index, res, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
 }
 
 /**
- * Unlike the other functions, a value that cannot be read as an index is
- * reported as not valid rather than as an error.
+ * h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one
+ * digit argument for each resolution from 1 to res.
  */
-void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv) {
-  assert(argc == 1);
-  H3Index index;
-  IndexStatus status = indexFromValue(argv[0], &index);
-  if (status == INDEX_NULL) {
+void sql_constructCell(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  int res, baseCellNumber;
+  int digits[H3EXT_MAX_RES] = {0};
+  if (argc < 2) {
+    resultError(context, "expected a resolution, a base cell number and one "
+                         "digit for each resolution");
     return;
   }
-  sqlite3_result_int(context, status == INDEX_OK && isValidCell(index));
+  if (!argInt(context, argv[0], &res) ||
+      !argInt(context, argv[1], &baseCellNumber)) {
+    return;
+  }
+  if (res < 0 || res > H3EXT_MAX_RES) {
+    resultH3Error(context, E_RES_DOMAIN);
+    return;
+  }
+  if (argc != 2 + res) {
+    resultError(context, "expected one digit for each resolution");
+    return;
+  }
+  for (int i = 0; i < res; i++) {
+    if (!argInt(context, argv[2 + i], &digits[i])) {
+      return;
+    }
+  }
+  H3Index out;
+  H3Error err = constructCell(res, baseCellNumber, digits, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
 }
 
 /** Also accepts an INTEGER, which is returned unchanged. */
@@ -70,21 +104,40 @@ void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv) {
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 
+void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 1);
+  indexIsValid(context, argv, isValidCell);
+}
+
+void sql_isValidIndex(sqlite3_context *context, int argc,
+                      sqlite3_value **argv) {
+  assert(argc == 1);
+  indexIsValid(context, argv, isValidIndex);
+}
+
 void sql_isResClassIII(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);
-  H3Index index;
-  if (!argIndex(context, argv[0], &index)) {
-    return;
-  }
-  sqlite3_result_int(context, isResClassIII(index));
+  indexToInt(context, argv, isResClassIII);
 }
 
 void sql_isPentagon(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
+  indexToInt(context, argv, isPentagon);
+}
+
+void sql_maxFaceCount(sqlite3_context *context, int argc,
+                      sqlite3_value **argv) {
+  assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
   }
-  sqlite3_result_int(context, isPentagon(index));
+  int out;
+  H3Error err = maxFaceCount(index, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_int(context, out);
 }

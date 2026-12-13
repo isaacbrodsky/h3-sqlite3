@@ -150,3 +150,134 @@ int argDouble(sqlite3_context *context, sqlite3_value *value, double *out) {
     return 0;
   }
 }
+
+/**
+ * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
+ * text. Coordinates are in degrees, longitude first. A polygon is closed by
+ * repeating its first vertex. GeoJSON results are marked as JSON, so that the
+ * SQLite JSON functions embed them as objects rather than as strings.
+ */
+void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
+                    GeometryType type, GeometryFormat format) {
+  int polygon = type == GEOMETRY_POLYGON;
+  int json = format == FORMAT_GEOJSON;
+  sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
+  if (json) {
+    sqlite3_str_appendall(
+        str, polygon ? "{\"type\":\"Polygon\",\"coordinates\":[["
+                     : "{\"type\":\"LineString\",\"coordinates\":[");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "POLYGON((" : "LINESTRING(");
+  }
+  // One extra vertex closes a polygon
+  int count = boundary->numVerts + (polygon ? 1 : 0);
+  for (int i = 0; i < count; i++) {
+    const LatLng *vert = &boundary->verts[i % boundary->numVerts];
+    // `!` keeps a decimal point on whole numbers, such as 0.0
+    sqlite3_str_appendf(str, json ? "%s[%!.15g,%!.15g]" : "%s%!.15g %!.15g",
+                        i == 0 ? "" : ",", radsToDegs(vert->lng),
+                        radsToDegs(vert->lat));
+  }
+  if (json) {
+    sqlite3_str_appendall(str, polygon ? "]]}" : "]}");
+  } else {
+    sqlite3_str_appendall(str, polygon ? "))" : ")");
+  }
+  char *text = sqlite3_str_finish(str);
+  if (!text) {
+    sqlite3_result_error_nomem(context);
+    return;
+  }
+  sqlite3_result_text(context, text, -1, sqlite3_free);
+  if (json) {
+    sqlite3_result_subtype(context, 'J');
+  }
+}
+
+/*
+ * Implementations shared by SQL functions that differ only in the H3 function
+ * they call.
+ */
+
+/** f(index) giving a latitude or a longitude in degrees. */
+void indexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, LatLng *), int wantLng) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  LatLng ll;
+  H3Error err = function(index, &ll);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  sqlite3_result_double(context, radsToDegs(wantLng ? ll.lng : ll.lat));
+}
+
+/**
+ * f(index, n) giving an index. With one SQL argument, n is the resolution of
+ * the index plus `inferOffset`.
+ */
+void indexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, int, H3Index *),
+                     int inferOffset) {
+  H3Index index;
+  int n;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  if (argc == 1) {
+    n = getResolution(index) + inferOffset;
+  } else if (!argInt(context, argv[1], &n)) {
+    return;
+  }
+  H3Index out;
+  H3Error err = function(index, n, &out);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultIndex(context, out);
+}
+
+/** f(index) giving an int, including 0 or 1 for a predicate. */
+void indexToInt(sqlite3_context *context, sqlite3_value **argv,
+                int (*function)(H3Index)) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  sqlite3_result_int(context, function(index));
+}
+
+/**
+ * Validity checks. Unlike the other functions, a value that cannot be read as
+ * an index is reported as not valid rather than as an error.
+ */
+void indexIsValid(sqlite3_context *context, sqlite3_value **argv,
+                  int (*function)(H3Index)) {
+  H3Index index;
+  IndexStatus status = indexFromValue(argv[0], &index);
+  if (status == INDEX_NULL) {
+    return;
+  }
+  sqlite3_result_int(context, status == INDEX_OK && function(index));
+}
+
+/** f(index) giving a boundary. */
+void indexToBoundary(sqlite3_context *context, sqlite3_value **argv,
+                     H3Error (*function)(H3Index, CellBoundary *),
+                     GeometryType type, GeometryFormat format) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  CellBoundary boundary;
+  H3Error err = function(index, &boundary);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultBoundary(context, &boundary, type, format);
+}

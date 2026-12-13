@@ -73,6 +73,44 @@ insert into results values
 insert into results values
   ('latlng_to_cell text numbers', printf('%x', h3_latlng_to_cell('37.775938728915946', '-122.41795063018799', '9')), '8928308280fffff');
 
+-- Boundaries. An edge of this cell is used by the directed edge tests below.
+insert into results values
+  ('cell_to_boundary_wkt', h3_cell_to_boundary_wkt('8928308280fffff'), 'POLYGON((-122.417199718417 37.7751977828934,-122.416128357793 37.7768804484023,-122.417387976176 37.7783850049309,-122.419718954148 37.7782068726224,-122.420790245419 37.7765242069932,-122.419530628073 37.7750196737926,-122.417199718417 37.7751977828934))'),
+  ('cell_to_boundary_geojson', h3_cell_to_boundary_geojson('8928308280fffff'), '{"type":"Polygon","coordinates":[[[-122.417199718417,37.7751977828934],[-122.416128357793,37.7768804484023],[-122.417387976176,37.7783850049309],[-122.419718954148,37.7782068726224],[-122.420790245419,37.7765242069932],[-122.419530628073,37.7750196737926],[-122.417199718417,37.7751977828934]]]}'),
+  ('cell_to_boundary_geojson is json', json_extract(json_object('geometry', h3_cell_to_boundary_geojson('8928308280fffff')), '$.geometry.type'), 'Polygon'),
+  ('cell_to_boundary_geojson ring is closed', json_array_length(h3_cell_to_boundary_geojson('8928308280fffff'), '$.coordinates[0]'), 7),
+  ('cell_to_boundary_geojson pentagon', json_array_length(h3_cell_to_boundary_geojson('8009fffffffffff'), '$.coordinates[0]'), 6),
+  ('cell_to_boundary_geojson distorted pentagon', json_array_length(h3_cell_to_boundary_geojson('81083ffffffffff'), '$.coordinates[0]'), 11),
+  ('cell_to_boundary_wkt null', h3_cell_to_boundary_wkt(null), null),
+  ('cell_to_boundary_geojson null', h3_cell_to_boundary_geojson(null), null);
+
+-- Inspection
+insert into results values
+  ('is_valid_index cell', h3_is_valid_index('8928308280fffff'), 1),
+  ('is_valid_index directed edge', h3_is_valid_index('16928308280fffff'), 1),
+  ('is_valid_index vertex', h3_is_valid_index('229283082803ffff'), 1),
+  ('is_valid_index zero', h3_is_valid_index(0), 0),
+  ('is_valid_index not an index', h3_is_valid_index('not an index'), 0),
+  ('is_valid_index null', h3_is_valid_index(null), null),
+  ('get_index_digit', h3_get_index_digit('8928308280fffff', 2), 6),
+  ('get_index_digit beyond resolution', h3_get_index_digit('8928308280fffff', 10), 7),
+  ('get_index_digit null', h3_get_index_digit(null, 2), null),
+  ('get_index_digit null res', h3_get_index_digit('8928308280fffff', null), null),
+  ('construct_cell res 0', printf('%x', h3_construct_cell(0, 4)), '8009fffffffffff'),
+  ('construct_cell res 3', printf('%x', h3_construct_cell(3, 20, 0, 6, 0)), '832830fffffffff'),
+  ('construct_cell from digits', (
+      select printf('%x', h3_construct_cell(9, h3_get_base_cell_number(c),
+        h3_get_index_digit(c, 1), h3_get_index_digit(c, 2), h3_get_index_digit(c, 3),
+        h3_get_index_digit(c, 4), h3_get_index_digit(c, 5), h3_get_index_digit(c, 6),
+        h3_get_index_digit(c, 7), h3_get_index_digit(c, 8), h3_get_index_digit(c, 9)))
+      from (select '8928308280fffff' as c)), '8928308280fffff'),
+  ('construct_cell null res', h3_construct_cell(null, 4), null),
+  ('construct_cell null base cell', h3_construct_cell(0, null), null),
+  ('construct_cell null digit', h3_construct_cell(1, 4, null), null),
+  ('max_face_count hexagon', h3_max_face_count('8928308280fffff'), 2),
+  ('max_face_count pentagon', h3_max_face_count('8009fffffffffff'), 5),
+  ('max_face_count null', h3_max_face_count(null), null);
+
 .mode list
 select 'FAIL: ' || name || ': got ' || quote(actual) || ', expected ' || quote(expected)
   from results where actual is not expected;
