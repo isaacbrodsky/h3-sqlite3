@@ -9,52 +9,83 @@ SQLITE_EXTENSION_INIT1
 #include <assert.h>
 #include <h3/h3api.h>
 
+/**
+ * Returns nonzero if any argument is SQL NULL. Functions in this extension
+ * return NULL when given a NULL argument, which is what SQLite does when a
+ * function returns without setting a result.
+ */
+static int anyNull(int argc, sqlite3_value **argv) {
+  for (int i = 0; i < argc; i++) {
+    if (sqlite3_value_type(argv[i]) == SQLITE_NULL) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/** Fail the SQL function call with the H3 library's description of `err`. */
+static void resultH3Error(sqlite3_context *context, H3Error err) {
+  sqlite3_result_error(context, describeH3Error(err), -1);
+}
+
 static void sql_latLngToCell(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
   assert(argc == 3);
-  // Set to 0 if not a double
+  if (anyNull(argc, argv)) {
+    return;
+  }
+  // Latitude and longitude are in degrees. Set to 0 if not a double
   double lat = sqlite3_value_double(argv[0]);
   double lng = sqlite3_value_double(argv[1]);
-  LatLng ll = {.lat = lat, .lng = lng};
-  int res = sqlite3_value_double(argv[2]);
+  LatLng ll = {.lat = degsToRads(lat), .lng = degsToRads(lng)};
+  int res = sqlite3_value_int(argv[2]);
   H3Index out;
   H3Error err = latLngToCell(&ll, res, &out);
   if (err == E_SUCCESS) {
     sqlite3_result_int64(context, out);
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_cellToLat(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   LatLng ll;
   H3Error err = cellToLatLng(index, &ll);
   if (err == E_SUCCESS) {
-    sqlite3_result_double(context, ll.lat);
+    sqlite3_result_double(context, radsToDegs(ll.lat));
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_cellToLng(sqlite3_context *context, int argc,
                           sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   LatLng ll;
   H3Error err = cellToLatLng(index, &ll);
   if (err == E_SUCCESS) {
-    sqlite3_result_double(context, ll.lng);
+    sqlite3_result_double(context, radsToDegs(ll.lng));
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_cellToParent(sqlite3_context *context, int argc,
                              sqlite3_value **argv) {
   assert(argc == 2 || argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   int res;
   H3Index index = sqlite3_value_int64(argv[0]);
   if (argc == 1) {
@@ -67,13 +98,16 @@ static void sql_cellToParent(sqlite3_context *context, int argc,
   if (err == E_SUCCESS) {
     sqlite3_result_int64(context, parent);
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_getResolution(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   int res = getResolution(index);
   sqlite3_result_int(context, res);
@@ -82,6 +116,9 @@ static void sql_getResolution(sqlite3_context *context, int argc,
 static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
                                   sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   int res = getBaseCellNumber(index);
   sqlite3_result_int(context, res);
@@ -90,6 +127,9 @@ static void sql_getBaseCellNumber(sqlite3_context *context, int argc,
 static void sql_isValidCell(sqlite3_context *context, int argc,
                             sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   int res = isValidCell(index);
   sqlite3_result_int(context, res);
@@ -98,6 +138,9 @@ static void sql_isValidCell(sqlite3_context *context, int argc,
 static void sql_stringToH3(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   // Return type is unsigned
   const char *indexStr = (const char *)sqlite3_value_text(argv[0]);
   H3Index out;
@@ -105,26 +148,32 @@ static void sql_stringToH3(sqlite3_context *context, int argc,
   if (err == E_SUCCESS) {
     sqlite3_result_int64(context, out);
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_h3ToString(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   char out[17] = {0};
   H3Error err = h3ToString(index, out, sizeof(out));
   if (err == E_SUCCESS) {
     sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
   } else {
-    sqlite3_result_error(context, "H3 function call failed", -1);
+    resultH3Error(context, err);
   }
 }
 
 static void sql_isResClassIII(sqlite3_context *context, int argc,
                               sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   int res = isResClassIII(index);
   sqlite3_result_int(context, res);
@@ -133,6 +182,9 @@ static void sql_isResClassIII(sqlite3_context *context, int argc,
 static void sql_isPentagon(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);
+  if (anyNull(argc, argv)) {
+    return;
+  }
   H3Index index = sqlite3_value_int64(argv[0]);
   int res = isPentagon(index);
   sqlite3_result_int(context, res);
