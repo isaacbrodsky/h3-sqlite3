@@ -1,0 +1,51 @@
+/**
+ * h3-sqlite3
+ * Copyright 2022 Isaac Brodsky
+ */
+
+/** @file common.h
+ * @brief Reading arguments and setting results, shared by the SQL functions.
+ */
+
+#ifndef H3EXT_COMMON_H
+#define H3EXT_COMMON_H
+
+#include "sqlite3ext.h"
+#include <h3/h3api.h>
+
+/* The SQLite API table, which is defined in h3ext.c. */
+SQLITE_EXTENSION_INIT3
+
+/*
+ * Conventions shared by every SQL function in this extension:
+ *
+ * - A NULL argument gives a NULL result. SQLite returns NULL when a function
+ *   returns without setting a result, so the arg* helpers below report a NULL
+ *   argument by returning 0 without setting anything.
+ * - H3 indexes are accepted as INTEGER or as hexadecimal TEXT, and are always
+ *   returned as INTEGER.
+ * - Latitude and longitude are in degrees.
+ * - Errors are reported as "<sql function name>: <message>". The name comes
+ *   from the user data pointer given at registration.
+ */
+
+/** Result of reading an H3 index from an SQL value. */
+typedef enum {
+  INDEX_OK,       /**< The value held an index */
+  INDEX_NULL,     /**< The value was NULL */
+  INDEX_BAD_TEXT, /**< The value was TEXT but not 1 to 16 hex digits */
+  INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
+} IndexStatus;
+
+/* Each function is documented where it is defined, in common.c. */
+
+void resultError(sqlite3_context *context, const char *message);
+void resultH3Error(sqlite3_context *context, H3Error err);
+void resultIndex(sqlite3_context *context, H3Index index);
+int parseIndexText(const unsigned char *text, int length, H3Index *out);
+IndexStatus indexFromValue(sqlite3_value *value, H3Index *out);
+int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out);
+int argInt(sqlite3_context *context, sqlite3_value *value, int *out);
+int argDouble(sqlite3_context *context, sqlite3_value *value, double *out);
+
+#endif

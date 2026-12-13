@@ -1,0 +1,36 @@
+/**
+ * h3-sqlite3
+ * Copyright 2022 Isaac Brodsky
+ */
+
+/** @file functions.h
+ * @brief The SQL functions, which h3ext.c registers. Each group is implemented
+ * in the source file named for it.
+ */
+
+#ifndef H3EXT_FUNCTIONS_H
+#define H3EXT_FUNCTIONS_H
+
+#include "sqlite3ext.h"
+
+/* Indexing */
+void sql_latLngToCell(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
+
+/* Inspection */
+void sql_getResolution(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+void sql_getBaseCellNumber(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_stringToH3(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_isResClassIII(sqlite3_context *context, int argc,
+                       sqlite3_value **argv);
+void sql_isPentagon(sqlite3_context *context, int argc, sqlite3_value **argv);
+
+/* Hierarchy */
+void sql_cellToParent(sqlite3_context *context, int argc, sqlite3_value **argv);
+
+#endif
