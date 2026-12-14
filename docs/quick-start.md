@@ -21,7 +21,7 @@ The result is an extension file in the `build` directory:
 | macOS | `build/libh3ext.dylib` |
 | Windows (MSVC) | `build/Release/h3ext.dll` |
 
-You can copy this file anywhere. Keep its name: SQLite works out which function to call in an extension from the name of the file, so a renamed file fails to load with an error such as `undefined symbol: sqlite3_renamed_init`. If you do need another name, give the entry point `sqlite3_hext_init` when you load it.
+You can copy this file into your application. Don't rename it: SQLite works out which function to call in an extension from the name of the file, so a renamed file fails to load with an error such as `undefined symbol: sqlite3_renamed_init`. If you do need another name, name the function to call, `sqlite3_hext_init`, as a second argument when you load the file. In the `sqlite3` shell that is `.load ./renamed sqlite3_hext_init`.
 
 ## Load it in the sqlite3 shell
 
