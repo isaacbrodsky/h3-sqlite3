@@ -54,7 +54,8 @@ set(LIB_SOURCE_FILES
     src/vertexes.c
     src/measurement.c
     src/miscellaneous.c)
-set(OTHER_SOURCE_FILES "")
+set(OTHER_SOURCE_FILES
+    test/oom.c)
 
 include(CMakeDependentOption)
 
@@ -285,6 +286,15 @@ if(SQLITE3_EXECUTABLE)
             WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
         list(APPEND TEST_NAMES test_errors_${group})
     endforeach()
+    # Failing memory allocations. The program is the host of the extension
+    # instead of the sqlite3 shell, as only the host can replace the allocator
+    # that SQLite uses.
+    add_executable(oom test/oom.c)
+    target_link_libraries(oom PRIVATE SQLite::SQLite3)
+    add_test(NAME test_oom
+        COMMAND ${TEST_WRAPPER} $<TARGET_FILE:oom> ./libh3ext
+        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    list(APPEND TEST_NAMES test_oom)
     if(ENABLE_UBSAN)
         set_tests_properties(${TEST_NAMES} PROPERTIES
             ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")

@@ -249,7 +249,7 @@ To run the tests under a memory or undefined behavior checker, add one of these 
 
 * `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
 * `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
-* `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
+* `-DENABLE_VALGRIND=ON` runs the tests under Valgrind, which also checks for leaks.
 
 The source should be formatted with `clang-format` 23.
 
