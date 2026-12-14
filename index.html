@@ -111,6 +111,8 @@ Indexing</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKT <span class="tt">POLYGON</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_geojson(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a GeoJSON <span class="tt">Polygon</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKB <span class="tt">POLYGON</span>, a <span class="tt">BLOB</span>  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Inspection</h2>
@@ -222,6 +224,8 @@ Directed edges</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_wkt(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a WKT <span class="tt">LINESTRING</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_geojson(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a GeoJSON <span class="tt">LineString</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_wkb(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a WKB <span class="tt">LINESTRING</span>, a <span class="tt">BLOB</span>  </td></tr>
 </table>
 <p><a class="el" href="struct_table.html">Table</a> functions:</p>
 <table class="markdownTable">
@@ -316,13 +320,14 @@ Conventions</h1>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Geometry output</h2>
-<p>WKT and GeoJSON coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.</p>
+<p>Coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.</p>
 <p>A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON <span class="tt">Feature</span> with a geometry object rather than a string:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> json_object(</div>
 <div class="line">  <span class="stringliteral">&#39;type&#39;</span>, <span class="stringliteral">&#39;Feature&#39;</span>,</div>
 <div class="line">  <span class="stringliteral">&#39;geometry&#39;</span>, h3_cell_to_boundary_geojson(cell),</div>
 <div class="line">  <span class="stringliteral">&#39;properties&#39;</span>, json_object(<span class="stringliteral">&#39;cell&#39;</span>, h3_h3_to_string(cell)));</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+</div><!-- fragment --><p>WKB results are little endian and carry no SRID.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 Table functions</h1>
 <p>H3 functions that return several values are table functions. They are used in the <span class="tt">FROM</span> clause:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_grid_disk(<span class="stringliteral">&#39;8928308280fffff&#39;</span>, <span class="stringliteral">1</span>);</div>
