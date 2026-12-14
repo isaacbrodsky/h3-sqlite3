@@ -46,6 +46,7 @@ import sqlite3
 db = sqlite3.connect(":memory:")
 db.enable_load_extension(True)
 db.load_extension("./libh3ext")
+# Off again, so that SQL run on this connection cannot load other libraries
 db.enable_load_extension(False)
 
 (cell,) = db.execute(
@@ -55,9 +56,7 @@ db.enable_load_extension(False)
 print(cell)  # 8928308280fffff
 ```
 
-Some builds of Python, including the one that comes with macOS, are compiled without support for loading extensions. In those, the connection has no `enable_load_extension` method, and you need a different Python, such as one from Homebrew or python.org.
-
-The extension is loaded into one connection. Load it again in each new connection that uses H3 functions.
+If the connection has no `enable_load_extension` method, that Python was built without support for loading extensions, and you need another build of Python.
 
 ## First queries
 
