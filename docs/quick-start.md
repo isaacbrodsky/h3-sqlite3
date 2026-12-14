@@ -60,7 +60,7 @@ If the connection has no `enable_load_extension` method, that Python was built w
 
 ## First queries
 
-A cell index is a 64 bit integer. The functions accept indexes as `INTEGER` or as hexadecimal `TEXT`, which is the form most other H3 tools show, and return an index in the form it was given. Functions that create an index from other values, such as `h3_latlng_to_cell`, return `INTEGER`, and each has a variant with a `_string` suffix that returns `TEXT`.
+A cell index is a 64 bit integer. The functions accept indexes as `INTEGER` or as hexadecimal `TEXT` (which is the form most other H3 tools show), and return an index in the form it was given. Functions that create an index from other values, such as `h3_latlng_to_cell`, return `INTEGER`, and each has a variant with a `_string` suffix that returns `TEXT`.
 
 ```sqlite
 select h3_latlng_to_cell(37.7759, -122.4180, 9);
