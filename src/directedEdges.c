@@ -25,7 +25,7 @@ void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexLike(context, argv[0], out);
 }
 
 void sql_isValidDirectedEdge(sqlite3_context *context, int argc,

@@ -22,8 +22,10 @@ SQLITE_EXTENSION_INIT3
  * - A NULL argument gives a NULL result. SQLite returns NULL when a function
  *   returns without setting a result, so the arg* helpers below report a NULL
  *   argument by returning 0 without setting anything.
- * - H3 indexes are accepted as INTEGER or as hexadecimal TEXT, and are always
- *   returned as INTEGER.
+ * - H3 indexes are accepted as INTEGER or as hexadecimal TEXT. A function that
+ *   is given an index and returns one returns it in the form it was given.
+ *   Functions that create an index from other values return INTEGER, and have
+ *   a variant with a `_string` suffix that returns TEXT.
  * - Latitude and longitude are in degrees.
  * - Errors are reported as "<sql function name>: <message>". The name comes
  *   from the user data pointer given at registration.
@@ -39,6 +41,12 @@ typedef enum {
   INDEX_BAD_TEXT, /**< The value was TEXT but not 1 to 16 hex digits */
   INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
 } IndexStatus;
+
+/** Which coordinate of a point to return. */
+typedef enum { COORDINATE_LAT, COORDINATE_LNG } Coordinate;
+
+/** The form in which an H3 index is returned. */
+typedef enum { INDEX_AS_INTEGER, INDEX_AS_TEXT } IndexForm;
 
 /** Units of measurement, in the order of `UnitSet.names`. */
 typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
@@ -72,6 +80,10 @@ typedef enum { FORMAT_WKT, FORMAT_GEOJSON } GeometryFormat;
 void resultError(sqlite3_context *context, const char *message);
 void resultH3Error(sqlite3_context *context, H3Error err);
 void resultIndex(sqlite3_context *context, H3Index index);
+void resultIndexText(sqlite3_context *context, H3Index index);
+void resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index);
+void resultIndexLike(sqlite3_context *context, sqlite3_value *like,
+                     H3Index index);
 int parseIndexText(const unsigned char *text, int length, H3Index *out);
 IndexStatus indexFromValue(sqlite3_value *value, H3Index *out);
 int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out);
@@ -84,7 +96,8 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
-                         H3Error (*function)(H3Index, LatLng *), int wantLng);
+                         H3Error (*function)(H3Index, LatLng *),
+                         Coordinate coordinate);
 void tmplIndexToIndex(sqlite3_context *context, sqlite3_value **argv,
                       H3Error (*function)(H3Index, H3Index *));
 void tmplIndexIntToIndex(sqlite3_context *context, int argc,

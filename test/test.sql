@@ -63,7 +63,7 @@ insert into results values
   ('text index', h3_get_resolution('8928308280fffff'), 9),
   ('text index upper case', h3_get_resolution('8928308280FFFFF'), 9),
   ('text index 16 digits', h3_string_to_h3('08928308280fffff'), 0x8928308280fffff),
-  ('text index from a column', (select h3_cell_to_parent(c, 8) from (select cast('8928308280fffff' as text) as c)), 0x8828308281fffff),
+  ('text index from a column', (select h3_cell_to_parent(c, 8) from (select cast('8928308280fffff' as text) as c)), '8828308281fffff'),
   ('string_to_h3 passes integers through', h3_string_to_h3(0x8928308280fffff), 0x8928308280fffff),
   ('h3_to_string lower cases text', h3_h3_to_string('8928308280FFFFF'), '8928308280fffff'),
   ('cell_to_lat text', round(h3_cell_to_lat('8928308280fffff'), 9), 37.776702349),
@@ -116,8 +116,8 @@ insert into results values
 
 -- Hierarchy
 insert into results values
-  ('cell_to_center_child', printf('%x', h3_cell_to_center_child('8928308280fffff', 12)), '8c28308280c01ff'),
-  ('cell_to_center_child inferred res', printf('%x', h3_cell_to_center_child('8928308280fffff')), '8a28308280c7fff'),
+  ('cell_to_center_child', h3_cell_to_center_child('8928308280fffff', 12), '8c28308280c01ff'),
+  ('cell_to_center_child inferred res', h3_cell_to_center_child('8928308280fffff'), '8a28308280c7fff'),
   ('cell_to_center_child null', h3_cell_to_center_child(null, 12), null),
   ('cell_to_center_child null res', h3_cell_to_center_child('8928308280fffff', null), null),
   ('cell_to_children_size', h3_cell_to_children_size('8928308280fffff', 12), 343),
@@ -129,7 +129,7 @@ insert into results values
   ('cell_to_child_pos of center child', h3_cell_to_child_pos(h3_cell_to_center_child('8928308280fffff', 12), 9), 0),
   ('cell_to_child_pos null', h3_cell_to_child_pos(null, 7), null),
   ('cell_to_child_pos null res', h3_cell_to_child_pos('8928308280fffff', null), null),
-  ('child_pos_to_cell', printf('%x', h3_child_pos_to_cell(3, '872830828ffffff', 9)), '8928308280fffff'),
+  ('child_pos_to_cell', h3_child_pos_to_cell(3, '872830828ffffff', 9), '8928308280fffff'),
   ('child_pos_to_cell null pos', h3_child_pos_to_cell(null, '872830828ffffff', 9), null),
   ('child_pos_to_cell null parent', h3_child_pos_to_cell(3, null, 9), null),
   ('child_pos_to_cell null res', h3_child_pos_to_cell(3, '872830828ffffff', null), null);
@@ -150,26 +150,26 @@ insert into results values
   ('cell_to_local_j', h3_cell_to_local_j('8928308280fffff', '8928308280bffff'), 617),
   ('cell_to_local_i null', h3_cell_to_local_i('8928308280fffff', null), null),
   ('cell_to_local_j null', h3_cell_to_local_j(null, '8928308280bffff'), null),
-  ('local_ij_to_cell', printf('%x', h3_local_ij_to_cell('8928308280fffff', 1120, 617)), '8928308280bffff'),
+  ('local_ij_to_cell', h3_local_ij_to_cell('8928308280fffff', 1120, 617), '8928308280bffff'),
   ('local_ij_to_cell null origin', h3_local_ij_to_cell(null, 1120, 617), null),
   ('local_ij_to_cell null i', h3_local_ij_to_cell('8928308280fffff', null, 617), null),
   ('local_ij_to_cell null j', h3_local_ij_to_cell('8928308280fffff', 1120, null), null);
 
 -- Directed edges
 insert into results values
-  ('cells_to_directed_edge', printf('%x', h3_cells_to_directed_edge('8928308280fffff', '8928308280bffff')), '16928308280fffff'),
+  ('cells_to_directed_edge', h3_cells_to_directed_edge('8928308280fffff', '8928308280bffff'), '16928308280fffff'),
   ('cells_to_directed_edge null origin', h3_cells_to_directed_edge(null, '8928308280bffff'), null),
   ('cells_to_directed_edge null destination', h3_cells_to_directed_edge('8928308280fffff', null), null),
   ('is_valid_directed_edge', h3_is_valid_directed_edge('16928308280fffff'), 1),
   ('is_valid_directed_edge cell', h3_is_valid_directed_edge('8928308280fffff'), 0),
   ('is_valid_directed_edge null', h3_is_valid_directed_edge(null), null),
-  ('get_directed_edge_origin', printf('%x', h3_get_directed_edge_origin('16928308280fffff')), '8928308280fffff'),
+  ('get_directed_edge_origin', h3_get_directed_edge_origin('16928308280fffff'), '8928308280fffff'),
   ('get_directed_edge_origin null', h3_get_directed_edge_origin(null), null),
-  ('get_directed_edge_destination', printf('%x', h3_get_directed_edge_destination('16928308280fffff')), '8928308280bffff'),
+  ('get_directed_edge_destination', h3_get_directed_edge_destination('16928308280fffff'), '8928308280bffff'),
   ('get_directed_edge_destination null', h3_get_directed_edge_destination(null), null),
-  ('reverse_directed_edge', printf('%x', h3_reverse_directed_edge('16928308280fffff')), '11928308280bffff'),
+  ('reverse_directed_edge', h3_reverse_directed_edge('16928308280fffff'), '11928308280bffff'),
   ('reverse_directed_edge matches swapped cells', h3_reverse_directed_edge('16928308280fffff'), h3_cells_to_directed_edge('8928308280bffff', '8928308280fffff')),
-  ('reverse_directed_edge twice', printf('%x', h3_reverse_directed_edge(h3_reverse_directed_edge('16928308280fffff'))), '16928308280fffff'),
+  ('reverse_directed_edge twice', h3_reverse_directed_edge(h3_reverse_directed_edge('16928308280fffff')), '16928308280fffff'),
   ('reverse_directed_edge null', h3_reverse_directed_edge(null), null),
   ('directed_edge_to_boundary_wkt', h3_directed_edge_to_boundary_wkt('16928308280fffff'), 'LINESTRING(-122.417199718417 37.7751977828934,-122.416128357793 37.7768804484023)'),
   ('directed_edge_to_boundary_geojson', h3_directed_edge_to_boundary_geojson('16928308280fffff'), '{"type":"LineString","coordinates":[[-122.417199718417,37.7751977828934],[-122.416128357793,37.7768804484023]]}'),
@@ -179,7 +179,7 @@ insert into results values
 
 -- Vertexes
 insert into results values
-  ('cell_to_vertex', printf('%x', h3_cell_to_vertex('8928308280fffff', 0)), '229283082803ffff'),
+  ('cell_to_vertex', h3_cell_to_vertex('8928308280fffff', 0), '229283082803ffff'),
   ('cell_to_vertex null', h3_cell_to_vertex(null, 0), null),
   ('cell_to_vertex null vertex number', h3_cell_to_vertex('8928308280fffff', null), null),
   ('vertex_to_lat', round(h3_vertex_to_lat('229283082803ffff'), 9), 37.775197783),
@@ -227,6 +227,50 @@ insert into results values
   ('degs_to_rads null', h3_degs_to_rads(null), null),
   ('rads_to_degs', h3_rads_to_degs(3.141592653589793), 180.0),
   ('rads_to_degs null', h3_rads_to_degs(null), null);
+
+-- An index is returned in the form it was given
+insert into results values
+  ('parent of integer', typeof(h3_cell_to_parent(0x8928308280fffff, 8)), 'integer'),
+  ('parent of text', typeof(h3_cell_to_parent('8928308280fffff', 8)), 'text'),
+  ('parent of integer value', h3_cell_to_parent(0x8928308280fffff, 8), 0x8828308281fffff),
+  ('parent of text value', h3_cell_to_parent('8928308280fffff', 8), '8828308281fffff'),
+  ('parent of text inferred res', h3_cell_to_parent('8928308280fffff'), '8828308281fffff'),
+  ('text result is lower case', h3_cell_to_parent('8928308280FFFFF', 8), '8828308281fffff'),
+  ('text result has no leading zero', h3_cell_to_parent('08928308280fffff', 8), '8828308281fffff'),
+  ('center child of integer', h3_cell_to_center_child(0x8928308280fffff, 12), 0x8c28308280c01ff),
+  ('center child of text', h3_cell_to_center_child('8928308280fffff', 12), '8c28308280c01ff'),
+  ('child_pos_to_cell integer parent', h3_child_pos_to_cell(3, 0x872830828ffffff, 9), 0x8928308280fffff),
+  ('child_pos_to_cell text parent', h3_child_pos_to_cell(3, '872830828ffffff', 9), '8928308280fffff'),
+  ('local_ij_to_cell integer origin', h3_local_ij_to_cell(0x8928308280fffff, 1120, 617), 0x8928308280bffff),
+  ('local_ij_to_cell text origin', h3_local_ij_to_cell('8928308280fffff', 1120, 617), '8928308280bffff'),
+  ('directed edge of integers', h3_cells_to_directed_edge(0x8928308280fffff, 0x8928308280bffff), 0x16928308280fffff),
+  ('directed edge of text', h3_cells_to_directed_edge('8928308280fffff', '8928308280bffff'), '16928308280fffff'),
+  ('directed edge follows the first cell, text', h3_cells_to_directed_edge('8928308280fffff', 0x8928308280bffff), '16928308280fffff'),
+  ('directed edge follows the first cell, integer', h3_cells_to_directed_edge(0x8928308280fffff, '8928308280bffff'), 0x16928308280fffff),
+  ('edge origin of integer', h3_get_directed_edge_origin(0x16928308280fffff), 0x8928308280fffff),
+  ('edge origin of text', h3_get_directed_edge_origin('16928308280fffff'), '8928308280fffff'),
+  ('edge destination of integer', h3_get_directed_edge_destination(0x16928308280fffff), 0x8928308280bffff),
+  ('edge destination of text', h3_get_directed_edge_destination('16928308280fffff'), '8928308280bffff'),
+  ('reverse edge of integer', h3_reverse_directed_edge(0x16928308280fffff), 0x11928308280bffff),
+  ('reverse edge of text', h3_reverse_directed_edge('16928308280fffff'), '11928308280bffff'),
+  ('vertex of integer', h3_cell_to_vertex(0x8928308280fffff, 0), 0x229283082803ffff),
+  ('vertex of text', h3_cell_to_vertex('8928308280fffff', 0), '229283082803ffff'),
+  ('text results compare equal to a text column', (
+      select count(*) from (select '8828308281fffff' as parent, '8928308280fffff' as cell)
+      where h3_cell_to_parent(cell, 8) = parent), 1);
+
+-- Functions that create an index return INTEGER, or TEXT with a _string suffix
+insert into results values
+  ('latlng_to_cell is integer', typeof(h3_latlng_to_cell(37.775938728915946, -122.41795063018799, 9)), 'integer'),
+  ('latlng_to_cell_string', h3_latlng_to_cell_string(37.775938728915946, -122.41795063018799, 9), '8928308280fffff'),
+  ('latlng_to_cell_string text numbers', h3_latlng_to_cell_string('37.775938728915946', '-122.41795063018799', '9'), '8928308280fffff'),
+  ('latlng_to_cell_string null', h3_latlng_to_cell_string(null, 0, 0), null),
+  ('construct_cell is integer', typeof(h3_construct_cell(0, 4)), 'integer'),
+  ('construct_cell_string res 0', h3_construct_cell_string(0, 4), '8009fffffffffff'),
+  ('construct_cell_string res 3', h3_construct_cell_string(3, 20, 0, 6, 0), '832830fffffffff'),
+  ('construct_cell_string null', h3_construct_cell_string(null, 4), null),
+  ('string_to_h3 of text is integer', typeof(h3_string_to_h3('8928308280fffff')), 'integer'),
+  ('h3_to_string of integer is text', typeof(h3_h3_to_string(0x8928308280fffff)), 'text');
 
 .mode list
 select 'FAIL: ' || name || ': got ' || quote(actual) || ', expected ' || quote(expected)

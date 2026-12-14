@@ -44,8 +44,8 @@ void sql_getIndexDigit(sqlite3_context *context, int argc,
  * h3_construct_cell(res, baseCellNumber, digit1, ..., digitRes). Takes one
  * digit argument for each resolution from 1 to res.
  */
-void sql_constructCell(sqlite3_context *context, int argc,
-                       sqlite3_value **argv) {
+static void tmplConstructCell(sqlite3_context *context, int argc,
+                              sqlite3_value **argv, IndexForm form) {
   int res, baseCellNumber;
   int digits[H3EXT_MAX_RES] = {0};
   if (argc < 2) {
@@ -76,10 +76,20 @@ void sql_constructCell(sqlite3_context *context, int argc,
     resultH3Error(context, err);
     return;
   }
-  resultIndex(context, out);
+  resultIndexAs(context, form, out);
 }
 
-/** Also accepts an INTEGER, which is returned unchanged. */
+void sql_constructCell(sqlite3_context *context, int argc,
+                       sqlite3_value **argv) {
+  tmplConstructCell(context, argc, argv, INDEX_AS_INTEGER);
+}
+
+void sql_constructCellString(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  tmplConstructCell(context, argc, argv, INDEX_AS_TEXT);
+}
+
+/** Always returns INTEGER. Also accepts an INTEGER, returned unchanged. */
 void sql_stringToH3(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
   H3Index index;
@@ -89,21 +99,14 @@ void sql_stringToH3(sqlite3_context *context, int argc, sqlite3_value **argv) {
   resultIndex(context, index);
 }
 
-/** Also accepts TEXT, which is returned in lower case. */
+/** Always returns TEXT. Also accepts TEXT, returned in lower case. */
 void sql_h3ToString(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
   H3Index index;
   if (!argIndex(context, argv[0], &index)) {
     return;
   }
-  char out[17] = {0};
-  /* h3ToString fails only when the buffer is too small, and this one is not. */
-  H3Error err = h3ToString(index, out, sizeof(out));
-  if (err) {                     // LCOV_EXCL_BR_LINE
-    resultH3Error(context, err); // LCOV_EXCL_LINE
-    return;                      // LCOV_EXCL_LINE
-  }
-  sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
+  resultIndexText(context, index);
 }
 
 void sql_isValidCell(sqlite3_context *context, int argc, sqlite3_value **argv) {
