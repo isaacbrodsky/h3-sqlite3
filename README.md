@@ -167,7 +167,6 @@ ctest --output-on-failure
 ```
 
 Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
-There is one file of tests for each group of functions, so the tests of one group can be run with, for example, `ctest -R hierarchy`.
 
 For a coverage report, which needs `gcc` and `lcov`:
 
