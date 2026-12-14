@@ -253,7 +253,7 @@ const UnitSet LENGTH_UNITS = {{"km", "m", "rads"},
 const UnitSet AREA_UNITS = {{"km2", "m2", "rads2"},
                             {"km^2", "m^2", "rads^2"},
                             UNIT_COUNT,
-                            "unit must be 'km2', 'm2' or 'rads2'"};
+                            "unit must be 'km^2', 'm^2' or 'rads^2'"};
 
 const UnitSet LENGTH_UNITS_NO_RADS = {
     {"km", "m"}, {NULL}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
@@ -261,7 +261,7 @@ const UnitSet LENGTH_UNITS_NO_RADS = {
 const UnitSet AREA_UNITS_NO_RADS = {{"km2", "m2"},
                                     {"km^2", "m^2"},
                                     UNIT_COUNT_NO_RADS,
-                                    "unit must be 'km2' or 'm2'"};
+                                    "unit must be 'km^2' or 'm^2'"};
 
 /**
  * Read a unit argument, which must be TEXT naming one of `units`, by its name
