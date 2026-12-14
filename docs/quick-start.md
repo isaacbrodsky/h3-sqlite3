@@ -60,13 +60,13 @@ If the connection has no `enable_load_extension` method, that Python was built w
 
 ## First queries
 
-A cell is a 64 bit integer. The functions accept cells either as `INTEGER` or as hexadecimal `TEXT`, which is the form most other H3 tools show. A function that makes a cell from other values, such as `h3_latlng_to_cell`, returns `INTEGER`. Use `h3_h3_to_string` to turn it into text.
+A cell index is a 64 bit integer. The functions accept indexes as `INTEGER` or as hexadecimal `TEXT`, which is the form most other H3 tools show, and return an index in the form it was given. Functions that create an index from other values, such as `h3_latlng_to_cell`, return `INTEGER`, and each has a variant with a `_string` suffix that returns `TEXT`.
 
 ```sqlite
 select h3_latlng_to_cell(37.7759, -122.4180, 9);
 -- 617700169958293503
 
-select h3_h3_to_string(617700169958293503);
+select h3_latlng_to_cell_string(37.7759, -122.4180, 9);
 -- 8928308280fffff
 ```
 
@@ -77,7 +77,7 @@ select h3_cell_to_lat('8928308280fffff'), h3_cell_to_lng('8928308280fffff');
 -- 37.7767023494357|-122.418459323183
 ```
 
-To get the resolution of a cell, and the larger cell that contains it at resolution 5. A function that is given a cell returns cells in the same form, here `TEXT`:
+To get the resolution of a cell, and the larger cell that contains it at resolution 5:
 
 ```sqlite
 select h3_get_resolution('8928308280fffff');
