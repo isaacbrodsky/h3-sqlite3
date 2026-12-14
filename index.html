@@ -171,6 +171,10 @@ Hierarchy</h2>
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_children(cell [, res])</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each descendant of a cell at a finer resolution  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_compact_cells(cells)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell of the smallest set that covers the same area as a set of cells of one resolution  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_uncompact_cells(cells, res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution that a set of cells covers  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 Traversal</h2>
@@ -327,7 +331,9 @@ Table functions</h1>
 <div class="line"><span class="keyword">from</span> places, h3_grid_disk(places.cell, <span class="stringliteral">1</span>) <span class="keyword">as</span> disk</div>
 <div class="line"><span class="keyword">where</span> disk.cell &lt;&gt; places.cell;</div>
 </div><!-- fragment --><p>A table function returns no rows if any of its arguments is <span class="tt">NULL</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<p>A set of cells, such as the argument of <span class="tt">h3_compact_cells</span>, is a JSON array of H3 indexes. Each is an <span class="tt">INTEGER</span> or hexadecimal <span class="tt">TEXT</span>. The cells are returned in the form of the first one. <span class="tt">json_group_array</span> makes one from the rows of a query:</p>
+<div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_compact_cells((<span class="keyword">select</span> json_group_array(cell) <span class="keyword">from</span> places));</div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 TODO</h1>
 <ul>
 <li>Support for <a href="https://www.gaia-gis.it/fossil/libspatialite/index">Spatialite</a></li>

@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['result_0',['result',['../struct_table_cursor.html#a0c26eba2d38cb70cfe165e2aecc4b3be',1,'TableCursor']]],
-  ['row_1',['row',['../struct_table_cursor.html#a30891b32d9dc6c63fe6524091bee258b',1,'TableCursor']]],
-  ['rows_2',['rows',['../struct_table_result.html#a62dc1eda6d5d4ec2db49b40b61f92ee3',1,'TableResult']]]
+  ['name_0',['name',['../struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0',1,'H3ExtFunction::name'],['../struct_table_function.html#a48898850195e6ca20a9ffddf8566efcf',1,'TableFunction::name']]],
+  ['names_1',['names',['../struct_unit_set.html#a811b84e90b39c066014c2007be90f955',1,'UnitSet']]]
 ];

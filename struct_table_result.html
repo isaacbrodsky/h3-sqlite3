@@ -86,6 +86,7 @@ Data Fields</h2></td></tr>
 <tr class="memitem:ad31ab280418ab04394655e6954d3b980" id="r_ad31ab280418ab04394655e6954d3b980"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad31ab280418ab04394655e6954d3b980">columns</a></td></tr>
 <tr class="memitem:a6f191ad65f1501d88a3219ace7c27ba3" id="r_a6f191ad65f1501d88a3219ace7c27ba3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5">IndexForm</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f191ad65f1501d88a3219ace7c27ba3">form</a></td></tr>
 <tr class="memitem:a08308d63990f40016abff99fb959ef78" id="r_a08308d63990f40016abff99fb959ef78"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08308d63990f40016abff99fb959ef78">hasForm</a></td></tr>
+<tr class="memitem:abb2d7196c0aacae739b5f1147d676908" id="r_abb2d7196c0aacae739b5f1147d676908"><td class="memItemLeft" align="right" valign="top">sqlite3 *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb2d7196c0aacae739b5f1147d676908">db</a></td></tr>
 <tr class="memitem:ab563a994739fc5624c17b2c170860198" id="r_ab563a994739fc5624c17b2c170860198"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab563a994739fc5624c17b2c170860198">error</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -105,6 +106,23 @@ Data Fields</h2></td></tr>
 <p>Number of result columns of the function </p>
 
 <p class="reference">Referenced by <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>.</p>
+
+</div>
+</div>
+<a id="abb2d7196c0aacae739b5f1147d676908" name="abb2d7196c0aacae739b5f1147d676908"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb2d7196c0aacae739b5f1147d676908">&#9670;&#160;</a></span>db</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">sqlite3* TableResult::db</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The database connection the call is made on </p>
+
+<p class="reference">Referenced by <a class="el" href="tables_8c.html#af39a5f483e01ab62cb6a1b9203acf241">tableArgIndexArray()</a>.</p>
 
 </div>
 </div>
@@ -138,7 +156,7 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 <p>The form the indexes are returned in: that of the first index argument, which tableArgIndex sets. If the function has no index argument, INTEGER, or TEXT if its name has a <span class="tt">_string</span> suffix. </p>
 
-<p class="reference">Referenced by <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, and <a class="el" href="tables_8c.html#af39a5f483e01ab62cb6a1b9203acf241">tableArgIndexArray()</a>.</p>
 
 </div>
 </div>
@@ -155,7 +173,7 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether an index argument has set <span class="tt"><a class="el" href="#a6f191ad65f1501d88a3219ace7c27ba3">form</a></span> </p>
 
-<p class="reference">Referenced by <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, and <a class="el" href="tables_8c.html#af39a5f483e01ab62cb6a1b9203acf241">tableArgIndexArray()</a>.</p>
 
 </div>
 </div>

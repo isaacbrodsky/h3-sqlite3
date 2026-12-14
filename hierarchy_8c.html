@@ -118,6 +118,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a04b8f1ef0da2d9becb737344f8f92085" id="r_a04b8f1ef0da2d9becb737344f8f92085"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ab5b5faafab0ac1a438bbd7c82fada43b" id="r_ab5b5faafab0ac1a438bbd7c82fada43b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:afeab815b5c38c65d6366b0126721d1bb" id="r_afeab815b5c38c65d6366b0126721d1bb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aa8b5539c4a1426d8296b0527aa0fcddd" id="r_aa8b5539c4a1426d8296b0527aa0fcddd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8b5539c4a1426d8296b0527aa0fcddd">table_compactCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a810f0421c851d8cff6757fc1533bebed" id="r_a810f0421c851d8cff6757fc1533bebed"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a810f0421c851d8cff6757fc1533bebed">table_uncompactCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a71b2695a7d5ee2a2e2d74c208b051cc4" name="a71b2695a7d5ee2a2e2d74c208b051cc4"></a>
@@ -288,6 +290,62 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="aa8b5539c4a1426d8296b0527aa0fcddd" name="aa8b5539c4a1426d8296b0527aa0fcddd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8b5539c4a1426d8296b0527aa0fcddd">&#9670;&#160;</a></span>table_compactCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_compactCells </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#af39a5f483e01ab62cb6a1b9203acf241">tableArgIndexArray()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a810f0421c851d8cff6757fc1533bebed" name="a810f0421c851d8cff6757fc1533bebed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a810f0421c851d8cff6757fc1533bebed">&#9670;&#160;</a></span>table_uncompactCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_uncompactCells </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#af39a5f483e01ab62cb6a1b9203acf241">tableArgIndexArray()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
 
 </div>
 </div>
