@@ -142,10 +142,8 @@ void sql_maxFaceCount(sqlite3_context *context, int argc,
   int out;
   /* maxFaceCount returns success for every index. */
   H3Error err = maxFaceCount(index, &out);
-  if (err) {                     // LCOV_EXCL_BR_LINE
-    resultH3Error(context, err); // LCOV_EXCL_LINE
-    return;                      // LCOV_EXCL_LINE
-  }
+  assert(!err);
+  (void)err;
   sqlite3_result_int(context, out);
 }
 
