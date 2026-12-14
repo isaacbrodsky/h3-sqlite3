@@ -34,7 +34,7 @@ select h3_h3_to_string(h3_latlng_to_cell(37.7759, -122.4180, 9));
 
 This prints `8928308280fffff`, the resolution 9 cell that contains that point in San Francisco.
 
-The `sqlite3` that comes with macOS cannot load extensions. Install another one, for example with `brew install sqlite`, and run that.
+On macOS, the bundled `sqlite3` cannot load extensions. Use another build, for example from `brew install sqlite`.
 
 ## Load it in Python
 
