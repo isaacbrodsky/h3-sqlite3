@@ -52,6 +52,27 @@ int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
  */
 #define HEAP_LIMIT (64 * 1024 * 1024)
 
+/*
+ * TODO: Remove this guard once H3 is fixed.
+ *
+ * When H3 cannot find a grid disk or ring the fast way, such as near a
+ * pentagon, it falls back to an algorithm that is very slow: about 11 seconds
+ * for a grid disk with k = 400, and about 10 times as long each time k
+ * doubles. That is a problem in H3 that the extension does not work around,
+ * and inputs that hit it time out, so the fuzzers for the functions that take
+ * k skip inputs whose k is larger than this.
+ */
+#define GUARD_MAX_K 100
+/** The position of the k argument of the functions that are guarded. */
+#define GUARD_K_POSITION 2
+
+/** Whether FUZZ_FUNCTION is guarded against a large k. */
+static int isGuarded(void) {
+  return strcmp(FUZZ_FUNCTION, "h3_grid_disk") == 0 ||
+         strcmp(FUZZ_FUNCTION, "h3_grid_disk_distances") == 0 ||
+         strcmp(FUZZ_FUNCTION, "h3_grid_ring") == 0;
+}
+
 /** The database the function is called on, and how it is called. */
 typedef struct {
   sqlite3 *db;
@@ -302,6 +323,26 @@ static Target *getTarget(void) {
   return &target;
 }
 
+/**
+ * Whether the argument that `reader` is at, as bindArgument would bind it, is
+ * a number larger than GUARD_MAX_K. Text that holds a number counts as that
+ * number, as the functions accept it.
+ */
+static int isLargeK(sqlite3 *db, Reader reader) {
+  sqlite3_stmt *statement;
+  if (sqlite3_prepare_v2(db, "SELECT abs(?1) > ?2", -1, &statement, 0) !=
+      SQLITE_OK) {
+    return 1;
+  }
+  sqlite3_bind_int(statement, 2, GUARD_MAX_K);
+  // abs() fails for the smallest integer, which is large too
+  int large = bindArgument(statement, 1, &reader) != SQLITE_OK ||
+              sqlite3_step(statement) != SQLITE_ROW ||
+              sqlite3_column_int(statement, 0);
+  sqlite3_finalize(statement);
+  return large;
+}
+
 /** Call the function with the arguments in `data`. */
 static void fuzzOne(const uint8_t *data, size_t size) {
   Target *target = getTarget();
@@ -326,7 +367,9 @@ static void fuzzOne(const uint8_t *data, size_t size) {
     return;
   }
   for (int i = 1; i <= argc; i++) {
-    if (bindArgument(statement, i, &reader) != SQLITE_OK) {
+    if ((i == GUARD_K_POSITION && isGuarded() &&
+         isLargeK(target->db, reader)) ||
+        bindArgument(statement, i, &reader) != SQLITE_OK) {
       sqlite3_finalize(statement);
       return;
     }
