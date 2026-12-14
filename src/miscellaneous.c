@@ -11,6 +11,7 @@
 #include "functions.h"
 #include "tables.h"
 #include <assert.h>
+#include <stdbool.h>
 
 void sql_getNumCells(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 1);
@@ -71,8 +72,11 @@ void table_getRes0Cells(TableResult *result, int argc, sqlite3_value **argv) {
     return;
   }
   H3Error err = getRes0Cells(out);
-  assert(!err);
-  (void)err;
+  // getRes0Cells has no arguments that could be wrong
+  if (err) {                   // LCOV_EXCL_BR_LINE
+    assert(false);             // LCOV_EXCL_LINE
+    tableH3Error(result, err); // LCOV_EXCL_LINE
+  }
 }
 
 void table_getPentagons(TableResult *result, int argc, sqlite3_value **argv) {
