@@ -334,11 +334,6 @@ Table functions</h1>
 <p>A set of cells, such as the argument of <span class="tt">h3_compact_cells</span>, is a JSON array of H3 indexes. Each is an <span class="tt">INTEGER</span> or hexadecimal <span class="tt">TEXT</span>. The cells are returned in the form of the first one. <span class="tt">json_group_array</span> makes one from the rows of a query:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_compact_cells((<span class="keyword">select</span> json_group_array(cell) <span class="keyword">from</span> places));</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
-TODO</h1>
-<ul>
-<li>Support for <a href="https://www.gaia-gis.it/fossil/libspatialite/index">Spatialite</a></li>
-</ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 Test</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
 <div class="fragment"><div class="line">ctest --output-on-failure</div>
@@ -353,7 +348,7 @@ Test</h1>
 <li><span class="tt">-DENABLE_VALGRIND=ON</span> runs the tests under Valgrind, which also checks for leaks.</li>
 </ul>
 <p>The source should be formatted with <span class="tt">clang-format</span> 23.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 License</h1>
 <p>Copyright 2022, 2026 Isaac Brodsky. Licensed under the <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE">Apache 2 License</a>.</p>
 <p>H3 Copyright 2016 Uber Technologies, Inc.</p>

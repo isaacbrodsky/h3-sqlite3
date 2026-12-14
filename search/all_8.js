@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['in_20python_0',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md21',1,'']]],
-  ['in_20the_20sqlite3_20shell_1',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
+  ['in_20python_0',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
+  ['in_20the_20sqlite3_20shell_1',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]],
   ['index_5fas_5finteger_2',['INDEX_AS_INTEGER',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb',1,'common.h']]],
   ['index_5fas_5ftext_3',['INDEX_AS_TEXT',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c',1,'common.h']]],
   ['index_5fbad_5ftext_4',['INDEX_BAD_TEXT',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97',1,'common.h']]],
@@ -17,6 +17,6 @@ var searchData=
   ['indexstatus_14',['IndexStatus',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7',1,'common.h']]],
   ['inspection_15',['Inspection',['../index.html#autotoc_md5',1,'']]],
   ['inspection_2ec_16',['inspection.c',['../inspection_8c.html',1,'']]],
-  ['it_20in_20python_17',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md21',1,'']]],
-  ['it_20in_20the_20sqlite3_20shell_18',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md20',1,'']]]
+  ['it_20in_20python_17',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
+  ['it_20in_20the_20sqlite3_20shell_18',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]]
 ];
