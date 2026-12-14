@@ -19,6 +19,9 @@
  *
  * - A NULL argument gives no rows.
  * - Indexes are returned in the form of the first index argument.
+ * - A set of cells is given as a JSON array of indexes, each an integer or a
+ *   string of hexadecimal digits. The first of them counts as the first index
+ *   argument.
  */
 
 #ifndef H3EXT_TABLES_H
@@ -47,6 +50,7 @@ typedef struct {
    */
   IndexForm form;
   int hasForm; /**< Whether an index argument has set `form` */
+  sqlite3 *db; /**< The database connection the call is made on */
   /** Why the call failed, a string constant, or 0 if it has not */
   const char *error;
 } TableResult;
@@ -85,12 +89,16 @@ void tableError(TableResult *result, const char *message);
 void tableH3Error(TableResult *result, H3Error err);
 int tableArgIndex(TableResult *result, sqlite3_value *value, H3Index *out);
 int tableArgInt(TableResult *result, sqlite3_value *value, int *out);
+int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
+                       sqlite3_int64 *count);
 H3Index *tableAllocate(TableResult *result, sqlite3_int64 rows);
 void tmplIndexToIndexes(TableResult *result, sqlite3_value **argv, int count,
                         H3Error (*function)(H3Index, H3Index *));
 
 /* Hierarchy */
 void table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv);
+void table_compactCells(TableResult *result, int argc, sqlite3_value **argv);
+void table_uncompactCells(TableResult *result, int argc, sqlite3_value **argv);
 
 /* Traversal */
 void table_gridDisk(TableResult *result, int argc, sqlite3_value **argv);

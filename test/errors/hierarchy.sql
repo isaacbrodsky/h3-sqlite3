@@ -24,3 +24,19 @@ select * from h3_cell_to_children('8928308280fffff', 16) -- expect: h3_cell_to_c
 select * from h3_cell_to_children(1.5) -- expect: h3_cell_to_children: H3 index must be an INTEGER or hexadecimal TEXT
 select * from h3_cell_to_children('8928308280fffff', 'x') -- expect: h3_cell_to_children: expected an integer argument
 select * from h3_cell_to_children('8009fffffffffff', 15) -- expect: h3_cell_to_children: not enough memory for the rows
+
+-- Sets of cells
+select * from h3_compact_cells('not json') -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells('{"a":"8928308280fffff"}') -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells('"8928308280fffff"') -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells(0x8928308280fffff) -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells('8928308280fffff') -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells(json_array(null)) -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells(json_array(1.5)) -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells(json_array('not an index')) -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells(json_array(json_array('8928308280fffff'))) -- expect: h3_compact_cells: expected a JSON array of H3 indexes
+select * from h3_compact_cells((select json_group_array(cell) from (select cell from h3_cell_to_children('8928308280fffff') union all select cell from h3_cell_to_children('8928308280fffff')))) -- expect: h3_compact_cells: Duplicate input
+select * from h3_uncompact_cells(json_array('8928308280fffff'), 8) -- expect: h3_uncompact_cells: Cell arguments had incompatible resolutions
+select * from h3_uncompact_cells(json_array('8928308280fffff'), 'x') -- expect: h3_uncompact_cells: expected an integer argument
+select * from h3_uncompact_cells('not json', 10) -- expect: h3_uncompact_cells: expected a JSON array of H3 indexes
+select * from h3_uncompact_cells(json_array('8009fffffffffff'), 15) -- expect: h3_uncompact_cells: not enough memory for the rows

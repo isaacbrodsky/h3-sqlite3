@@ -87,6 +87,8 @@ Table functions:
 | Function | Columns | Returns a row for |
 | --- | --- | --- |
 | `h3_cell_to_children(cell [, res])` | `cell` | Each descendant of a cell at a finer resolution |
+| `h3_compact_cells(cells)` | `cell` | Each cell of the smallest set that covers the same area as a set of cells of one resolution |
+| `h3_uncompact_cells(cells, res)` | `cell` | Each cell at a resolution that a set of cells covers |
 
 ## Traversal
 
@@ -215,6 +217,12 @@ where disk.cell <> places.cell;
 ```
 
 A table function returns no rows if any of its arguments is `NULL`.
+
+A set of cells, such as the argument of `h3_compact_cells`, is a JSON array of H3 indexes. Each is an `INTEGER` or hexadecimal `TEXT`. The cells are returned in the form of the first one. `json_group_array` makes one from the rows of a query:
+
+```sqlite
+select cell from h3_compact_cells((select json_group_array(cell) from places));
+```
 
 # TODO
 

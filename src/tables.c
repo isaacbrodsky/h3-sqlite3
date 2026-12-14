@@ -23,6 +23,10 @@ static const TableFunction tableFunctions[] = {
     // Hierarchy
     {"h3_cell_to_children", "CREATE TABLE x(cell, parent HIDDEN, res HIDDEN)",
      1, 1, 1, 2, H3_NULL, table_cellToChildren},
+    {"h3_compact_cells", "CREATE TABLE x(cell, cells HIDDEN)", 1, 1, 1, 1,
+     H3_NULL, table_compactCells},
+    {"h3_uncompact_cells", "CREATE TABLE x(cell, cells HIDDEN, res HIDDEN)", 1,
+     1, 2, 2, H3_NULL, table_uncompactCells},
     // Traversal
     {"h3_grid_disk", "CREATE TABLE x(cell, origin HIDDEN, k HIDDEN)", 1, 1, 2,
      2, H3_NULL, table_gridDisk},
@@ -62,6 +66,7 @@ static const TableFunction tableFunctions[] = {
 typedef struct {
   sqlite3_vtab base; /**< What SQLite keeps for a virtual table, comes first */
   const TableFunction *function;
+  sqlite3 *db; /**< The database connection the table belongs to */
 } Table;
 
 /** A scan of a table-valued function, which is one call of it. */
@@ -121,6 +126,80 @@ int tableArgInt(TableResult *result, sqlite3_value *value, int *out) {
     tableError(result, message);
   }
   return status == ARG_OK;
+}
+
+/**
+ * Read an argument that is a set of H3 indexes, given as a JSON array. Each
+ * element is an integer or a string of hexadecimal digits.
+ *
+ * JSON arguments are parsed inside a SQLite sub-statement.
+ *
+ * @return 1 if `out` was set to `count` indexes, which the caller frees with
+ * sqlite3_free.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `result`.
+ */
+int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
+                       sqlite3_int64 *count) {
+  static const char *notAnArray = "expected a JSON array of H3 indexes";
+  if (sqlite3_value_type(value) == SQLITE_NULL) {
+    return 0;
+  }
+  sqlite3_stmt *statement;
+  int rc = sqlite3_prepare_v2(
+      result->db, "SELECT key, value FROM json_each(?1)", -1, &statement, 0);
+  if (rc != SQLITE_OK) {
+    tableError(result, "the SQLite JSON functions are not available");
+    return 0;
+  }
+  sqlite3_bind_value(statement, 1, value);
+  H3Index *indexes = 0;
+  sqlite3_int64 used = 0, capacity = 0;
+  const char *error = 0;
+  while (!error && (rc = sqlite3_step(statement)) == SQLITE_ROW) {
+    if (used == capacity) {
+      capacity = capacity ? capacity * 2 : 64;
+      H3Index *grown = sqlite3_realloc64(indexes, (sqlite3_uint64)capacity *
+                                                      sizeof(H3Index));
+      if (!grown) {
+        error = "not enough memory for the JSON array";
+        break;
+      }
+      indexes = grown;
+    }
+    // The elements of an array have integer keys. The members of an object
+    // have text keys, and any other JSON value is a row without a key.
+    int isElement = sqlite3_column_type(statement, 0) == SQLITE_INTEGER;
+    int type = sqlite3_column_type(statement, 1);
+    if (!result->hasForm) {
+      // The first index decides the form the indexes are returned in
+      result->hasForm = 1;
+      result->form = type == SQLITE_TEXT ? INDEX_AS_TEXT : INDEX_AS_INTEGER;
+    }
+    if (isElement && type == SQLITE_INTEGER) {
+      indexes[used++] = (H3Index)sqlite3_column_int64(statement, 1);
+    } else if (isElement && type == SQLITE_TEXT &&
+               parseIndexText(sqlite3_column_text(statement, 1),
+                              sqlite3_column_bytes(statement, 1),
+                              &indexes[used])) {
+      used++;
+    } else {
+      error = notAnArray;
+    }
+  }
+  // The statement fails if the argument is not JSON
+  if (!error && rc != SQLITE_DONE) {
+    error = notAnArray;
+  }
+  sqlite3_finalize(statement);
+  if (error) {
+    sqlite3_free(indexes);
+    tableError(result, error);
+    return 0;
+  }
+  *out = indexes;
+  *count = used;
+  return 1;
 }
 
 /**
@@ -206,7 +285,7 @@ static int tableConnect(sqlite3 *db, void *aux, int argc,
   if (!table) {
     return SQLITE_NOMEM;
   }
-  *table = (Table){.function = function};
+  *table = (Table){.function = function, .db = db};
   // Like the scalar functions, allow use in views and triggers
   sqlite3_vtab_config(db, SQLITE_VTAB_INNOCUOUS);
   *vtab = &table->base;
@@ -305,6 +384,7 @@ static int tableFilter(sqlite3_vtab_cursor *base, int idxNum,
   TableResult *result = &cursor->result;
   result->columns = function->columns;
   result->form = function->form;
+  result->db = ((Table *)vtab)->db;
   function->fill(result, argc, argv);
   if (result->error) {
     sqlite3_free(vtab->zErrMsg);
