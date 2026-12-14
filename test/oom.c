@@ -97,6 +97,7 @@ static const OomCase oomCases[] = {
     {"select h3_cell_to_parent('8928308280fffff', 8)", "8828308281fffff|", 0,
      1},
     {"select h3_cell_area('8928308280fffff', 'km2') > 0", "1|", 0, 1},
+    {"select h3_is_valid_cell('8928308280fffff')", "1|", 0, 1},
     {"select count(*) from h3_grid_disk('8928308280fffff', 1)", "7|", 0, 1},
 };
 
