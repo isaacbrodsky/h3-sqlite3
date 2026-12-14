@@ -28,3 +28,19 @@ insert into results values
   ('cell_to_boundary_geojson distorted pentagon', json_array_length(h3_cell_to_boundary_geojson('81083ffffffffff'), '$.coordinates[0]'), 11),
   ('cell_to_boundary_wkt null', h3_cell_to_boundary_wkt(null), null),
   ('cell_to_boundary_geojson null', h3_cell_to_boundary_geojson(null), null);
+
+-- Binary boundaries. The low bits of a coordinate can differ between
+-- platforms, so these check the structure and the high bytes of the first
+-- point. A point is 16 bytes, and the points of the WKB polygon start at byte
+-- 14.
+insert into results values
+  ('cell_to_boundary_wkb type', typeof(h3_cell_to_boundary_wkb('8928308280fffff')), 'blob'),
+  ('cell_to_boundary_wkb header', hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 1, 13)), '01030000000100000007000000'),
+  ('cell_to_boundary_wkb length', length(h3_cell_to_boundary_wkb('8928308280fffff')), 125),
+  ('cell_to_boundary_wkb first lng', hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 16, 6)), '7266B39A5EC0'),
+  ('cell_to_boundary_wkb first lat', hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 24, 6)), '52AE39E34240'),
+  ('cell_to_boundary_wkb ring is closed', substr(h3_cell_to_boundary_wkb('8928308280fffff'), 14, 16) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 110, 16), 1),
+  ('cell_to_boundary_wkb integer index', h3_cell_to_boundary_wkb(0x8928308280fffff) = h3_cell_to_boundary_wkb('8928308280fffff'), 1),
+  ('cell_to_boundary_wkb pentagon', length(h3_cell_to_boundary_wkb('8009fffffffffff')), 109),
+  ('cell_to_boundary_wkb distorted pentagon', length(h3_cell_to_boundary_wkb('81083ffffffffff')), 189),
+  ('cell_to_boundary_wkb null', h3_cell_to_boundary_wkb(null), null);

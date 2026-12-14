@@ -11,6 +11,7 @@
 #include <assert.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
@@ -300,14 +301,12 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
 
 /**
  * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
- * text. Coordinates are in degrees, longitude first. A polygon is closed by
- * repeating its first vertex. GeoJSON results are marked as JSON, so that the
- * SQLite JSON functions embed them as objects rather than as strings.
+ * text. GeoJSON results are marked as JSON, so that the SQLite JSON functions
+ * embed them as objects rather than as strings.
  */
-void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
-                    GeometryType type, GeometryFormat format) {
-  int polygon = type == GEOMETRY_POLYGON;
-  int json = format == FORMAT_GEOJSON;
+static void resultBoundaryText(sqlite3_context *context,
+                               const CellBoundary *boundary, int polygon,
+                               int json) {
   sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
   if (json) {
     sqlite3_str_appendall(
@@ -338,6 +337,89 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
   sqlite3_result_text(context, text, -1, sqlite3_free);
   if (json) {
     sqlite3_result_subtype(context, 'J');
+  }
+}
+
+/** WKB geometry type codes. */
+#define WKB_LINESTRING 2
+#define WKB_POLYGON 3
+
+/**
+ * Size in bytes of the largest WKB boundary: the byte order mark, the
+ * geometry type, a ring count, a point count and the points of a closed
+ * polygon.
+ */
+#define WKB_BOUNDARY_MAX (1 + 4 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16)
+
+/** Write a byte and return the position after it. */
+static unsigned char *putByte(unsigned char *out, unsigned char value) {
+  *out = value;
+  return out + 1;
+}
+
+/** Write a 32 bit integer, little endian, and return the position after it. */
+static unsigned char *putUint32(unsigned char *out, uint32_t value) {
+  for (int i = 0; i < 4; i++) {
+    out[i] = (unsigned char)(value >> (8 * i));
+  }
+  return out + 4;
+}
+
+/** Write an IEEE 754 double, little endian, and return the position after. */
+static unsigned char *putDouble(unsigned char *out, double value) {
+  union {
+    double value;
+    uint64_t bits;
+  } pun = {.value = value};
+  for (int i = 0; i < 8; i++) {
+    out[i] = (unsigned char)(pun.bits >> (8 * i));
+  }
+  return out + 8;
+}
+
+/**
+ * Set the result of the SQL function call to a boundary, as a WKB BLOB. It is
+ * written little endian on every platform, so that the same index gives the
+ * same bytes.
+ *
+ * WKB is a byte order mark, the geometry type and the geometry: for a polygon
+ * the number of rings, then for each line the number of points followed by
+ * the points.
+ */
+static void resultBoundaryWkb(sqlite3_context *context,
+                              const CellBoundary *boundary, int polygon) {
+  unsigned char buffer[WKB_BOUNDARY_MAX];
+  unsigned char *out = buffer;
+  // One extra vertex closes a polygon
+  int count = boundary->numVerts + (polygon ? 1 : 0);
+
+  out = putByte(out, 0x01); // Little endian
+  out = putUint32(out, polygon ? WKB_POLYGON : WKB_LINESTRING);
+  if (polygon) {
+    out = putUint32(out, 1); // Rings
+  }
+  out = putUint32(out, (uint32_t)count);
+  for (int i = 0; i < count; i++) {
+    const LatLng *vert = &boundary->verts[i % boundary->numVerts];
+    out = putDouble(out, radsToDegs(vert->lng));
+    out = putDouble(out, radsToDegs(vert->lat));
+  }
+  assert(out - buffer <= WKB_BOUNDARY_MAX);
+  sqlite3_result_blob(context, buffer, (int)(out - buffer), SQLITE_TRANSIENT);
+}
+
+/**
+ * Set the result of the SQL function call to a boundary, in one of the text
+ * or binary formats. Coordinates are in degrees, longitude first. A polygon
+ * is closed by repeating its first vertex.
+ */
+void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
+                    GeometryType type, GeometryFormat format) {
+  int polygon = type == GEOMETRY_POLYGON;
+  if (format == FORMAT_WKT || format == FORMAT_GEOJSON) {
+    resultBoundaryText(context, boundary, polygon, format == FORMAT_GEOJSON);
+  } else {
+    resultBoundaryWkb(context, boundary, polygon);
   }
 }
 

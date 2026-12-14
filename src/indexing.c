@@ -65,3 +65,10 @@ void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
   tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
                       FORMAT_GEOJSON);
 }
+
+void sql_cellToBoundaryWkb(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_WKB);
+}

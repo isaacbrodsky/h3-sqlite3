@@ -67,6 +67,13 @@ void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context, int argc,
                       GEOMETRY_LINESTRING, FORMAT_GEOJSON);
 }
 
+void sql_directedEdgeToBoundaryWkb(sqlite3_context *context, int argc,
+                                   sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToBoundary(context, argv, directedEdgeToBoundary,
+                      GEOMETRY_LINESTRING, FORMAT_WKB);
+}
+
 /*
  * Functions that give several rows
  */

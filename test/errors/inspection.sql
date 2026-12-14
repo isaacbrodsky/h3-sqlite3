@@ -20,6 +20,7 @@ select h3_construct_cell(1, 0, 'x') -- expect: h3_construct_cell: expected an in
 select h3_max_face_count(1.5) -- expect: h3_max_face_count: H3 index must be an INTEGER or hexadecimal TEXT
 select h3_cell_to_boundary_wkt('80fffffffffffff') -- expect: h3_cell_to_boundary_wkt: Cell argument was not valid
 select h3_cell_to_boundary_geojson('80fffffffffffff') -- expect: h3_cell_to_boundary_geojson: Cell argument was not valid
+select h3_cell_to_boundary_wkb('80fffffffffffff') -- expect: h3_cell_to_boundary_wkb: Cell argument was not valid
 select h3_cell_to_boundary_wkt(1.5) -- expect: h3_cell_to_boundary_wkt: H3 index must be an INTEGER or hexadecimal TEXT
 
 -- Functions that give several rows

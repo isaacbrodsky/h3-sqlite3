@@ -23,6 +23,15 @@ insert into results values
   ('directed_edge_to_boundary_wkt null', h3_directed_edge_to_boundary_wkt(null), null),
   ('directed_edge_to_boundary_geojson null', h3_directed_edge_to_boundary_geojson(null), null);
 
+-- Binary boundaries, checked as in indexing.sql. The points of the WKB line
+-- start at byte 10.
+insert into results values
+  ('directed_edge_to_boundary_wkb header', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 1, 9)), '010200000002000000'),
+  ('directed_edge_to_boundary_wkb length', length(h3_directed_edge_to_boundary_wkb('16928308280fffff')), 41),
+  ('directed_edge_to_boundary_wkb first lng', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 12, 6)), '7266B39A5EC0'),
+  ('directed_edge_to_boundary_wkb first lat', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 20, 6)), '52AE39E34240'),
+  ('directed_edge_to_boundary_wkb null', h3_directed_edge_to_boundary_wkb(null), null);
+
 -- Functions that give several rows
 insert into results values
   ('origin_to_directed_edges', (select group_concat(edge) from h3_origin_to_directed_edges('8928308280fffff')), '11928308280fffff,12928308280fffff,13928308280fffff,14928308280fffff,15928308280fffff,16928308280fffff'),

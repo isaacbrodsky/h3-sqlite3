@@ -81,8 +81,12 @@ typedef enum {
 /** Shape of the geometry that a boundary is written as. */
 typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
 
-/** Text format that a boundary is written in. */
-typedef enum { FORMAT_WKT, FORMAT_GEOJSON } GeometryFormat;
+/** Format that a boundary is written in. The first two are text. */
+typedef enum {
+  FORMAT_WKT,
+  FORMAT_GEOJSON,
+  FORMAT_WKB /**< Well-known binary, as a BLOB */
+} GeometryFormat;
 
 /* Each function is documented where it is defined, in common.c. */
 

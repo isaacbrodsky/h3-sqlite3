@@ -48,6 +48,7 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_cell_to_lat(cell)`, `h3_cell_to_lng(cell)` | The center of a cell |
 | `h3_cell_to_boundary_wkt(cell)` | The outline of a cell as a WKT `POLYGON` |
 | `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
+| `h3_cell_to_boundary_wkb(cell)` | The outline of a cell as a WKB `POLYGON`, a `BLOB` |
 
 ## Inspection
 
@@ -119,6 +120,7 @@ Table functions:
 | `h3_reverse_directed_edge(edge)` | The edge in the opposite direction |
 | `h3_directed_edge_to_boundary_wkt(edge)` | The edge as a WKT `LINESTRING` |
 | `h3_directed_edge_to_boundary_geojson(edge)` | The edge as a GeoJSON `LineString` |
+| `h3_directed_edge_to_boundary_wkb(edge)` | The edge as a WKB `LINESTRING`, a `BLOB` |
 
 Table functions:
 
@@ -189,7 +191,7 @@ Table functions:
 
 ## Geometry output
 
-WKT and GeoJSON coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.
+Coordinates are in degrees, longitude first, in every format. Note that coordinates are not split at the antimeridian.
 
 A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON `Feature` with a geometry object rather than a string:
 
@@ -199,6 +201,8 @@ select json_object(
   'geometry', h3_cell_to_boundary_geojson(cell),
   'properties', json_object('cell', h3_h3_to_string(cell)));
 ```
+
+WKB results are little endian and carry no SRID.
 
 # Table functions
 
