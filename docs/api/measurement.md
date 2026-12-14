@@ -5,7 +5,7 @@ These functions give areas, lengths and distances. They follow the measurement f
 A unit is `TEXT`, in lower case:
 
 * Lengths: `'km'`, `'m'` or `'rads'`
-* Areas: `'km2'`, `'m2'` or `'rads2'`
+* Areas: `'km^2'`, `'m^2'` or `'rads^2'`, which may also be written `'km2'`, `'m2'` or `'rads2'`
 
 The averages, `h3_get_hexagon_area_avg` and `h3_get_hexagon_edge_length_avg`, do not have the radians units. Any other unit fails the query.
 
@@ -18,13 +18,13 @@ h3_cell_area(cell, unit)
 The area of a cell. Cells of one resolution differ in area, so this is the area of this cell and not an average.
 
 * `cell`: a cell.
-* `unit`: `'km2'`, `'m2'` or `'rads2'`.
+* `unit`: `'km^2'`, `'m^2'` or `'rads^2'`.
 * Returns `REAL`.
 * `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
 * H3 functions: [cellAreaKm2](https://h3geo.org/docs/api/misc#cellareakm2), [cellAreaM2](https://h3geo.org/docs/api/misc#cellaream2), [cellAreaRads2](https://h3geo.org/docs/api/misc#cellarearads2)
 
 ```sqlite
-select round(h3_cell_area('8928308280fffff', 'm2'), 1);
+select round(h3_cell_area('8928308280fffff', 'm^2'), 1);
 -- 109398.2
 
 select round(h3_cell_area('8928308280fffff', 'km2'), 6);
@@ -59,13 +59,13 @@ h3_get_hexagon_area_avg(res, unit)
 The average area of a hexagon at a resolution.
 
 * `res`: the resolution, 0 to 15.
-* `unit`: `'km2'` or `'m2'`.
+* `unit`: `'km^2'` or `'m^2'`.
 * Returns `REAL`.
 * Fails if `res` is not 0 to 15.
 * H3 functions: [getHexagonAreaAvgKm2](https://h3geo.org/docs/api/misc#gethexagonareaavgkm2), [getHexagonAreaAvgM2](https://h3geo.org/docs/api/misc#gethexagonareaavgm2)
 
 ```sqlite
-select round(h3_get_hexagon_area_avg(9, 'm2'), 1);
+select round(h3_get_hexagon_area_avg(9, 'm^2'), 1);
 -- 105332.5
 ```
 
