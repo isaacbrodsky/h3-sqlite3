@@ -300,10 +300,10 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Read a unit argument, which must be TEXT naming one of <span class="tt">units</span>.</p>
+<p>Read a unit argument, which must be TEXT naming one of <span class="tt">units</span>, by its name or its alternate name.</p>
 <dl class="section return"><dt>Returns</dt><dd>1 if <span class="tt">out</span> was set. 0 if the argument was NULL and <span class="tt">out</span> was not set. 0 if the argument was not valid, with an error set on <span class="tt">context</span>. </dd></dl>
 
-<p class="reference">References <a class="el" href="struct_unit_set.html#a5779df0e29bacb9180106b88e591ecf8">UnitSet::count</a>, <a class="el" href="struct_unit_set.html#ac948fb3c535f8df379349725969274a4">UnitSet::message</a>, <a class="el" href="struct_unit_set.html#a811b84e90b39c066014c2007be90f955">UnitSet::names</a>, and <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
+<p class="reference">References <a class="el" href="struct_unit_set.html#a27b858f9452bd1f190489572ef2936f4">UnitSet::altNames</a>, <a class="el" href="struct_unit_set.html#a5779df0e29bacb9180106b88e591ecf8">UnitSet::count</a>, <a class="el" href="struct_unit_set.html#ac948fb3c535f8df379349725969274a4">UnitSet::message</a>, <a class="el" href="struct_unit_set.html#a811b84e90b39c066014c2007be90f955">UnitSet::names</a>, and <a class="el" href="#a4f67d58863594d857a9d99d5466242a2">resultError()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#a7751ee0520689dd357097993d155b1d6">sql_greatCircleDistance()</a>, <a class="el" href="#a0e5212cc6dcbf8026b2b7c0b4af71d02">tmplIndexToMeasure()</a>, and <a class="el" href="#af15c9bbbc7b82f751f0b7beed61f82e6">tmplResToMeasure()</a>.</p>
 
@@ -938,8 +938,10 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    {<span class="stringliteral">&quot;km2&quot;</span>, <span class="stringliteral">&quot;m2&quot;</span>, <span class="stringliteral">&quot;rads2&quot;</span>}, <a class="code hl_enumvalue" href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d">UNIT_COUNT</a>, <span class="stringliteral">&quot;unit must be &#39;km2&#39;, &#39;m2&#39; or &#39;rads2&#39;&quot;</span>}</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= {{<span class="stringliteral">&quot;km2&quot;</span>, <span class="stringliteral">&quot;m2&quot;</span>, <span class="stringliteral">&quot;rads2&quot;</span>},</div>
+<div class="line">                            {<span class="stringliteral">&quot;km^2&quot;</span>, <span class="stringliteral">&quot;m^2&quot;</span>, <span class="stringliteral">&quot;rads^2&quot;</span>},</div>
+<div class="line">                            <a class="code hl_enumvalue" href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d">UNIT_COUNT</a>,</div>
+<div class="line">                            <span class="stringliteral">&quot;unit must be &#39;km^2&#39;, &#39;m^2&#39; or &#39;rads^2&#39;&quot;</span>}</div>
 <div class="ttc" id="acommon_8h_html_abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d"><div class="ttname"><a href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d">UNIT_COUNT</a></div><div class="ttdeci">@ UNIT_COUNT</div><div class="ttdef"><b>Definition</b> common.h:53</div></div>
 </div><!-- fragment -->
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#a3392e6e39be0fe5bba1b032661b09975">sql_cellArea()</a>.</p>
@@ -957,8 +959,10 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    {<span class="stringliteral">&quot;km2&quot;</span>, <span class="stringliteral">&quot;m2&quot;</span>}, <a class="code hl_define" href="common_8h.html#a54399e56ffc2e11c278db72379f65e88">UNIT_COUNT_NO_RADS</a>, <span class="stringliteral">&quot;unit must be &#39;km2&#39; or &#39;m2&#39;&quot;</span>}</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= {{<span class="stringliteral">&quot;km2&quot;</span>, <span class="stringliteral">&quot;m2&quot;</span>},</div>
+<div class="line">                                    {<span class="stringliteral">&quot;km^2&quot;</span>, <span class="stringliteral">&quot;m^2&quot;</span>},</div>
+<div class="line">                                    <a class="code hl_define" href="common_8h.html#a54399e56ffc2e11c278db72379f65e88">UNIT_COUNT_NO_RADS</a>,</div>
+<div class="line">                                    <span class="stringliteral">&quot;unit must be &#39;km^2&#39; or &#39;m^2&#39;&quot;</span>}</div>
 <div class="ttc" id="acommon_8h_html_a54399e56ffc2e11c278db72379f65e88"><div class="ttname"><a href="common_8h.html#a54399e56ffc2e11c278db72379f65e88">UNIT_COUNT_NO_RADS</a></div><div class="ttdeci">#define UNIT_COUNT_NO_RADS</div><div class="ttdef"><b>Definition</b> common.h:56</div></div>
 </div><!-- fragment -->
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#ad767d27e298c57ff735b2810ee4c05a1">sql_getHexagonAreaAvg()</a>.</p>
@@ -976,8 +980,10 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    {<span class="stringliteral">&quot;km&quot;</span>, <span class="stringliteral">&quot;m&quot;</span>, <span class="stringliteral">&quot;rads&quot;</span>}, <a class="code hl_enumvalue" href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d">UNIT_COUNT</a>, <span class="stringliteral">&quot;unit must be &#39;km&#39;, &#39;m&#39; or &#39;rads&#39;&quot;</span>}</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= {{<span class="stringliteral">&quot;km&quot;</span>, <span class="stringliteral">&quot;m&quot;</span>, <span class="stringliteral">&quot;rads&quot;</span>},</div>
+<div class="line">                              {NULL},</div>
+<div class="line">                              <a class="code hl_enumvalue" href="common_8h.html#abceb2331ad056e3c5ad27894199a49eda6e365b4097fa96081ec5d3f589e7b75d">UNIT_COUNT</a>,</div>
+<div class="line">                              <span class="stringliteral">&quot;unit must be &#39;km&#39;, &#39;m&#39; or &#39;rads&#39;&quot;</span>}</div>
 </div><!-- fragment --><p>Units of length, and of area. </p>
 
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#af50844776883c7662b5967d9b581d349">sql_edgeLength()</a>, and <a class="el" href="functions_8h.html#a7751ee0520689dd357097993d155b1d6">sql_greatCircleDistance()</a>.</p>
@@ -996,7 +1002,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    {<span class="stringliteral">&quot;km&quot;</span>, <span class="stringliteral">&quot;m&quot;</span>}, <a class="code hl_define" href="common_8h.html#a54399e56ffc2e11c278db72379f65e88">UNIT_COUNT_NO_RADS</a>, <span class="stringliteral">&quot;unit must be &#39;km&#39; or &#39;m&#39;&quot;</span>}</div>
+<div class="line">    {<span class="stringliteral">&quot;km&quot;</span>, <span class="stringliteral">&quot;m&quot;</span>}, {NULL}, <a class="code hl_define" href="common_8h.html#a54399e56ffc2e11c278db72379f65e88">UNIT_COUNT_NO_RADS</a>, <span class="stringliteral">&quot;unit must be &#39;km&#39; or &#39;m&#39;&quot;</span>}</div>
 </div><!-- fragment --><p>The same without radians, for functions H3 has no radians form of. </p>
 
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#ac6bdad900a25251188a08dce3c92003e">sql_getHexagonEdgeLengthAvg()</a>.</p>
