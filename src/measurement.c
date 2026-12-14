@@ -11,7 +11,7 @@
 #include "functions.h"
 #include <assert.h>
 
-/** h3_cell_area(cell, unit), where unit is 'km2', 'm2' or 'rads2'. */
+/** h3_cell_area(cell, unit), where unit is 'km^2', 'm^2' or 'rads^2'. */
 void sql_cellArea(sqlite3_context *context, int argc, sqlite3_value **argv) {
   assert(argc == 2);
   tmplIndexToMeasure(context, argv, &AREA_UNITS, cellAreaKm2, cellAreaM2,
@@ -25,7 +25,7 @@ void sql_edgeLength(sqlite3_context *context, int argc, sqlite3_value **argv) {
                      edgeLengthRads);
 }
 
-/** h3_get_hexagon_area_avg(res, unit), where unit is 'km2' or 'm2'. */
+/** h3_get_hexagon_area_avg(res, unit), where unit is 'km^2' or 'm^2'. */
 void sql_getHexagonAreaAvg(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 2);

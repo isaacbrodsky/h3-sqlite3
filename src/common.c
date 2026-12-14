@@ -244,20 +244,27 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
   }
 }
 
-const UnitSet LENGTH_UNITS = {
-    {"km", "m", "rads"}, UNIT_COUNT, "unit must be 'km', 'm' or 'rads'"};
+const UnitSet LENGTH_UNITS = {{"km", "m", "rads"},
+                              {NULL},
+                              UNIT_COUNT,
+                              "unit must be 'km', 'm' or 'rads'"};
 
-const UnitSet AREA_UNITS = {
-    {"km2", "m2", "rads2"}, UNIT_COUNT, "unit must be 'km2', 'm2' or 'rads2'"};
+const UnitSet AREA_UNITS = {{"km2", "m2", "rads2"},
+                            {"km^2", "m^2", "rads^2"},
+                            UNIT_COUNT,
+                            "unit must be 'km^2', 'm^2' or 'rads^2'"};
 
 const UnitSet LENGTH_UNITS_NO_RADS = {
-    {"km", "m"}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
+    {"km", "m"}, {NULL}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
 
-const UnitSet AREA_UNITS_NO_RADS = {
-    {"km2", "m2"}, UNIT_COUNT_NO_RADS, "unit must be 'km2' or 'm2'"};
+const UnitSet AREA_UNITS_NO_RADS = {{"km2", "m2"},
+                                    {"km^2", "m^2"},
+                                    UNIT_COUNT_NO_RADS,
+                                    "unit must be 'km^2' or 'm^2'"};
 
 /**
- * Read a unit argument, which must be TEXT naming one of `units`.
+ * Read a unit argument, which must be TEXT naming one of `units`, by its name
+ * or its alternate name.
  *
  * @return 1 if `out` was set.
  * 0 if the argument was NULL and `out` was not set.
@@ -277,7 +284,9 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
       return 0;
     }
     for (int i = 0; i < units->count; i++) {
-      if (strcmp(text, units->names[i]) == 0) {
+      const char *alt = units->altNames[i];
+      if (strcmp(text, units->names[i]) == 0 ||
+          (alt && strcmp(text, alt) == 0)) {
         *out = (Unit)i;
         return 1;
       }

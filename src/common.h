@@ -57,9 +57,10 @@ typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
 
 /** The units that a SQL function accepts. */
 typedef struct {
-  const char *names[UNIT_COUNT]; /**< Name of each unit, the first `count` */
-  int count;                     /**< How many units are accepted */
-  const char *message;           /**< Error for any other unit */
+  const char *names[UNIT_COUNT];    /**< Name of each unit, the first `count` */
+  const char *altNames[UNIT_COUNT]; /**< Another accepted name, or NULL */
+  int count;                        /**< How many units are accepted */
+  const char *message;              /**< Error for any other unit */
 } UnitSet;
 
 /** Units of length, and of area. */
