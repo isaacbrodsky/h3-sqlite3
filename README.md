@@ -191,7 +191,7 @@ Table functions:
 
 ## Geometry output
 
-Coordinates are in degrees, longitude first, in every format. Note that coordinates are not split at the antimeridian.
+Coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.
 
 A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON `Feature` with a geometry object rather than a string:
 
