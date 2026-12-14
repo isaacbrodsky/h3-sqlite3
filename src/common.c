@@ -116,56 +116,91 @@ IndexStatus indexFromValue(sqlite3_value *value, H3Index *out) {
 }
 
 /**
- * Read an H3 index argument.
+ * Read an H3 index from an SQL value that is an argument.
  *
- * @return 1 if `out` was set. 0 if the function should return now, because
- * the argument was NULL or because an error has been reported.
+ * @return ARG_OK if `out` was set, ARG_NULL if the value was NULL, or
+ * ARG_ERROR if it is not an index, in which case `message` will be set.
  */
-int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out) {
+ArgStatus readIndex(sqlite3_value *value, H3Index *out, const char **message) {
   switch (indexFromValue(value, out)) {
   case INDEX_OK:
-    return 1;
+    return ARG_OK;
   case INDEX_NULL:
-    return 0;
+    return ARG_NULL;
   case INDEX_BAD_TEXT:
-    resultError(context, "H3 index text must be 1 to 16 hexadecimal digits");
-    return 0;
+    *message = "H3 index text must be 1 to 16 hexadecimal digits";
+    return ARG_ERROR;
   default:
-    resultError(context, "H3 index must be an INTEGER or hexadecimal TEXT");
-    return 0;
+    *message = "H3 index must be an INTEGER or hexadecimal TEXT";
+    return ARG_ERROR;
   }
 }
 
 /**
- * Read an integer argument, such as a resolution. Text that holds an integer
- * is accepted. Fractional numbers are not.
+ * Read an integer, such as a resolution, from an SQL value that is an
+ * argument. Text that holds an integer is accepted. Decimals are not accepted.
  *
- * @return 1 if `out` was set, 0 if the function should return now.
+ * @return ARG_OK if `out` was set, ARG_NULL if the value was NULL, or
+ * ARG_ERROR if it is not an integer, in which case `message` will be set.
  */
-int argInt(sqlite3_context *context, sqlite3_value *value, int *out) {
+ArgStatus readInt(sqlite3_value *value, int *out, const char **message) {
   switch (sqlite3_value_numeric_type(value)) {
   case SQLITE_NULL:
-    return 0;
+    return ARG_NULL;
   case SQLITE_INTEGER: {
     sqlite3_int64 v = sqlite3_value_int64(value);
     if (v < INT_MIN || v > INT_MAX) {
-      resultError(context, "integer argument is out of range");
-      return 0;
+      *message = "integer argument is out of range";
+      return ARG_ERROR;
     }
     *out = (int)v;
-    return 1;
+    return ARG_OK;
   }
   default:
-    resultError(context, "expected an integer argument");
-    return 0;
+    *message = "expected an integer argument";
+    return ARG_ERROR;
   }
+}
+
+/**
+ * Read an H3 index argument.
+ *
+ * @return 1 if `out` was set.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `context`.
+ */
+int argIndex(sqlite3_context *context, sqlite3_value *value, H3Index *out) {
+  const char *message;
+  ArgStatus status = readIndex(value, out, &message);
+  if (status == ARG_ERROR) {
+    resultError(context, message);
+  }
+  return status == ARG_OK;
+}
+
+/**
+ * Read an integer argument, such as a resolution.
+ *
+ * @return 1 if `out` was set.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `context`.
+ */
+int argInt(sqlite3_context *context, sqlite3_value *value, int *out) {
+  const char *message;
+  ArgStatus status = readInt(value, out, &message);
+  if (status == ARG_ERROR) {
+    resultError(context, message);
+  }
+  return status == ARG_OK;
 }
 
 /**
  * Read a floating point argument, such as a latitude. Integers and text that
  * holds a number are accepted.
  *
- * @return 1 if `out` was set, 0 if the function should return now.
+ * @return 1 if `out` was set.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `context`.
  */
 int argDouble(sqlite3_context *context, sqlite3_value *value, double *out) {
   switch (sqlite3_value_numeric_type(value)) {
@@ -184,7 +219,9 @@ int argDouble(sqlite3_context *context, sqlite3_value *value, double *out) {
 /**
  * Read a 64 bit integer argument, such as a child position.
  *
- * @return 1 if `out` was set, 0 if the function should return now.
+ * @return 1 if `out` was set.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `context`.
  */
 int argInt64(sqlite3_context *context, sqlite3_value *value,
              sqlite3_int64 *out) {
@@ -215,7 +252,9 @@ const UnitSet AREA_UNITS_NO_RADS = {
 /**
  * Read a unit argument, which must be TEXT naming one of `units`.
  *
- * @return 1 if `out` was set, 0 if the function should return now.
+ * @return 1 if `out` was set.
+ * 0 if the argument was NULL and `out` was not set.
+ * 0 if the argument was not valid, with an error set on `context`.
  */
 int argUnit(sqlite3_context *context, sqlite3_value *value,
             const UnitSet *units, Unit *out) {

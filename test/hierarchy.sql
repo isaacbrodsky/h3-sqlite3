@@ -27,3 +27,18 @@ insert into results values
   ('child_pos_to_cell null pos', h3_child_pos_to_cell(null, '872830828ffffff', 9), null),
   ('child_pos_to_cell null parent', h3_child_pos_to_cell(3, null, 9), null),
   ('child_pos_to_cell null res', h3_child_pos_to_cell(3, '872830828ffffff', null), null);
+
+-- Hierarchy functions that give several rows
+insert into results values
+  ('cell_to_children', (select group_concat(cell) from h3_cell_to_children('8928308280fffff', 10)), '8a28308280c7fff,8a28308280cffff,8a28308280d7fff,8a28308280dffff,8a28308280e7fff,8a28308280effff,8a28308280f7fff'),
+  ('cell_to_children inferred res', (select group_concat(cell) from h3_cell_to_children('8928308280fffff')), '8a28308280c7fff,8a28308280cffff,8a28308280d7fff,8a28308280dffff,8a28308280e7fff,8a28308280effff,8a28308280f7fff'),
+  ('cell_to_children two resolutions finer', (select count(*) || ' ' || count(distinct cell) || ' ' || min(h3_get_resolution(cell)) || ' ' || group_concat(distinct h3_cell_to_parent(cell, 9)) from h3_cell_to_children('8928308280fffff', 11)), '49 49 11 8928308280fffff'),
+  ('cell_to_children same res', (select group_concat(cell) from h3_cell_to_children('8928308280fffff', 9)), '8928308280fffff'),
+  ('cell_to_children pentagon', (select count(*) from h3_cell_to_children('8009fffffffffff')), 6),
+  ('cell_to_children agrees with cell_to_children_size', (select count(*) from h3_cell_to_children('8009fffffffffff', 4)), h3_cell_to_children_size('8009fffffffffff', 4)),
+  ('cell_to_children agrees with cell_to_child_pos', (select group_concat(h3_cell_to_child_pos(cell, 9)) from h3_cell_to_children('8928308280fffff')), '0,1,2,3,4,5,6'),
+  ('cell_to_children integer index', (select group_concat(printf('%x', cell)) from h3_cell_to_children(0x8928308280fffff, 9)), '8928308280fffff'),
+  ('grid_disk_distances integer index', (select typeof(cell) || ' ' || typeof(distance) from h3_grid_disk_distances(0x8928308280fffff, 0)), 'integer integer'),
+  ('grid_disk_distances text index', (select typeof(cell) || ' ' || typeof(distance) from h3_grid_disk_distances('8928308280fffff', 0)), 'text integer'),
+  ('cell_to_children null', (select count(*) from h3_cell_to_children(null)), 0),
+  ('cell_to_children null res', (select count(*) from h3_cell_to_children('8928308280fffff', null)), 0);

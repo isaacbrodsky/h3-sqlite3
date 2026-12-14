@@ -44,6 +44,8 @@ set(LIB_SOURCE_FILES
     src/common.c
     src/common.h
     src/functions.h
+    src/tables.c
+    src/tables.h
     src/indexing.c
     src/inspection.c
     src/hierarchy.c
@@ -249,8 +251,10 @@ if(ENABLE_ASAN)
 endif()
 if(ENABLE_VALGRIND)
     find_program(VALGRIND_EXECUTABLE valgrind REQUIRED)
+    # Valgrind reports memory that SQLite still holds, such as its page cache, as possibly lost.
     list(APPEND TEST_WRAPPER ${VALGRIND_EXECUTABLE} --track-origins=yes
-        --leak-check=full --error-exitcode=99)
+        --leak-check=full --errors-for-leak-kinds=definite
+        --error-exitcode=99)
 endif()
 
 if(SQLITE3_EXECUTABLE)
@@ -259,7 +263,7 @@ if(SQLITE3_EXECUTABLE)
     # Results that should match expected values. One test for each source
     # file, and one for the conventions that all functions share.
     foreach(group conventions indexing inspection hierarchy traversal
-            directedEdges vertexes measurement miscellaneous)
+            directedEdges vertexes measurement miscellaneous tables)
         add_test(NAME test_${group}
             COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
                     ".read ${TEST_DIR}/setup.sql"
@@ -270,7 +274,8 @@ if(SQLITE3_EXECUTABLE)
     endforeach()
     # Statements that should fail with a given message
     foreach(group arguments conventions inspection hierarchy traversal
-            directedEdges vertexes measurement miscellaneous loading)
+            directedEdges vertexes measurement miscellaneous tables
+            loading)
         add_test(NAME test_errors_${group}
             COMMAND ${CMAKE_COMMAND}
                     -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
