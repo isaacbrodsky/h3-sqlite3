@@ -11,7 +11,11 @@
 #include <assert.h>
 #include <string.h>
 
-static const char *notAPolygon = "expected a WKT POLYGON or a GeoJSON Polygon";
+/** The message for an argument that is not a polygon in `format`. */
+static const char *notAPolygon(GeometryFormat format) {
+  return format == FORMAT_GEOJSON ? "expected a GeoJSON Polygon"
+                                  : "expected a WKT POLYGON";
+}
 
 /** A point of a polygon as it is read, with the number of its ring. */
 typedef struct {
@@ -69,14 +73,15 @@ static char *wktToCoordinates(sqlite3 *db, const char *wkt) {
 /**
  * Read the points of a polygon with SQLite's JSON functions. `sql` is a
  * statement that gives a row of (ring, longitude, latitude) for each point of
- * the JSON text it is given.
+ * the JSON text it is given. `notAPolygon` is the error for text that is not
+ * one.
  *
  * @return An error message, or 0 if `out` was set to `count` points, which the
  * caller frees with sqlite3_free.
  */
 static const char *readRingVertexes(sqlite3 *db, const char *sql,
-                                    const char *json, RingVertex **out,
-                                    sqlite3_int64 *count) {
+                                    const char *json, const char *notAPolygon,
+                                    RingVertex **out, sqlite3_int64 *count) {
   sqlite3_stmt *statement;
   if (sqlite3_prepare_v2(db, sql, -1, &statement, 0) != SQLITE_OK) {
     return "the SQLite JSON functions are not available";
@@ -133,16 +138,17 @@ static void freePolygon(GeoPolygon *polygon) {
 
 /**
  * Read a polygon argument, which is the text of a WKT `POLYGON` or of a
- * GeoJSON `Polygon`, with coordinates in degrees and longitude first. The
- * first ring is the outline, and the other rings are holes. A ring may repeat
- * its first point at its end, as both formats ask for, or leave it out.
+ * GeoJSON `Polygon` as `format` says, with coordinates in degrees and
+ * longitude first. The first ring is the outline, and the other rings are
+ * holes. A ring may repeat its first point at its end, as both formats ask
+ * for, or leave it out.
  *
  * @return 1 if `out` was set, to free with freePolygon.
  * 0 if the argument was NULL and `out` was not set.
  * 0 if the argument was not valid, with an error set on `result`.
  */
 static int tableArgPolygon(TableResult *result, sqlite3_value *value,
-                           GeoPolygon *out) {
+                           GeometryFormat format, GeoPolygon *out) {
   static const char *wktSql =
       "SELECT ring.key, json_extract(point.value, '$[0]'), "
       "json_extract(point.value, '$[1]') "
@@ -153,25 +159,27 @@ static int tableArgPolygon(TableResult *result, sqlite3_value *value,
       "FROM json_each(?1, '$.coordinates') AS ring "
       "CROSS JOIN json_each(ring.value) AS point "
       "WHERE json_extract(?1, '$.type') = 'Polygon'";
+  const char *notPolygon = notAPolygon(format);
   if (sqlite3_value_type(value) == SQLITE_NULL) {
     return 0;
   }
   const char *text = (const char *)sqlite3_value_text(value);
   if (sqlite3_value_type(value) != SQLITE_TEXT || !text) {
-    tableError(result, notAPolygon);
+    tableError(result, notPolygon);
     return 0;
   }
   // Read the points, in the order of the text
   RingVertex *vertexes = 0;
   sqlite3_int64 count = 0;
   const char *error;
-  if (text[strspn(text, " \t\r\n")] == '{') {
-    error = readRingVertexes(result->db, geoJsonSql, text, &vertexes, &count);
+  if (format == FORMAT_GEOJSON) {
+    error = readRingVertexes(result->db, geoJsonSql, text, notPolygon,
+                             &vertexes, &count);
   } else {
     char *coordinates = wktToCoordinates(result->db, text);
     error = coordinates ? readRingVertexes(result->db, wktSql, coordinates,
-                                           &vertexes, &count)
-                        : notAPolygon;
+                                           notPolygon, &vertexes, &count)
+                        : notPolygon;
     sqlite3_free(coordinates);
   }
   if (error) {
@@ -206,13 +214,13 @@ static int tableArgPolygon(TableResult *result, sqlite3_value *value,
         loop->numVerts--;
       }
       if (loop->numVerts < 3) {
-        error = notAPolygon;
+        error = notPolygon;
       }
     }
   }
   sqlite3_free(vertexes);
   if (count == 0 && !error) {
-    error = notAPolygon;
+    error = notPolygon;
   }
   if (error) {
     sqlite3_free(verts);
@@ -255,13 +263,14 @@ static int tableArgContainment(TableResult *result, sqlite3_value *value,
   return 0;
 }
 
-void table_polygonToCells(TableResult *result, int argc, sqlite3_value **argv) {
-  assert(argc == 2);
+/** f(polygon, res) giving the cells whose center is in the polygon. */
+static void tmplPolygonToCells(TableResult *result, sqlite3_value **argv,
+                               GeometryFormat format) {
   int res;
   GeoPolygon polygon;
   // The polygon is read last, as there is nothing to free without it
   if (!tableArgInt(result, argv[1], &res) ||
-      !tableArgPolygon(result, argv[0], &polygon)) {
+      !tableArgPolygon(result, argv[0], format, &polygon)) {
     return;
   }
   int64_t size;
@@ -278,14 +287,16 @@ void table_polygonToCells(TableResult *result, int argc, sqlite3_value **argv) {
   freePolygon(&polygon);
 }
 
-void table_polygonToCellsExperimental(TableResult *result, int argc,
-                                      sqlite3_value **argv) {
+/** f(polygon, res [, containment]) giving the cells in the polygon. */
+static void tmplPolygonToCellsExperimental(TableResult *result, int argc,
+                                           sqlite3_value **argv,
+                                           GeometryFormat format) {
   int res;
   uint32_t flags = CONTAINMENT_CENTER;
   GeoPolygon polygon;
   if (!tableArgInt(result, argv[1], &res) ||
       (argc == 3 && !tableArgContainment(result, argv[2], &flags)) ||
-      !tableArgPolygon(result, argv[0], &polygon)) {
+      !tableArgPolygon(result, argv[0], format, &polygon)) {
     return;
   }
   int64_t size;
@@ -300,4 +311,26 @@ void table_polygonToCellsExperimental(TableResult *result, int argc,
     tableH3Error(result, err);
   }
   freePolygon(&polygon);
+}
+
+void table_polygonWktToCells(TableResult *result, int argc,
+                             sqlite3_value **argv) {
+  assert(argc == 2);
+  tmplPolygonToCells(result, argv, FORMAT_WKT);
+}
+
+void table_polygonGeoJsonToCells(TableResult *result, int argc,
+                                 sqlite3_value **argv) {
+  assert(argc == 2);
+  tmplPolygonToCells(result, argv, FORMAT_GEOJSON);
+}
+
+void table_polygonWktToCellsExperimental(TableResult *result, int argc,
+                                         sqlite3_value **argv) {
+  tmplPolygonToCellsExperimental(result, argc, argv, FORMAT_WKT);
+}
+
+void table_polygonGeoJsonToCellsExperimental(TableResult *result, int argc,
+                                             sqlite3_value **argv) {
+  tmplPolygonToCellsExperimental(result, argc, argv, FORMAT_GEOJSON);
 }
