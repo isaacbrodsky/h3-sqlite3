@@ -47,6 +47,7 @@ static const OomCase oomCases[] = {
      0},
     {"select h3_cell_to_boundary_geojson('8928308280fffff') ->> 'type'",
      "Polygon|", 0},
+    {"select length(h3_cell_to_boundary_wkb('8928308280fffff'))", "125|", 0},
     // Scalar functions that fail
     {"select h3_cell_to_parent('zzz')", "", "h3_cell_to_parent: "},
     {"select h3_cell_to_parent('8928308280fffff', 10)", "",
