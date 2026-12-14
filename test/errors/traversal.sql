@@ -34,5 +34,7 @@ select * from h3_grid_ring('80fffffffffffff', 1) -- expect: h3_grid_ring: Cell a
 select * from h3_grid_ring('8928308280fffff', 2147483647) -- expect: h3_grid_ring: not enough memory for the rows
 select * from h3_grid_path_cells('8928308280fffff', '872830828ffffff') -- expect: h3_grid_path_cells: Cell arguments had incompatible resolutions
 select * from h3_grid_path_cells('8928308280fffff', '89754e64993ffff') -- expect: h3_grid_path_cells: The operation failed but a more specific error is not available
+-- The distance between these cells is known, 81, but the path is not: it fails after the rows are allocated. The pair is from the tests of H3.
+select * from h3_grid_path_cells('8411b61ffffffff', '84016d3ffffffff') -- expect: h3_grid_path_cells: The operation failed but a more specific error is not available
 select * from h3_grid_path_cells(1.5, '8928308280fffff') -- expect: h3_grid_path_cells: H3 index must be an INTEGER or hexadecimal TEXT
 select * from h3_grid_path_cells('8928308280fffff', 1.5) -- expect: h3_grid_path_cells: H3 index must be an INTEGER or hexadecimal TEXT

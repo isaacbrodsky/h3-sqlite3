@@ -40,3 +40,5 @@ select * from h3_uncompact_cells(json_array('8928308280fffff'), 8) -- expect: h3
 select * from h3_uncompact_cells(json_array('8928308280fffff'), 'x') -- expect: h3_uncompact_cells: expected an integer argument
 select * from h3_uncompact_cells('not json', 10) -- expect: h3_uncompact_cells: expected a JSON array of H3 indexes
 select * from h3_uncompact_cells(json_array('8009fffffffffff'), 15) -- expect: h3_uncompact_cells: not enough memory for the rows
+-- So many rows that their size in bytes does not fit in 64 bits: 250000 cells of resolution 0 have more than 2^60 children at resolution 15
+select * from h3_uncompact_cells((with recursive c(n) as (select 1 union all select n + 1 from c where n < 250000) select json_group_array('8001fffffffffff') from c), 15) -- expect: h3_uncompact_cells: not enough memory for the rows

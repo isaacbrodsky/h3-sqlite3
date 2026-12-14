@@ -39,7 +39,8 @@ typedef enum {
   INDEX_OK,       /**< The value held an index */
   INDEX_NULL,     /**< The value was NULL */
   INDEX_BAD_TEXT, /**< The value was TEXT but not 1 to 16 hex digits */
-  INDEX_BAD_TYPE  /**< The value was a REAL or a BLOB */
+  INDEX_BAD_TYPE, /**< The value was a REAL or a BLOB */
+  INDEX_NO_MEMORY /**< The value was TEXT that SQLite could not allocate */
 } IndexStatus;
 
 /** Which coordinate of a point to return. */
@@ -56,9 +57,10 @@ typedef enum { UNIT_KM, UNIT_M, UNIT_RADS, UNIT_COUNT } Unit;
 
 /** The units that a SQL function accepts. */
 typedef struct {
-  const char *names[UNIT_COUNT]; /**< Name of each unit, the first `count` */
-  int count;                     /**< How many units are accepted */
-  const char *message;           /**< Error for any other unit */
+  const char *names[UNIT_COUNT];    /**< Name of each unit, the first `count` */
+  const char *altNames[UNIT_COUNT]; /**< Another accepted name, or NULL */
+  int count;                        /**< How many units are accepted */
+  const char *message;              /**< Error for any other unit */
 } UnitSet;
 
 /** Units of length, and of area. */

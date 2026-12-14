@@ -10,6 +10,7 @@
 #include "common.h"
 #include <assert.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <string.h>
 
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
@@ -40,6 +41,7 @@ void resultIndexText(sqlite3_context *context, H3Index index) {
   /* h3ToString fails only when the buffer is too small, and this one is not. */
   H3Error err = h3ToString(index, out, sizeof(out));
   if (err) {                     // LCOV_EXCL_BR_LINE
+    assert(false);               // LCOV_EXCL_LINE
     resultH3Error(context, err); // LCOV_EXCL_LINE
     return;                      // LCOV_EXCL_LINE
   }
@@ -106,7 +108,11 @@ IndexStatus indexFromValue(sqlite3_value *value, H3Index *out) {
     *out = (H3Index)sqlite3_value_int64(value);
     return INDEX_OK;
   case SQLITE_TEXT: {
+    // SQLite allocates a copy of text that is not stored as UTF-8
     const unsigned char *text = sqlite3_value_text(value);
+    if (!text) {
+      return INDEX_NO_MEMORY;
+    }
     int length = sqlite3_value_bytes(value);
     return parseIndexText(text, length, out) ? INDEX_OK : INDEX_BAD_TEXT;
   }
@@ -129,6 +135,9 @@ ArgStatus readIndex(sqlite3_value *value, H3Index *out, const char **message) {
     return ARG_NULL;
   case INDEX_BAD_TEXT:
     *message = "H3 index text must be 1 to 16 hexadecimal digits";
+    return ARG_ERROR;
+  case INDEX_NO_MEMORY:
+    *message = "not enough memory for the H3 index text";
     return ARG_ERROR;
   default:
     *message = "H3 index must be an INTEGER or hexadecimal TEXT";
@@ -237,20 +246,27 @@ int argInt64(sqlite3_context *context, sqlite3_value *value,
   }
 }
 
-const UnitSet LENGTH_UNITS = {
-    {"km", "m", "rads"}, UNIT_COUNT, "unit must be 'km', 'm' or 'rads'"};
+const UnitSet LENGTH_UNITS = {{"km", "m", "rads"},
+                              {NULL},
+                              UNIT_COUNT,
+                              "unit must be 'km', 'm' or 'rads'"};
 
-const UnitSet AREA_UNITS = {
-    {"km2", "m2", "rads2"}, UNIT_COUNT, "unit must be 'km2', 'm2' or 'rads2'"};
+const UnitSet AREA_UNITS = {{"km2", "m2", "rads2"},
+                            {"km^2", "m^2", "rads^2"},
+                            UNIT_COUNT,
+                            "unit must be 'km^2', 'm^2' or 'rads^2'"};
 
 const UnitSet LENGTH_UNITS_NO_RADS = {
-    {"km", "m"}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
+    {"km", "m"}, {NULL}, UNIT_COUNT_NO_RADS, "unit must be 'km' or 'm'"};
 
-const UnitSet AREA_UNITS_NO_RADS = {
-    {"km2", "m2"}, UNIT_COUNT_NO_RADS, "unit must be 'km2' or 'm2'"};
+const UnitSet AREA_UNITS_NO_RADS = {{"km2", "m2"},
+                                    {"km^2", "m^2"},
+                                    UNIT_COUNT_NO_RADS,
+                                    "unit must be 'km^2' or 'm^2'"};
 
 /**
- * Read a unit argument, which must be TEXT naming one of `units`.
+ * Read a unit argument, which must be TEXT naming one of `units`, by its name
+ * or its alternate name.
  *
  * @return 1 if `out` was set.
  * 0 if the argument was NULL and `out` was not set.
@@ -264,8 +280,15 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
   }
   if (type == SQLITE_TEXT) {
     const char *text = (const char *)sqlite3_value_text(value);
-    for (int i = 0; text && i < units->count; i++) {
-      if (strcmp(text, units->names[i]) == 0) {
+    if (!text) {
+      // SQLite could not allocate a copy of text that is not stored as UTF-8
+      sqlite3_result_error_nomem(context);
+      return 0;
+    }
+    for (int i = 0; i < units->count; i++) {
+      const char *alt = units->altNames[i];
+      if (strcmp(text, units->names[i]) == 0 ||
+          (alt && strcmp(text, alt) == 0)) {
         *out = (Unit)i;
         return 1;
       }
@@ -405,6 +428,11 @@ void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
   H3Index index;
   IndexStatus status = indexFromValue(argv[0], &index);
   if (status == INDEX_NULL) {
+    return;
+  }
+  if (status == INDEX_NO_MEMORY) {
+    // Not known to be invalid, as the value could not be read
+    sqlite3_result_error_nomem(context);
     return;
   }
   sqlite3_result_int(context, status == INDEX_OK && function(index));

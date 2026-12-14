@@ -11,6 +11,7 @@
 #include "functions.h"
 #include "tables.h"
 #include <assert.h>
+#include <stdbool.h>
 
 void sql_getResolution(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
@@ -143,6 +144,7 @@ void sql_maxFaceCount(sqlite3_context *context, int argc,
   /* maxFaceCount returns success for every index. */
   H3Error err = maxFaceCount(index, &out);
   if (err) {                     // LCOV_EXCL_BR_LINE
+    assert(false);               // LCOV_EXCL_LINE
     resultH3Error(context, err); // LCOV_EXCL_LINE
     return;                      // LCOV_EXCL_LINE
   }
@@ -164,7 +166,13 @@ void table_getIcosahedronFaces(TableResult *result, int argc,
   int faces[5];
   int count;
   H3Error err = maxFaceCount(cell, &count);
-  assert(!err && count <= 5);
+  /* maxFaceCount returns success for every index. */
+  if (err) {                   // LCOV_EXCL_BR_LINE
+    assert(false);             // LCOV_EXCL_LINE
+    tableH3Error(result, err); // LCOV_EXCL_LINE
+    return;                    // LCOV_EXCL_LINE
+  }
+  assert(count <= 5);
   err = getIcosahedronFaces(cell, faces);
   if (err) {
     tableH3Error(result, err);

@@ -159,7 +159,7 @@ Table functions:
 Each function is described in the [measurement reference](docs/api/measurement.md), with examples.
 
 * Length units: `'km'`, `'m'` or `'rads'`
-* Area units: `'km2'`, `'m2'` or `'rads2'`
+* Area units: `'km^2'`, `'m^2'` or `'rads^2'` (may also be written as `'km2'`, `'m2'` or `'rads2'`)
 
 Note: averages do not support radians.
 
@@ -239,10 +239,6 @@ A set of cells, such as the argument of `h3_compact_cells`, is a JSON array of H
 ```sqlite
 select cell from h3_compact_cells((select json_group_array(cell) from places));
 ```
-
-# TODO
-
-* Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
 
 # Test
 
