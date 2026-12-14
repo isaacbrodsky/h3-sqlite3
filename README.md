@@ -145,7 +145,7 @@ Table functions:
 ## Measurement
 
 * Length units: `'km'`, `'m'` or `'rads'`
-* Area units: `'km2'`, `'m2'` or `'rads2'`, which may also be written `'km^2'`, `'m^2'` or `'rads^2'`
+* Area units: `'km^2'`, `'m^2'` or `'rads^2'` (may also be written as `'km2'`, `'m2'` or `'rads2'`)
 
 Note: averages do not support radians.
 
