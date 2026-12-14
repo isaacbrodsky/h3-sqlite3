@@ -339,6 +339,20 @@ To run the tests under a memory or undefined behavior checker, add one of these 
 * `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
 * `-DENABLE_VALGRIND=ON` runs the tests under Valgrind, which also checks for leaks.
 
+## Fuzzing
+
+There is a fuzzer for each SQL function, in [fuzzers](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/fuzzers). Each one is built from `fuzzers/fuzzer.c`, which decodes its input into the arguments of one call of the function. By default the fuzzers are built without a fuzzing engine, and `ctest` runs each of them on a fixed set of inputs, so that the checkers above check them too.
+
+To fuzz with [libFuzzer](https://llvm.org/docs/LibFuzzer.html), ASan and UBSan, which needs `clang` and its runtime libraries (`libclang-rt-dev` on Debian like systems), use a build directory of its own:
+
+```bash
+CC=clang cmake -DCMAKE_BUILD_TYPE=Release -DENABLE_LIBFUZZER=ON ..
+make fuzzers
+./fuzzer_h3_grid_disk -max_total_time=60
+```
+
+Without libFuzzer, a fuzzer runs the files given on its command line as inputs, such as an input that libFuzzer found to fail.
+
 The source should be formatted with `clang-format` 23.
 
 # License
