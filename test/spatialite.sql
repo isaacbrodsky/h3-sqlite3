@@ -5,8 +5,9 @@
 --
 -- SpatiaLite is used as a second opinion on both binary formats: it reads the
 -- WKB functions' results with GeomFromWKB, and the _spatialite functions'
--- results as its own geometries. Most tests count the indexes for which the
--- two disagree, which should be none.
+-- results as its own geometries. It also reads the WKT functions' results.
+-- Most tests count the indexes for which the two disagree, which should be
+-- none.
 
 .load mod_spatialite
 
@@ -68,6 +69,18 @@ insert into results values
     where printf('%!.15g', ST_X(ST_PointN(parsed, point.key + 1))) is not printf('%!.15g', json_extract(point.value, '$[0]'))
       or printf('%!.15g', ST_Y(ST_PointN(parsed, point.key + 1))) is not printf('%!.15g', json_extract(point.value, '$[1]'))), 0),
   ('spatialite edge wkb is written the same', (select count(*) from edge_geometries where AsBinary(parsed) is not wkb), 0);
+
+-- WKT. SpatiaLite reads the WKT functions' results too, and writes them and
+-- the WKB as the same text. Its text has 6 decimal places, so this shows that
+-- the text and the binary functions give the same shape, and the tests above
+-- are the ones for the coordinates.
+insert into results values
+  ('spatialite cell wkt is read', (select count(*) from cell_geometries where GeometryType(GeomFromText(h3_cell_to_boundary_wkt(cell), 4326)) is not 'POLYGON'), 0),
+  ('spatialite cell wkt is the wkb', (select count(*) from cell_geometries where AsText(GeomFromText(h3_cell_to_boundary_wkt(cell), 4326)) is not AsText(parsed)), 0),
+  ('spatialite cell wkt as text', AsText(GeomFromText(h3_cell_to_boundary_wkt('8928308280fffff'), 4326)), 'POLYGON((-122.4172 37.775198, -122.416128 37.77688, -122.417388 37.778385, -122.419719 37.778207, -122.42079 37.776524, -122.419531 37.77502, -122.4172 37.775198))'),
+  ('spatialite edge wkt is read', (select count(*) from edge_geometries where GeometryType(GeomFromText(h3_directed_edge_to_boundary_wkt(edge), 4326)) is not 'LINESTRING'), 0),
+  ('spatialite edge wkt is the wkb', (select count(*) from edge_geometries where AsText(GeomFromText(h3_directed_edge_to_boundary_wkt(edge), 4326)) is not AsText(parsed)), 0),
+  ('spatialite edge wkt as text', AsText(GeomFromText(h3_directed_edge_to_boundary_wkt('16928308280fffff'), 4326)), 'LINESTRING(-122.4172 37.775198, -122.416128 37.77688)');
 
 -- SpatiaLite geometries. SpatiaLite writes the SRID and the bounding box into
 -- the geometry it makes from WKB, so being the same BLOB covers those too.
