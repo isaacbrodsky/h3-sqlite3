@@ -425,8 +425,11 @@ if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
         # H3 is not instrumented, as it is also linked into the extension that
         # the other tests load, and is fuzzed by its own project.
         set(LIBFUZZER_SANITIZERS address,undefined)
+        # Assertions are kept in any build type, as an assertion that fails
+        # is a bug for the fuzzer to find, such as reaching a path that is
+        # marked as unreachable
         set(FUZZER_FLAGS -fsanitize=fuzzer-no-link,${LIBFUZZER_SANITIZERS}
-            -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
+            -fno-sanitize-recover=all -fno-omit-frame-pointer -g -UNDEBUG)
         set(FUZZER_LINK_FLAGS -fsanitize=fuzzer,${LIBFUZZER_SANITIZERS})
     endif()
     add_library(h3ext_fuzz STATIC ${LIB_SOURCE_FILES})
