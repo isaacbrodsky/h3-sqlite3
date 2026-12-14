@@ -237,7 +237,6 @@ ctest --output-on-failure
 ```
 
 Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
-Most are SQL scripts that the `sqlite3` shell runs. `test_oom` is a C program, [test/oom.c](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/test/oom.c), that runs statements with each of their memory allocations failing in turn.
 
 For a coverage report, which needs `gcc` and `lcov`:
 
