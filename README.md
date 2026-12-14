@@ -132,6 +132,7 @@ Table functions:
 | --- | --- | --- |
 | `h3_polygon_to_cells(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, in no particular order |
 | `h3_polygon_to_cells_experimental(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it |
+| `h3_polygon_to_cells_string(polygon, res)`, `h3_polygon_to_cells_experimental_string(polygon, res [, containment])` | `cell` | The same, with each cell as `TEXT` |
 
 ## Directed edges
 

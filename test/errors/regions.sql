@@ -35,3 +35,5 @@ select * from h3_polygon_to_cells_experimental('POLYGON((0 0,1 0,1 1))', 'x') --
 select * from h3_polygon_to_cells_experimental('POLYGON((0 0,1 0,1 1))', 15) -- expect: h3_polygon_to_cells_experimental: not enough memory for the rows
 select * from h3_polygon_to_cells_experimental('POLYGON((0 0,1 0,1 1))', 7, 'inside') -- expect: h3_polygon_to_cells_experimental: containment must be 'center', 'full', 'overlapping' or 'overlapping_bbox'
 select * from h3_polygon_to_cells_experimental('POLYGON((0 0,1 0,1 1))', 7, 1) -- expect: h3_polygon_to_cells_experimental: containment must be 'center', 'full', 'overlapping' or 'overlapping_bbox'
+select * from h3_polygon_to_cells_string('POINT(1 2)', 7) -- expect: h3_polygon_to_cells_string: expected a WKT POLYGON or a GeoJSON Polygon
+select * from h3_polygon_to_cells_experimental_string('POLYGON((0 0,1 0,1 1))', 7, 'inside') -- expect: h3_polygon_to_cells_experimental_string: containment must be 'center', 'full', 'overlapping' or 'overlapping_bbox'

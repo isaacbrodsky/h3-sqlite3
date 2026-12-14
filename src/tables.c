@@ -44,6 +44,12 @@ static const TableFunction tableFunctions[] = {
     {"h3_polygon_to_cells_experimental",
      "CREATE TABLE x(cell, polygon HIDDEN, res HIDDEN, containment HIDDEN)", 1,
      1, 2, 3, H3_NULL, table_polygonToCellsExperimental},
+    {"h3_polygon_to_cells_string",
+     "CREATE TABLE x(cell, polygon HIDDEN, res HIDDEN)", 1, 1, 2, 2, H3_NULL,
+     table_polygonToCells, INDEX_AS_TEXT},
+    {"h3_polygon_to_cells_experimental_string",
+     "CREATE TABLE x(cell, polygon HIDDEN, res HIDDEN, containment HIDDEN)", 1,
+     1, 2, 3, H3_NULL, table_polygonToCellsExperimental, INDEX_AS_TEXT},
     // Inspection
     {"h3_get_icosahedron_faces", "CREATE TABLE x(face INTEGER, cell HIDDEN)", 1,
      0, 1, 1, (H3Index)-1, table_getIcosahedronFaces},
