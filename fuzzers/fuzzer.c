@@ -136,8 +136,13 @@ static void indexText(uint64_t index, char *out, size_t size) {
 }
 
 /** Text for an argument that names a unit, or something close to one. */
-static const char *const unitNames[] = {"km",    "m", "rads", "km2", "m2",
-                                        "rads2", "",  "KM",   "km ", "m\0"};
+static const char *const unitNames[] = {"km", "m", "rads", "km2", "m2", "rads2",
+                                        "km^2", "m^2", "rads^2", "", "KM",
+                                        "km ", "km^", "m^2 ",
+                                        // The last one has an embedded NUL
+                                        "m\0"};
+/** Number of `unitNames`. */
+#define UNIT_NAME_COUNT ((int)(sizeof(unitNames) / sizeof(unitNames[0])))
 
 /**
  * Bind one argument read from the input. The first byte chooses the kind of
@@ -211,10 +216,9 @@ static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
     return sqlite3_bind_text(statement, position, json, -1, SQLITE_TRANSIENT);
   }
   case 10: { // The name of a unit
-    uint8_t choice = readByte(reader) % (sizeof(unitNames) / sizeof(char *));
+    int choice = readByte(reader) % UNIT_NAME_COUNT;
     const char *name = unitNames[choice];
-    // The last one has an embedded NUL
-    int length = choice == 9 ? 2 : (int)strlen(name);
+    int length = choice == UNIT_NAME_COUNT - 1 ? 2 : (int)strlen(name);
     return sqlite3_bind_text(statement, position, name, length,
                              SQLITE_TRANSIENT);
   }
