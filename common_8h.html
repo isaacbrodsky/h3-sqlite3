@@ -154,10 +154,14 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a4c030923a5d123468325aae3d5e7b8b7" id="r_a4c030923a5d123468325aae3d5e7b8b7"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7">IndexStatus</a> { <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>
+<tr class="memitem:a4c030923a5d123468325aae3d5e7b8b7" id="r_a4c030923a5d123468325aae3d5e7b8b7"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7">IndexStatus</a> { <br />
+&#160;&#160;<a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>
 , <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>
 , <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>
 , <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f">INDEX_BAD_TYPE</a>
+, <br />
+&#160;&#160;<a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829">INDEX_NO_MEMORY</a>
+<br />
  }</td></tr>
 <tr class="memitem:af8f339ad433d08316f2b66477f69083f" id="r_af8f339ad433d08316f2b66477f69083f"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8f339ad433d08316f2b66477f69083f">Coordinate</a> { <a class="el" href="#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26">COORDINATE_LAT</a>
 , <a class="el" href="#af8f339ad433d08316f2b66477f69083fac0a0c5c6016df005926696767a4d2198">COORDINATE_LNG</a>
@@ -368,6 +372,8 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97" name="a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97"></a>INDEX_BAD_TEXT&#160;</td><td class="fielddoc"><p>The value was TEXT but not 1 to 16 hex digits </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f" name="a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f"></a>INDEX_BAD_TYPE&#160;</td><td class="fielddoc"><p>The value was a REAL or a BLOB </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829" name="a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829"></a>INDEX_NO_MEMORY&#160;</td><td class="fielddoc"><p>The value was TEXT that SQLite could not allocate </p>
 </td></tr>
 </table>
 
@@ -580,7 +586,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Read an H3 index from an SQL value without reporting errors. </p>
 
-<p class="reference">References <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f">INDEX_BAD_TYPE</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#aa7ef61cdd1dbdad2790bd5b8ff96b451">parseIndexText()</a>.</p>
+<p class="reference">References <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f">INDEX_BAD_TYPE</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829">INDEX_NO_MEMORY</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#aa7ef61cdd1dbdad2790bd5b8ff96b451">parseIndexText()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="common_8c.html#ab864127f5f871fcbe88db98904e62b20">readIndex()</a>, and <a class="el" href="common_8c.html#a2d097f4815751cc01df353273fc1e498">tmplIndexIsValid()</a>.</p>
 
@@ -642,7 +648,7 @@ Variables</h2></td></tr>
 <p>Read an H3 index from an SQL value that is an argument.</p>
 <dl class="section return"><dt>Returns</dt><dd>ARG_OK if <span class="tt">out</span> was set, ARG_NULL if the value was NULL, or ARG_ERROR if it is not an index, in which case <span class="tt">message</span> will be set. </dd></dl>
 
-<p class="reference">References <a class="el" href="#a20715daa29b103f176362707e4046537a017f029e48bf0045faef93f0d703abfc">ARG_ERROR</a>, <a class="el" href="#a20715daa29b103f176362707e4046537a99ebdc47e7393563875638802a43338a">ARG_NULL</a>, <a class="el" href="#a20715daa29b103f176362707e4046537a1f2c5628db2bc5a6bea7505ca716d2cc">ARG_OK</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>.</p>
+<p class="reference">References <a class="el" href="#a20715daa29b103f176362707e4046537a017f029e48bf0045faef93f0d703abfc">ARG_ERROR</a>, <a class="el" href="#a20715daa29b103f176362707e4046537a99ebdc47e7393563875638802a43338a">ARG_NULL</a>, <a class="el" href="#a20715daa29b103f176362707e4046537a1f2c5628db2bc5a6bea7505ca716d2cc">ARG_OK</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97">INDEX_BAD_TEXT</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829">INDEX_NO_MEMORY</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>.</p>
 
@@ -945,7 +951,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Validity checks. Unlike the other functions, a value that cannot be read as an index is reported as not valid rather than as an error. </p>
 
-<p class="reference">References <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>.</p>
+<p class="reference">References <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7afa6d7441d3a0a52e888ae3ccad144829">INDEX_NO_MEMORY</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534">INDEX_NULL</a>, <a class="el" href="#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c">INDEX_OK</a>, and <a class="el" href="common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9">indexFromValue()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="functions_8h.html#a147911c73a29ee953cfba319537052c1">sql_isValidCell()</a>, <a class="el" href="directed_edges_8c.html#ae703f981e55e9c7bd1a0fa271a8304cd">sql_isValidDirectedEdge()</a>, <a class="el" href="functions_8h.html#abd0ed376978b722946898e1c9475aa0d">sql_isValidIndex()</a>, and <a class="el" href="functions_8h.html#a8add497fd5d5f43e72270b9f05c1a88b">sql_isValidVertex()</a>.</p>
 
