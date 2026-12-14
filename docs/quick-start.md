@@ -63,7 +63,7 @@ The extension is loaded into one connection. Load it again in each new connectio
 
 ## First queries
 
-A cell is a 64 bit integer. The functions return cells as `INTEGER`, and accept them either as `INTEGER` or as hexadecimal `TEXT`, which is the form most other H3 tools show. Use `h3_h3_to_string` to turn a result into text.
+A cell is a 64 bit integer. The functions accept cells either as `INTEGER` or as hexadecimal `TEXT`, which is the form most other H3 tools show. A function that makes a cell from other values, such as `h3_latlng_to_cell`, returns `INTEGER`. Use `h3_h3_to_string` to turn it into text.
 
 ```sqlite
 select h3_latlng_to_cell(37.7759, -122.4180, 9);
@@ -80,13 +80,13 @@ select h3_cell_to_lat('8928308280fffff'), h3_cell_to_lng('8928308280fffff');
 -- 37.7767023494357|-122.418459323183
 ```
 
-To get the resolution of a cell, and the larger cell that contains it at resolution 5:
+To get the resolution of a cell, and the larger cell that contains it at resolution 5. A function that is given a cell returns cells in the same form, here `TEXT`:
 
 ```sqlite
 select h3_get_resolution('8928308280fffff');
 -- 9
 
-select h3_h3_to_string(h3_cell_to_parent('8928308280fffff', 5));
+select h3_cell_to_parent('8928308280fffff', 5);
 -- 85283083fffffff
 ```
 
@@ -106,5 +106,4 @@ select h3_latlng_to_cell(37.7759, -122.4180, 16);
 
 ## Next steps
 
-* The [README](../README.md) lists every function, and the conventions they share.
-* The [H3 documentation](https://h3geo.org/docs/) explains cells, resolutions and the rest of the grid system.
+The [H3 documentation](https://h3geo.org/docs/) explains cells, resolutions and the rest of the grid system.

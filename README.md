@@ -33,7 +33,7 @@ select printf('%x', h3_latlng_to_cell(37.7759, -122.4180, 9));
 
 You should see `8928308280fffff` as the output.
 
-The [quick start](docs/quick-start.md) has more on loading the extension, including from Python, and some first queries.
+The [quick start](docs/quick-start.md) has some more first queries.
 
 # Functions
 
