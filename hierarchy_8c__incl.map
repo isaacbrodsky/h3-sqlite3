@@ -1,13 +1,15 @@
 <map id="src/hierarchy.c" name="src/hierarchy.c">
-<area shape="rect" id="Node000001" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="73,5,188,33"/>
+<area shape="rect" id="Node000001" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="111,5,225,33"/>
 <area shape="rect" id="Node000002" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="5,157,96,184"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,36,70,55,56,67,46,82,41,96,40,112,44,142,39,142,35,112,36,95,41,80,52,64,66,51,100,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,36,75,54,59,67,46,82,40,96,39,111,43,142,38,142,33,111,35,95,42,80,55,63,72,49,113,31"/>
 <area shape="rect" id="Node000005" href="$functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="121,157,214,184"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="135,31,163,141,158,141,132,35"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="170,31,170,141,165,140,166,35"/>
 <area shape="rect" id="Node000006" href="$tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="56,81,130,109"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="125,31,109,68,104,66,123,36"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="153,36,119,72,115,68,156,31"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="206,81,279,109"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="151,31,213,72,208,73,150,36"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="181,31,221,69,216,70,181,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="303,81,384,109"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="199,31,301,74,296,76,199,36"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="119,232,217,260"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="72,182,137,223,132,225,71,187"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="6,232,95,260"/>
