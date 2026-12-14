@@ -46,7 +46,7 @@ import sqlite3
 db = sqlite3.connect(":memory:")
 db.enable_load_extension(True)
 db.load_extension("./libh3ext")
-# Off again, so that SQL run on this connection cannot load other libraries
+# Optionally, turn it back off again:
 db.enable_load_extension(False)
 
 (cell,) = db.execute(
