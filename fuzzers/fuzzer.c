@@ -1,0 +1,413 @@
+/*
+ * h3-sqlite3
+ * Copyright 2026 Isaac Brodsky
+ */
+
+/** @file fuzzer.c
+ * @brief Fuzzer for one SQL function of the extension.
+ *
+ * This file is compiled once for each SQL function, scalar or table-valued,
+ * with FUZZ_FUNCTION defined to the function's name. The fuzzer works out how
+ * the function is called from the database itself: the numbers of arguments
+ * that a scalar function is registered with, or the hidden columns of a
+ * table-valued one. Each input is decoded into a number of arguments and the
+ * value of each, see `bindArgument`, and the function is called once with
+ * them through a prepared statement. Every value of every row of the result
+ * is read.
+ *
+ * The extension is linked into the fuzzer and registered as an automatic
+ * extension, rather than loaded at run time, so that the sanitizers and the
+ * fuzzer's coverage instrumentation see its code.
+ *
+ * Built with libFuzzer (ENABLE_LIBFUZZER), this is a libFuzzer target. Built
+ * without it, it has a main function that runs the files named on its command
+ * line as inputs, or, with no arguments, a fixed set of pseudo-random inputs.
+ * That is how the tests run it.
+ */
+
+#include <sqlite3.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifndef FUZZ_FUNCTION
+#error "FUZZ_FUNCTION must be defined to the name of an SQL function"
+#endif
+
+/* The entry point of the extension, in h3ext.c */
+int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
+                      const sqlite3_api_routines *pApi);
+
+/** The most arguments given to a function that takes any number of them. */
+#define MAX_VARIADIC_ARGS 20
+/** The most argument counts a scalar function is registered with. */
+#define MAX_ARG_COUNTS 8
+/** The most rows of a result that are read. */
+#define MAX_ROWS 10000
+/**
+ * The most memory SQLite may hold. Allocations past it fail, as they would
+ * when the system runs out, rather than taking the fuzzer's memory or time,
+ * such as for a grid disk with a large k.
+ */
+#define HEAP_LIMIT (64 * 1024 * 1024)
+
+/** The database the function is called on, and how it is called. */
+typedef struct {
+  sqlite3 *db;
+  int isTable;                   /**< Whether the function is table-valued */
+  int argCounts[MAX_ARG_COUNTS]; /**< Argument counts it can be called with */
+  int argCountCount;             /**< Number of `argCounts` */
+} Target;
+
+/** Reads values from the input, giving 0 once it runs out. */
+typedef struct {
+  const uint8_t *data;
+  size_t size;
+} Reader;
+
+static uint8_t readByte(Reader *reader) {
+  if (reader->size == 0) {
+    return 0;
+  }
+  uint8_t byte = reader->data[0];
+  reader->data++;
+  reader->size--;
+  return byte;
+}
+
+static uint64_t readUint64(Reader *reader) {
+  uint64_t value = 0;
+  for (int i = 0; i < 8; i++) {
+    value |= (uint64_t)readByte(reader) << (8 * i);
+  }
+  return value;
+}
+
+/**
+ * An H3 index that is likely to be close to valid: a cell, directed edge or
+ * vertex with a valid resolution, base cell and digits. The fuzzer can still
+ * damage any part of it, as each part comes from the input.
+ */
+static uint64_t readIndex(Reader *reader) {
+  static const uint64_t modes[] = {1, 1, 2, 4};
+  uint8_t kind = readByte(reader);
+  uint64_t mode = modes[kind % 4];
+  // A cell has no reserved bits, an edge has 1 to 6 and a vertex 0 to 5
+  uint64_t reserved = mode == 2   ? 1 + kind / 4 % 6
+                      : mode == 4 ? kind / 4 % 6
+                                  : 0;
+  uint64_t res = readByte(reader) % 16;
+  uint64_t baseCell = readByte(reader) % 122;
+  uint64_t index =
+      (mode << 59) | (reserved << 56) | (res << 52) | (baseCell << 45);
+  for (uint64_t r = 1; r <= 15; r++) {
+    // Digits after the resolution are 7, the ones up to it 0 to 6
+    uint64_t digit = r <= res ? readByte(reader) % 7 : 7;
+    index |= digit << ((15 - r) * 3);
+  }
+  return index;
+}
+
+/** Write `index` as hexadecimal text, the text form of an H3 index. */
+static void indexText(uint64_t index, char *out, size_t size) {
+  snprintf(out, size, "%llx", (unsigned long long)index);
+}
+
+/** Text for an argument that names a unit, or something close to one. */
+static const char *const unitNames[] = {"km",    "m", "rads", "km2", "m2",
+                                        "rads2", "",  "KM",   "km ", "m\0"};
+
+/**
+ * Bind one argument read from the input. The first byte chooses the kind of
+ * value, and the bytes after it its value.
+ *
+ * @return 0, or an SQLite error code if binding failed.
+ */
+static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
+  uint8_t kind = readByte(reader);
+  switch (kind % 12) {
+  case 0:
+    return sqlite3_bind_null(statement, position);
+  case 1: // Any 64 bit integer
+    return sqlite3_bind_int64(statement, position,
+                              (sqlite3_int64)readUint64(reader));
+  case 2: // A small integer, such as a resolution, digit or k
+    return sqlite3_bind_int64(statement, position, (int8_t)readByte(reader));
+  case 3: { // Any double, including NaN and infinities
+    uint64_t bits = readUint64(reader);
+    double value;
+    memcpy(&value, &bits, sizeof(value));
+    return sqlite3_bind_double(statement, position, value);
+  }
+  case 4: { // A double in the range of coordinates in degrees
+    int16_t raw = (int16_t)(readByte(reader) | (readByte(reader) << 8));
+    return sqlite3_bind_double(statement, position, raw / 100.0);
+  }
+  case 5:   // Any text
+  case 6: { // Any blob
+    size_t length = readByte(reader);
+    if (length > reader->size) {
+      length = reader->size;
+    }
+    const void *bytes = reader->data;
+    reader->data += length;
+    reader->size -= length;
+    if (kind % 12 == 5) {
+      return sqlite3_bind_text(statement, position, (const char *)bytes,
+                               (int)length, SQLITE_TRANSIENT);
+    }
+    return sqlite3_bind_blob(statement, position, bytes, (int)length,
+                             SQLITE_TRANSIENT);
+  }
+  case 7: // An index as an integer
+    return sqlite3_bind_int64(statement, position,
+                              (sqlite3_int64)readIndex(reader));
+  case 8: { // An index as text
+    char text[17];
+    indexText(readIndex(reader), text, sizeof(text));
+    return sqlite3_bind_text(statement, position, text, -1, SQLITE_TRANSIENT);
+  }
+  case 9: { // A JSON array of indexes, as integers or text
+    int count = readByte(reader) % 64;
+    char json[64 * 24 + 3];
+    size_t used = 0;
+    json[used++] = '[';
+    for (int i = 0; i < count; i++) {
+      uint8_t form = readByte(reader);
+      uint64_t index = readIndex(reader);
+      const char *separator = i ? "," : "";
+      if (form % 2) {
+        used += (size_t)snprintf(json + used, sizeof(json) - used, "%s\"%llx\"",
+                                 separator, (unsigned long long)index);
+      } else {
+        used += (size_t)snprintf(json + used, sizeof(json) - used, "%s%lld",
+                                 separator, (long long)index);
+      }
+    }
+    json[used++] = ']';
+    json[used] = 0;
+    return sqlite3_bind_text(statement, position, json, -1, SQLITE_TRANSIENT);
+  }
+  case 10: { // The name of a unit
+    uint8_t choice = readByte(reader) % (sizeof(unitNames) / sizeof(char *));
+    const char *name = unitNames[choice];
+    // The last one has an embedded NUL
+    int length = choice == 9 ? 2 : (int)strlen(name);
+    return sqlite3_bind_text(statement, position, name, length,
+                             SQLITE_TRANSIENT);
+  }
+  default: // Zero-length blob, which is neither NULL nor text
+    return sqlite3_bind_zeroblob(statement, position, readByte(reader) % 4);
+  }
+}
+
+/** Read every value of a result row, so that each is converted and checked. */
+static void readRow(sqlite3_stmt *statement) {
+  int columns = sqlite3_column_count(statement);
+  for (int i = 0; i < columns; i++) {
+    switch (sqlite3_column_type(statement, i)) {
+    case SQLITE_INTEGER:
+      (void)sqlite3_column_int64(statement, i);
+      break;
+    case SQLITE_FLOAT:
+      (void)sqlite3_column_double(statement, i);
+      break;
+    case SQLITE_TEXT:
+    case SQLITE_BLOB: {
+      const unsigned char *bytes =
+          sqlite3_column_type(statement, i) == SQLITE_TEXT
+              ? sqlite3_column_text(statement, i)
+              : (const unsigned char *)sqlite3_column_blob(statement, i);
+      int length = sqlite3_column_bytes(statement, i);
+      // Touch every byte, so that a bad length is found
+      volatile unsigned char sum = 0;
+      for (int j = 0; bytes && j < length; j++) {
+        sum += bytes[j];
+      }
+      (void)sum;
+      break;
+    }
+    default:
+      break;
+    }
+  }
+}
+
+/** Find out how FUZZ_FUNCTION is called, from the database. */
+static void findTarget(Target *target) {
+  sqlite3_stmt *statement;
+  // A scalar function is listed once for each number of arguments
+  if (sqlite3_prepare_v2(target->db,
+                         "SELECT narg FROM pragma_function_list "
+                         "WHERE name = ?1 ORDER BY narg",
+                         -1, &statement, 0) != SQLITE_OK) {
+    fprintf(stderr, "listing functions failed: %s\n",
+            sqlite3_errmsg(target->db));
+    abort();
+  }
+  sqlite3_bind_text(statement, 1, FUZZ_FUNCTION, -1, SQLITE_STATIC);
+  while (sqlite3_step(statement) == SQLITE_ROW &&
+         target->argCountCount < MAX_ARG_COUNTS) {
+    target->argCounts[target->argCountCount++] =
+        sqlite3_column_int(statement, 0);
+  }
+  sqlite3_finalize(statement);
+  if (target->argCountCount > 0) {
+    return;
+  }
+  // A table-valued function takes one argument for each hidden column, and
+  // can be given fewer, which it may refuse
+  if (sqlite3_prepare_v2(target->db,
+                         "SELECT count(*) FROM pragma_module_list m, "
+                         "pragma_table_xinfo(m.name) c "
+                         "WHERE m.name = ?1 AND c.hidden",
+                         -1, &statement, 0) != SQLITE_OK ||
+      (sqlite3_bind_text(statement, 1, FUZZ_FUNCTION, -1, SQLITE_STATIC),
+       sqlite3_step(statement)) != SQLITE_ROW) {
+    fprintf(stderr, "listing modules failed: %s\n", sqlite3_errmsg(target->db));
+    abort();
+  }
+  int hidden = sqlite3_column_int(statement, 0);
+  sqlite3_finalize(statement);
+  // A count of 0 here is also a table with no arguments, so check it exists
+  if (sqlite3_prepare_v2(target->db,
+                         "SELECT 1 FROM pragma_module_list WHERE name = ?1", -1,
+                         &statement, 0) != SQLITE_OK ||
+      (sqlite3_bind_text(statement, 1, FUZZ_FUNCTION, -1, SQLITE_STATIC),
+       sqlite3_step(statement)) != SQLITE_ROW) {
+    fprintf(stderr, "%s is not a function of the extension\n", FUZZ_FUNCTION);
+    abort();
+  }
+  sqlite3_finalize(statement);
+  target->isTable = 1;
+  for (int i = 0; i <= hidden; i++) {
+    target->argCounts[target->argCountCount++] = i;
+  }
+}
+
+/** Open the database and find the function, once. */
+static Target *getTarget(void) {
+  static Target target;
+  if (target.db) {
+    return &target;
+  }
+  sqlite3_hard_heap_limit64(HEAP_LIMIT);
+  if (sqlite3_auto_extension((void (*)(void))sqlite3_hext_init) != SQLITE_OK ||
+      sqlite3_open(":memory:", &target.db) != SQLITE_OK) {
+    fprintf(stderr, "opening the database failed\n");
+    abort();
+  }
+  findTarget(&target);
+  return &target;
+}
+
+/** Call the function with the arguments in `data`. */
+static void fuzzOne(const uint8_t *data, size_t size) {
+  Target *target = getTarget();
+  Reader reader = {data, size};
+  int argc = target->argCounts[readByte(&reader) % target->argCountCount];
+  if (argc < 0) {
+    argc = readByte(&reader) % (MAX_VARIADIC_ARGS + 1);
+  }
+  // SELECT f(?, ...), or SELECT rowid, * FROM f(?, ...)
+  char sql[256];
+  size_t used = (size_t)snprintf(sql, sizeof(sql),
+                                 target->isTable ? "SELECT rowid, * FROM %s("
+                                                 : "SELECT %s(",
+                                 FUZZ_FUNCTION);
+  for (int i = 0; i < argc; i++) {
+    used += (size_t)snprintf(sql + used, sizeof(sql) - used, i ? ", ?" : "?");
+  }
+  snprintf(sql + used, sizeof(sql) - used, ")");
+  sqlite3_stmt *statement;
+  if (sqlite3_prepare_v2(target->db, sql, -1, &statement, 0) != SQLITE_OK) {
+    // A table-valued function given too few arguments, or no memory
+    return;
+  }
+  for (int i = 1; i <= argc; i++) {
+    if (bindArgument(statement, i, &reader) != SQLITE_OK) {
+      sqlite3_finalize(statement);
+      return;
+    }
+  }
+  for (int rows = 0; rows < MAX_ROWS && sqlite3_step(statement) == SQLITE_ROW;
+       rows++) {
+    readRow(statement);
+  }
+  sqlite3_finalize(statement);
+}
+
+int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+  fuzzOne(data, size);
+  return 0;
+}
+
+#ifndef H3EXT_LIBFUZZER
+
+/** Number of pseudo-random inputs run when no files are given. */
+#define GENERATED_INPUTS 1000
+/** The longest of those inputs. */
+#define GENERATED_MAX_SIZE 256
+
+/** Run a file as an input. @return 0 on success. */
+static int runFile(const char *path) {
+  FILE *file = fopen(path, "rb");
+  if (!file) {
+    fprintf(stderr, "cannot open %s\n", path);
+    return 1;
+  }
+  uint8_t *data = 0;
+  size_t size = 0, capacity = 0;
+  for (;;) {
+    if (size == capacity) {
+      capacity = capacity ? capacity * 2 : 4096;
+      uint8_t *grown = realloc(data, capacity);
+      if (!grown) {
+        free(data);
+        fclose(file);
+        fprintf(stderr, "out of memory reading %s\n", path);
+        return 1;
+      }
+      data = grown;
+    }
+    size_t got = fread(data + size, 1, capacity - size, file);
+    if (got == 0) {
+      break;
+    }
+    size += got;
+  }
+  fclose(file);
+  fuzzOne(data, size);
+  free(data);
+  return 0;
+}
+
+int main(int argc, char **argv) {
+  if (argc > 1) {
+    int failed = 0;
+    for (int i = 1; i < argc; i++) {
+      failed |= runFile(argv[i]);
+    }
+    return failed;
+  }
+  // A fixed sequence, the same on every platform, from a xorshift generator
+  uint64_t state = 0x9e3779b97f4a7c15ULL;
+  uint8_t data[GENERATED_MAX_SIZE];
+  for (int i = 0; i < GENERATED_INPUTS; i++) {
+    size_t size = (size_t)i % (GENERATED_MAX_SIZE + 1);
+    for (size_t j = 0; j < size; j++) {
+      state ^= state << 13;
+      state ^= state >> 7;
+      state ^= state << 17;
+      data[j] = (uint8_t)state;
+    }
+    fuzzOne(data, size);
+  }
+  Target *target = getTarget();
+  sqlite3_close(target->db);
+  printf("%s: ran %d inputs\n", FUZZ_FUNCTION, GENERATED_INPUTS);
+  return 0;
+}
+
+#endif

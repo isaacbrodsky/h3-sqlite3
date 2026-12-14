@@ -25,6 +25,9 @@ option(ENABLE_ASAN "Build the extension and H3 with ASan (gcc on Linux)." OFF)
 option(ENABLE_VALGRIND "Run the tests under Valgrind." OFF)
 option(REQUIRE_SPATIALITE
        "Fail to configure if the SpatiaLite tests cannot be run." OFF)
+option(BUILD_FUZZERS "Build a fuzzer for each SQL function, and test them." ON)
+option(ENABLE_LIBFUZZER
+    "Build the fuzzers with libFuzzer, ASan and UBSan (clang)." OFF)
 
 # Sanitizer flags, used for both the extension and H3. A sanitizer error stops
 # the process, so that the test that caused it fails.
@@ -62,7 +65,8 @@ set(LIB_SOURCE_FILES
 set(OTHER_SOURCE_FILES
     test/oom.c
     test/boundaries.c
-    test/h3_allocator.c)
+    test/h3_allocator.c
+    fuzzers/fuzzer.c)
 
 include(CMakeDependentOption)
 
@@ -368,6 +372,128 @@ if(SQLITE3_EXECUTABLE)
     endif()
 else()
     message(WARNING "sqlite3 was not detected, so tests are disabled")
+endif()
+
+# Fuzzers. Each SQL function, scalar or table-valued, has a fuzzer of its own,
+# named fuzzer_<function>, built from fuzzers/fuzzer.c. See that file.
+set(FUZZER_FUNCTIONS
+    # Indexing
+    h3_latlng_to_cell h3_latlng_to_cell_string h3_cell_to_lat h3_cell_to_lng
+    h3_cell_to_boundary_wkt h3_cell_to_boundary_geojson h3_cell_to_boundary_wkb
+    h3_cell_to_boundary_spatialite
+    # Inspection
+    h3_get_resolution h3_get_base_cell_number h3_get_index_digit
+    h3_construct_cell h3_construct_cell_string h3_string_to_h3
+    h3_h3_to_string h3_is_valid_cell h3_is_valid_index h3_is_res_class_iii
+    h3_is_pentagon h3_max_face_count h3_get_icosahedron_faces
+    # Hierarchy
+    h3_cell_to_parent h3_cell_to_center_child h3_cell_to_children_size
+    h3_cell_to_child_pos h3_child_pos_to_cell h3_cell_to_children
+    h3_compact_cells h3_uncompact_cells
+    # Traversal
+    h3_grid_distance h3_are_neighbor_cells h3_cell_to_local_i
+    h3_cell_to_local_j h3_local_ij_to_cell h3_grid_disk
+    h3_grid_disk_distances h3_grid_ring h3_grid_path_cells
+    # Directed edges
+    h3_cells_to_directed_edge h3_is_valid_directed_edge
+    h3_get_directed_edge_origin h3_get_directed_edge_destination
+    h3_reverse_directed_edge h3_directed_edge_to_boundary_wkt
+    h3_directed_edge_to_boundary_geojson h3_directed_edge_to_boundary_wkb
+    h3_directed_edge_to_boundary_spatialite
+    h3_origin_to_directed_edges
+    h3_directed_edge_to_cells
+    # Vertexes
+    h3_cell_to_vertex h3_vertex_to_lat h3_vertex_to_lng h3_is_valid_vertex
+    h3_cell_to_vertexes h3_edge_to_vertexes
+    # Measurement
+    h3_cell_area h3_edge_length h3_get_hexagon_area_avg
+    h3_get_hexagon_edge_length_avg h3_great_circle_distance
+    # Miscellaneous
+    h3_get_num_cells h3_res0_cell_count h3_pentagon_count h3_degs_to_rads
+    h3_rads_to_degs h3_get_res0_cells h3_get_res0_cells_string
+    h3_get_pentagons h3_get_pentagons_string)
+
+if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
+    # The fuzzers link the extension's code in, rather than loading it, so it
+    # is built again as a static library with the fuzzers' flags.
+    set(FUZZER_FLAGS ${SANITIZER_FLAGS})
+    set(FUZZER_LINK_FLAGS ${SANITIZER_FLAGS})
+    if(ENABLE_LIBFUZZER)
+        if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            message(FATAL_ERROR "ENABLE_LIBFUZZER needs clang")
+        endif()
+        # H3 is not instrumented, as it is also linked into the extension that
+        # the other tests load, and is fuzzed by its own project.
+        set(LIBFUZZER_SANITIZERS address,undefined)
+        set(FUZZER_FLAGS -fsanitize=fuzzer-no-link,${LIBFUZZER_SANITIZERS}
+            -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
+        set(FUZZER_LINK_FLAGS -fsanitize=fuzzer,${LIBFUZZER_SANITIZERS})
+    endif()
+    add_library(h3ext_fuzz STATIC ${LIB_SOURCE_FILES})
+    target_include_directories(h3ext_fuzz PRIVATE ${SQLite3_INCLUDE_DIRS})
+    target_link_libraries(h3ext_fuzz PUBLIC h3_vendored)
+    if(UNIX)
+        target_link_libraries(h3ext_fuzz PUBLIC m)
+    endif()
+    if(FUZZER_FLAGS)
+        target_compile_options(h3ext_fuzz PRIVATE ${FUZZER_FLAGS})
+    endif()
+
+    set(FUZZER_TARGETS "")
+    foreach(function ${FUZZER_FUNCTIONS})
+        set(fuzzer fuzzer_${function})
+        add_executable(${fuzzer} fuzzers/fuzzer.c)
+        target_compile_definitions(${fuzzer} PRIVATE
+            FUZZ_FUNCTION="${function}"
+            $<$<BOOL:${ENABLE_LIBFUZZER}>:H3EXT_LIBFUZZER>)
+        target_link_libraries(${fuzzer} PRIVATE h3ext_fuzz SQLite::SQLite3)
+        if(FUZZER_FLAGS)
+            target_compile_options(${fuzzer} PRIVATE ${FUZZER_FLAGS})
+            target_link_options(${fuzzer} PRIVATE ${FUZZER_LINK_FLAGS})
+        endif()
+        if(NOT MSVC)
+            target_compile_options(${fuzzer} PRIVATE -Wall)
+            if(WARNINGS_AS_ERRORS)
+                target_compile_options(${fuzzer} PRIVATE -Werror)
+            endif()
+        endif()
+        list(APPEND FUZZER_TARGETS ${fuzzer})
+    endforeach()
+    add_custom_target(fuzzers DEPENDS ${FUZZER_TARGETS})
+
+    # Run each fuzzer briefly as a test: without libFuzzer on its fixed set
+    # of inputs, with libFuzzer for a fixed number of runs.
+    foreach(function ${FUZZER_FUNCTIONS})
+        set(fuzzer fuzzer_${function})
+        if(ENABLE_LIBFUZZER)
+            set(FUZZER_ARGS -runs=2000 -seed=1)
+        else()
+            set(FUZZER_ARGS "")
+        endif()
+        add_test(NAME test_${fuzzer}
+            COMMAND ${TEST_WRAPPER} $<TARGET_FILE:${fuzzer}> ${FUZZER_ARGS})
+        list(APPEND TEST_NAMES test_${fuzzer})
+    endforeach()
+
+    # Check that every SQL function of the extension has a fuzzer, and that
+    # every fuzzer is for one of them
+    if(SQLITE3_EXECUTABLE)
+        set(FUZZER_FUNCTIONS_FILE
+            "${CMAKE_CURRENT_BINARY_DIR}/fuzzer_functions.txt")
+        list(JOIN FUZZER_FUNCTIONS "\n" FUZZER_FUNCTIONS_TEXT)
+        file(WRITE "${FUZZER_FUNCTIONS_FILE}" "${FUZZER_FUNCTIONS_TEXT}\n")
+        add_test(NAME test_fuzzers_cover_functions
+            COMMAND ${CMAKE_COMMAND}
+                    -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
+                    "-DTEST_WRAPPER=${TEST_WRAPPER}"
+                    -DFUZZER_FUNCTIONS_FILE=${FUZZER_FUNCTIONS_FILE}
+                    -P ${CMAKE_CURRENT_SOURCE_DIR}/fuzzers/check_functions.cmake
+            WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    endif()
+    if(ENABLE_UBSAN AND TEST_NAMES)
+        set_tests_properties(${TEST_NAMES} PROPERTIES
+            ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")
+    endif()
 endif()
 
 # Coverage report, for Debug builds with gcc and lcov:
