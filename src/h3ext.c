@@ -47,6 +47,7 @@ static const H3ExtFunction h3extFunctions[] = {
      H3EXT_RESULT_SUBTYPE},
     {"h3_cell_to_boundary_wkb", sql_cellToBoundaryWkb, 1, 0},
     {"h3_cell_to_boundary_spatialite", sql_cellToBoundarySpatialite, 1, 0},
+    {"h3_cell_to_boundary_gpkg", sql_cellToBoundaryGpkg, 1, 0},
     // Inspection
     {"h3_get_resolution", sql_getResolution, 1, 0},
     {"h3_get_base_cell_number", sql_getBaseCellNumber, 1, 0},
@@ -87,6 +88,7 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_directed_edge_to_boundary_wkb", sql_directedEdgeToBoundaryWkb, 1, 0},
     {"h3_directed_edge_to_boundary_spatialite",
      sql_directedEdgeToBoundarySpatialite, 1, 0},
+    {"h3_directed_edge_to_boundary_gpkg", sql_directedEdgeToBoundaryGpkg, 1, 0},
     // Vertexes
     {"h3_cell_to_vertex", sql_cellToVertex, 2, 0},
     {"h3_vertex_to_lat", sql_vertexToLat, 1, 0},

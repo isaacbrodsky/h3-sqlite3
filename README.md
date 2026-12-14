@@ -52,6 +52,7 @@ Each function is described in the [indexing reference](docs/api/indexing.md), wi
 | `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
 | `h3_cell_to_boundary_wkb(cell)` | The outline of a cell as a WKB `POLYGON`, a `BLOB` |
 | `h3_cell_to_boundary_spatialite(cell)` | The outline of a cell as a SpatiaLite `POLYGON` geometry |
+| `h3_cell_to_boundary_gpkg(cell)` | The outline of a cell as a GeoPackage `POLYGON` geometry |
 
 ## Inspection
 
@@ -133,6 +134,7 @@ Each function is described in the [directed edges reference](docs/api/directed-e
 | `h3_directed_edge_to_boundary_geojson(edge)` | The edge as a GeoJSON `LineString` |
 | `h3_directed_edge_to_boundary_wkb(edge)` | The edge as a WKB `LINESTRING`, a `BLOB` |
 | `h3_directed_edge_to_boundary_spatialite(edge)` | The edge as a SpatiaLite `LINESTRING` geometry |
+| `h3_directed_edge_to_boundary_gpkg(edge)` | The edge as a GeoPackage `LINESTRING` geometry |
 
 Table functions:
 
@@ -238,6 +240,18 @@ In the other direction, pass the coordinates of a SpatiaLite point:
 ```sqlite
 select h3_latlng_to_cell(ST_Y(geom), ST_X(geom), 9) from points;
 ```
+
+## GeoPackage
+
+The `_gpkg` functions return a geometry in the `BLOB` format of [GeoPackage](https://www.geopackage.org/), with SRS 4326 and a bounding box. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:
+
+```sqlite
+.load ./libh3ext
+insert into cells (cell, geom)
+  select cell, h3_cell_to_boundary_gpkg(cell) from places;
+```
+
+If the table has a spatial index, its triggers call functions such as `ST_IsEmpty`, which the `sqlite3` shell does not have. Load SpatiaLite as well, which provides them, or make the table without a spatial index.
 
 # Table functions
 

@@ -33,7 +33,8 @@ insert into results values
 -- platforms, so these check the structure, the high bytes of the first point
 -- and that the parts of a BLOB agree with each other. A point is 16 bytes: the
 -- points of the WKB polygon start at byte 14, and the SpatiaLite geometry at
--- byte 44 is the WKB from byte 6.
+-- byte 44 is the WKB from byte 6. A GeoPackage geometry is a header of 40
+-- bytes and then the WKB.
 insert into results values
   ('cell_to_boundary_wkb type', typeof(h3_cell_to_boundary_wkb('8928308280fffff')), 'blob'),
   ('cell_to_boundary_wkb header', hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 1, 13)), '01030000000100000007000000'),
@@ -55,5 +56,16 @@ insert into results values
   ('cell_to_boundary_spatialite max lng', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 23, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 30, 8), 1),
   ('cell_to_boundary_spatialite max lat', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 31, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 54, 8), 1),
   ('cell_to_boundary_spatialite distorted pentagon', length(h3_cell_to_boundary_spatialite('81083ffffffffff')), 228),
+  ('cell_to_boundary_gpkg type', typeof(h3_cell_to_boundary_gpkg('8928308280fffff')), 'blob'),
+  ('cell_to_boundary_gpkg header and srs', hex(substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 1, 8)), '47500003E6100000'),
+  ('cell_to_boundary_gpkg length', length(h3_cell_to_boundary_gpkg('8928308280fffff')), 165),
+  ('cell_to_boundary_gpkg geometry is the wkb', substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 41) = h3_cell_to_boundary_wkb('8928308280fffff'), 1),
+  ('cell_to_boundary_gpkg min lng', substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 9, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 78, 8), 1),
+  ('cell_to_boundary_gpkg max lng', substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 17, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 30, 8), 1),
+  ('cell_to_boundary_gpkg min lat', substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 25, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 102, 8), 1),
+  ('cell_to_boundary_gpkg max lat', substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 33, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 54, 8), 1),
+  ('cell_to_boundary_gpkg integer index', h3_cell_to_boundary_gpkg(0x8928308280fffff) = h3_cell_to_boundary_gpkg('8928308280fffff'), 1),
+  ('cell_to_boundary_gpkg distorted pentagon', length(h3_cell_to_boundary_gpkg('81083ffffffffff')), 229),
   ('cell_to_boundary_wkb null', h3_cell_to_boundary_wkb(null), null),
+  ('cell_to_boundary_gpkg null', h3_cell_to_boundary_gpkg(null), null),
   ('cell_to_boundary_spatialite null', h3_cell_to_boundary_spatialite(null), null);
