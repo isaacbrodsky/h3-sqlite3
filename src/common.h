@@ -99,6 +99,19 @@ typedef enum {
 
 /* Each function is documented where it is defined, in common.c. */
 
+/*
+ * The H3 library is built to allocate memory through these, in place of
+ * malloc and the rest, so that what it allocates counts against SQLite's
+ * limits, and an allocation that SQLite cannot make fails in H3 too.
+ */
+void *h3ext_malloc(size_t size);
+void *h3ext_calloc(size_t num, size_t size);
+void *h3ext_realloc(void *ptr, size_t size);
+void h3ext_free(void *ptr);
+
+/** Error message for an H3 error, or for running out of memory. */
+const char *h3ErrorMessage(H3Error err);
+
 void resultError(sqlite3_context *context, const char *message);
 void resultH3Error(sqlite3_context *context, H3Error err);
 void resultIndex(sqlite3_context *context, H3Index index);
