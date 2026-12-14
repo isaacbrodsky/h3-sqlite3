@@ -19,7 +19,7 @@ The result is an extension file in the `build` directory:
 | --- | --- |
 | Linux | `build/libh3ext.so` |
 | macOS | `build/libh3ext.dylib` |
-| Windows (MSVC) | `build/Release/h3ext.dll` |
+| Windows (MSVC) | `build/Release/libh3ext.dll` |
 
 You can copy this file into your application. Don't rename it: SQLite works out which function to call in an extension from the name of the file, so a renamed file fails to load with an error such as `undefined symbol: sqlite3_renamed_init`. If you do need another name, name the function to call, `sqlite3_hext_init`, as a second argument when you load the file. In the `sqlite3` shell that is `.load ./renamed sqlite3_hext_init`.
 
@@ -33,8 +33,6 @@ select h3_h3_to_string(h3_latlng_to_cell(37.7759, -122.4180, 9));
 ```
 
 This prints `8928308280fffff`, the resolution 9 cell that contains that point in San Francisco.
-
-On Windows the file is named `h3ext`, so use `.load ./h3ext`.
 
 The `sqlite3` that comes with macOS cannot load extensions. Install another one, for example with `brew install sqlite`, and run that.
 
