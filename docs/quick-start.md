@@ -77,12 +77,16 @@ select h3_cell_to_lat('8928308280fffff'), h3_cell_to_lng('8928308280fffff');
 -- 37.7767023494357|-122.418459323183
 ```
 
-To get the resolution of a cell, and the larger cell that contains it at resolution 5:
+To get the resolution of a cell:
 
 ```sqlite
 select h3_get_resolution('8928308280fffff');
 -- 9
+```
 
+To get the larger cell that contains it at resolution 5:
+
+```sqlite
 select h3_cell_to_parent('8928308280fffff', 5);
 -- 85283083fffffff
 ```
