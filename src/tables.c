@@ -149,16 +149,15 @@ int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
   sqlite3_stmt *statement;
   int rc = sqlite3_prepare_v2(
       result->db, "SELECT key, value FROM json_each(?1)", -1, &statement, 0);
-  if (rc != SQLITE_OK) {
-    tableError(result, rc == SQLITE_NOMEM
-                           ? noMemory
-                           : "the SQLite JSON functions are not available");
-    return 0;
-  }
-  sqlite3_bind_value(statement, 1, value);
   H3Index *indexes = 0;
   sqlite3_int64 used = 0, capacity = 0;
   const char *error = 0;
+  if (rc != SQLITE_OK) {
+    // Unless an allocation failed, which is checked for after the rows
+    error = "the SQLite JSON functions are not available";
+  } else {
+    sqlite3_bind_value(statement, 1, value);
+  }
   while (!error && (rc = sqlite3_step(statement)) == SQLITE_ROW) {
     if (used == capacity) {
       capacity = capacity ? capacity * 2 : 64;
