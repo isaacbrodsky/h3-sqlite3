@@ -14,8 +14,10 @@
  *
  * A run in which an allocation failed must either fail, or give the same
  * result as a run in which none did, as SQLite can recover from some failed
- * allocations of its own. Memory errors and leaks in those runs are for ASan
- * and Valgrind to find, which the tests can be run under.
+ * allocations of its own. If it fails with an error of the extension that the
+ * statement does not usually give, the error must say that memory ran out.
+ * Memory errors and leaks in those runs are for ASan and Valgrind to find,
+ * which the tests can be run under.
  *
  * Usage: oom <path of the extension>
  */
@@ -179,6 +181,17 @@ static int isExpected(sqlite3 *db, const OomCase *oomCase, int rc,
 }
 
 /**
+ * Whether the error of a statement that failed for want of memory is one that
+ * the extension gave, as its errors start with the name of a function, and
+ * blames something else.
+ */
+static int isWrongError(sqlite3 *db) {
+  const char *message = sqlite3_errmsg(db);
+  return strncmp(message, "h3_", 3) == 0 &&
+         strstr(message, "not enough memory") == 0;
+}
+
+/**
  * Open a connection that has the extension loaded.
  *
  * @param utf16 Whether text is UTF-16 in the database, so that SQLite has to
@@ -228,6 +241,10 @@ static int testStatement(const char *extension, const OomCase *oomCase) {
       failures++;
       printf("FAIL: %s\n  with allocation %d failing, got: %s\n", oomCase->sql,
              n, output.text);
+    } else if (failed && !expected && isWrongError(db)) {
+      failures++;
+      printf("FAIL: %s\n  with allocation %d failing, got: %s\n", oomCase->sql,
+             n, sqlite3_errmsg(db));
     } else if (!failed && !expected) {
       failures++;
       printf("FAIL: %s\n  got: %s (%s)\n", oomCase->sql, output.text,
