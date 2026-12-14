@@ -106,7 +106,11 @@ IndexStatus indexFromValue(sqlite3_value *value, H3Index *out) {
     *out = (H3Index)sqlite3_value_int64(value);
     return INDEX_OK;
   case SQLITE_TEXT: {
+    // SQLite allocates a copy of text that is not stored as UTF-8
     const unsigned char *text = sqlite3_value_text(value);
+    if (!text) {
+      return INDEX_NO_MEMORY;
+    }
     int length = sqlite3_value_bytes(value);
     return parseIndexText(text, length, out) ? INDEX_OK : INDEX_BAD_TEXT;
   }
@@ -129,6 +133,9 @@ ArgStatus readIndex(sqlite3_value *value, H3Index *out, const char **message) {
     return ARG_NULL;
   case INDEX_BAD_TEXT:
     *message = "H3 index text must be 1 to 16 hexadecimal digits";
+    return ARG_ERROR;
+  case INDEX_NO_MEMORY:
+    *message = "not enough memory for the H3 index text";
     return ARG_ERROR;
   default:
     *message = "H3 index must be an INTEGER or hexadecimal TEXT";
@@ -264,7 +271,12 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
   }
   if (type == SQLITE_TEXT) {
     const char *text = (const char *)sqlite3_value_text(value);
-    for (int i = 0; text && i < units->count; i++) {
+    if (!text) {
+      // SQLite could not allocate a copy of text that is not stored as UTF-8
+      sqlite3_result_error_nomem(context);
+      return 0;
+    }
+    for (int i = 0; i < units->count; i++) {
       if (strcmp(text, units->names[i]) == 0) {
         *out = (Unit)i;
         return 1;
@@ -405,6 +417,11 @@ void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
   H3Index index;
   IndexStatus status = indexFromValue(argv[0], &index);
   if (status == INDEX_NULL) {
+    return;
+  }
+  if (status == INDEX_NO_MEMORY) {
+    // Not known to be invalid, as the value could not be read
+    sqlite3_result_error_nomem(context);
     return;
   }
   sqlite3_result_int(context, status == INDEX_OK && function(index));
