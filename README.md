@@ -224,10 +224,6 @@ A set of cells, such as the argument of `h3_compact_cells`, is a JSON array of H
 select cell from h3_compact_cells((select json_group_array(cell) from places));
 ```
 
-# TODO
-
-* Support for [Spatialite](https://www.gaia-gis.it/fossil/libspatialite/index)
-
 # Test
 
 Install `sqlite3` on Debian like systems, then in the build directory run:
