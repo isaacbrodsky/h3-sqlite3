@@ -55,7 +55,8 @@ set(LIB_SOURCE_FILES
     src/measurement.c
     src/miscellaneous.c)
 set(OTHER_SOURCE_FILES
-    test/oom.c)
+    test/oom.c
+    test/boundaries.c)
 
 include(CMakeDependentOption)
 
@@ -295,6 +296,22 @@ if(SQLITE3_EXECUTABLE)
         COMMAND ${TEST_WRAPPER} $<TARGET_FILE:oom> ./libh3ext
         WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
     list(APPEND TEST_NAMES test_oom)
+    # Binary boundaries, compared with the ones that H3 gives. The program
+    # links H3 itself, as SQL cannot read a coordinate out of a BLOB.
+    add_executable(boundaries test/boundaries.c)
+    target_link_libraries(boundaries PRIVATE SQLite::SQLite3 h3_vendored)
+    if(UNIX)
+        target_link_libraries(boundaries PRIVATE m)
+    endif()
+    if(SANITIZER_FLAGS)
+        # H3 is built with the sanitizer, so what links it has to be as well
+        target_compile_options(boundaries PRIVATE ${SANITIZER_FLAGS})
+        target_link_options(boundaries PRIVATE ${SANITIZER_FLAGS})
+    endif()
+    add_test(NAME test_boundaries
+        COMMAND ${TEST_WRAPPER} $<TARGET_FILE:boundaries> ./libh3ext
+        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    list(APPEND TEST_NAMES test_boundaries)
     if(ENABLE_UBSAN)
         set_tests_properties(${TEST_NAMES} PROPERTIES
             ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")
