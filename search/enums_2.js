@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['indexform_0',['IndexForm',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5',1,'common.h']]],
-  ['indexstatus_1',['IndexStatus',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7',1,'common.h']]]
+  ['geometryformat_0',['GeometryFormat',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9',1,'common.h']]],
+  ['geometrytype_1',['GeometryType',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6',1,'common.h']]]
 ];

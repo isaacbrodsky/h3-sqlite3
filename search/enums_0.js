@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['coordinate_0',['Coordinate',['../common_8h.html#af8f339ad433d08316f2b66477f69083f',1,'common.h']]]
+  ['argstatus_0',['ArgStatus',['../common_8h.html#a20715daa29b103f176362707e4046537',1,'common.h']]]
 ];

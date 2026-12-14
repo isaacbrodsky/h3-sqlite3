@@ -85,24 +85,28 @@ $(function() {
 </p>
 <div class="textblock"><code>#include &quot;<a class="el" href="common_8h_source.html">common.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="functions_8h_source.html">functions.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tables_8h_source.html">tables.h</a>&quot;</code><br />
 <code>#include &lt;assert.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for hierarchy.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="hierarchy_8c__incl.png" border="0" usemap="#asrc_2hierarchy_8c" loading="lazy" alt=""/></div>
 <map name="asrc_2hierarchy_8c" id="asrc_2hierarchy_8c">
-<area shape="rect" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="113,5,228,33"/>
-<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="125,81,216,109"/>
-<area shape="poly" title=" " alt="" coords="172,31,173,66,168,64,169,36"/>
-<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="8,81,101,109"/>
-<area shape="poly" title=" " alt="" coords="148,36,90,75,86,70,151,31"/>
-<area shape="rect" title=" " alt="" coords="239,81,312,109"/>
-<area shape="poly" title=" " alt="" coords="190,31,248,72,242,73,189,36"/>
-<area shape="rect" title=" " alt="" coords="5,157,104,184"/>
-<area shape="poly" title=" " alt="" coords="152,109,89,150,87,146,147,110"/>
-<area shape="rect" title=" " alt="" coords="127,157,216,184"/>
-<area shape="poly" title=" " alt="" coords="173,107,174,142,169,140,169,111"/>
-<area shape="poly" title=" " alt="" coords="56,107,57,142,52,140,53,111"/>
+<area shape="rect" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="73,5,188,33"/>
+<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="5,157,96,184"/>
+<area shape="poly" title=" " alt="" coords="97,36,70,55,56,67,46,82,41,96,40,112,44,142,39,142,35,112,36,95,41,80,52,64,66,51,100,31"/>
+<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="121,157,214,184"/>
+<area shape="poly" title=" " alt="" coords="135,31,163,141,158,141,132,35"/>
+<area shape="rect" href="tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="56,81,130,109"/>
+<area shape="poly" title=" " alt="" coords="125,31,109,68,104,66,123,36"/>
+<area shape="rect" title=" " alt="" coords="206,81,279,109"/>
+<area shape="poly" title=" " alt="" coords="151,31,213,72,208,73,150,36"/>
+<area shape="rect" title=" " alt="" coords="119,232,217,260"/>
+<area shape="poly" title=" " alt="" coords="72,182,137,223,132,225,71,187"/>
+<area shape="rect" title=" " alt="" coords="6,232,95,260"/>
+<area shape="poly" title=" " alt="" coords="52,183,53,217,48,216,49,187"/>
+<area shape="poly" title=" " alt="" coords="170,183,170,218,165,215,166,187"/>
+<area shape="poly" title=" " alt="" coords="84,112,68,145,63,142,87,107"/>
 </map>
 </div>
 </div><table class="memberdecls">
@@ -113,6 +117,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a31d849595457166e770bd3b564c9b9b4" id="r_a31d849595457166e770bd3b564c9b9b4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31d849595457166e770bd3b564c9b9b4">sql_cellToChildrenSize</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a04b8f1ef0da2d9becb737344f8f92085" id="r_a04b8f1ef0da2d9becb737344f8f92085"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04b8f1ef0da2d9becb737344f8f92085">sql_cellToChildPos</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ab5b5faafab0ac1a438bbd7c82fada43b" id="r_ab5b5faafab0ac1a438bbd7c82fada43b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5b5faafab0ac1a438bbd7c82fada43b">sql_childPosToCell</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:afeab815b5c38c65d6366b0126721d1bb" id="r_afeab815b5c38c65d6366b0126721d1bb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a71b2695a7d5ee2a2e2d74c208b051cc4" name="a71b2695a7d5ee2a2e2d74c208b051cc4"></a>
@@ -255,6 +260,34 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#a108b4528c527e29e3063078f57948241">argInt()</a>, <a class="el" href="common_8c.html#a60995cb76660473be139bc1c6659ba54">argInt64()</a>, <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>, and <a class="el" href="common_8c.html#ae4f7580f5c437cb76e9dd6ca58813f01">resultIndexLike()</a>.</p>
+
+</div>
+</div>
+<a id="afeab815b5c38c65d6366b0126721d1bb" name="afeab815b5c38c65d6366b0126721d1bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afeab815b5c38c65d6366b0126721d1bb">&#9670;&#160;</a></span>table_cellToChildren()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_cellToChildren </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
 
 </div>
 </div>

@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['coordinate_5flat_0',['COORDINATE_LAT',['../common_8h.html#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26',1,'common.h']]],
-  ['coordinate_5flng_1',['COORDINATE_LNG',['../common_8h.html#af8f339ad433d08316f2b66477f69083fac0a0c5c6016df005926696767a4d2198',1,'common.h']]]
+  ['arg_5ferror_0',['ARG_ERROR',['../common_8h.html#a20715daa29b103f176362707e4046537a017f029e48bf0045faef93f0d703abfc',1,'common.h']]],
+  ['arg_5fnull_1',['ARG_NULL',['../common_8h.html#a20715daa29b103f176362707e4046537a99ebdc47e7393563875638802a43338a',1,'common.h']]],
+  ['arg_5fok_2',['ARG_OK',['../common_8h.html#a20715daa29b103f176362707e4046537a1f2c5628db2bc5a6bea7505ca716d2cc',1,'common.h']]]
 ];

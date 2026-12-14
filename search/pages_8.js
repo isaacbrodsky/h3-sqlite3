@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['license_0',['License',['../index.html#autotoc_md16',1,'']]],
-  ['load_20it_20in_20python_1',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
-  ['load_20it_20in_20the_20sqlite3_20shell_2',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]]
+  ['license_0',['License',['../index.html#autotoc_md17',1,'']]],
+  ['load_20it_20in_20python_1',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md21',1,'']]],
+  ['load_20it_20in_20the_20sqlite3_20shell_2',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md20',1,'']]]
 ];

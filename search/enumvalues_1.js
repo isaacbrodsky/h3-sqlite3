@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['format_5fgeojson_0',['FORMAT_GEOJSON',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a',1,'common.h']]],
-  ['format_5fwkt_1',['FORMAT_WKT',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405',1,'common.h']]]
+  ['coordinate_5flat_0',['COORDINATE_LAT',['../common_8h.html#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26',1,'common.h']]],
+  ['coordinate_5flng_1',['COORDINATE_LNG',['../common_8h.html#af8f339ad433d08316f2b66477f69083fac0a0c5c6016df005926696767a4d2198',1,'common.h']]]
 ];

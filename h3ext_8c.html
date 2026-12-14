@@ -88,24 +88,28 @@ $(function() {
 <div class="textblock"><code>#include &quot;<a class="el" href="h3ext_8h_source.html">h3ext.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="common_8h_source.html">common.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="functions_8h_source.html">functions.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tables_8h_source.html">tables.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for h3ext.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="h3ext_8c__incl.png" border="0" usemap="#asrc_2h3ext_8c" loading="lazy" alt=""/></div>
 <map name="asrc_2h3ext_8c" id="asrc_2h3ext_8c">
-<area shape="rect" title="Entry point of the extension, which registers the SQL functions." alt="" coords="100,5,192,33"/>
-<area shape="rect" href="h3ext_8h.html" title="The entry point of the extension." alt="" coords="5,81,76,109"/>
-<area shape="poly" title=" " alt="" coords="126,36,73,74,70,70,128,31"/>
-<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="217,81,307,109"/>
-<area shape="poly" title=" " alt="" coords="167,31,231,72,226,73,166,36"/>
-<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="99,81,192,109"/>
-<area shape="poly" title=" " alt="" coords="147,31,148,66,143,64,145,36"/>
-<area shape="rect" title=" " alt="" coords="95,157,194,184"/>
-<area shape="poly" title=" " alt="" coords="60,107,116,147,112,149,58,112"/>
-<area shape="poly" title=" " alt="" coords="243,109,179,151,177,146,238,110"/>
-<area shape="rect" title=" " alt="" coords="217,157,306,184"/>
-<area shape="poly" title=" " alt="" coords="264,107,264,142,260,139,260,111"/>
-<area shape="poly" title=" " alt="" coords="147,107,147,142,143,140,144,111"/>
+<area shape="rect" title="Entry point of the extension, which registers the SQL functions." alt="" coords="116,5,208,33"/>
+<area shape="rect" href="h3ext_8h.html" title="The entry point of the extension." alt="" coords="5,157,76,184"/>
+<area shape="poly" title=" " alt="" coords="125,36,94,55,64,83,50,112,44,142,39,141,45,110,60,79,91,50,128,31"/>
+<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="166,157,256,184"/>
+<area shape="poly" title=" " alt="" coords="168,31,205,142,199,142,165,35"/>
+<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="74,81,167,109"/>
+<area shape="poly" title=" " alt="" coords="156,31,138,69,133,66,153,36"/>
+<area shape="rect" href="tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="242,81,316,109"/>
+<area shape="poly" title=" " alt="" coords="183,31,248,72,243,74,183,36"/>
+<area shape="rect" title=" " alt="" coords="58,232,156,260"/>
+<area shape="poly" title=" " alt="" coords="53,182,88,220,83,222,51,187"/>
+<area shape="poly" title=" " alt="" coords="195,184,139,226,136,221,190,186"/>
+<area shape="rect" title=" " alt="" coords="180,232,269,260"/>
+<area shape="poly" title=" " alt="" coords="215,183,222,218,217,216,212,187"/>
+<area shape="poly" title=" " alt="" coords="122,108,112,218,107,216,117,110"/>
+<area shape="poly" title=" " alt="" coords="269,108,235,147,232,143,265,111"/>
 </map>
 </div>
 </div><table class="memberdecls">
@@ -162,7 +166,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Registers the SQL functions with a database connection. SQLite finds this function by its name when it loads the extension. </p>
 
-<p class="reference">References <a class="el" href="struct_h3_ext_function.html#a502aa3d489c65c2c096ac982cde4d2f5">H3ExtFunction::argc</a>, <a class="el" href="struct_h3_ext_function.html#abb8752af645cd1297c20f2cf078ba2f6">H3ExtFunction::flags</a>, <a class="el" href="struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604">H3ExtFunction::function</a>, and <a class="el" href="struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0">H3ExtFunction::name</a>.</p>
+<p class="reference">References <a class="el" href="struct_h3_ext_function.html#a502aa3d489c65c2c096ac982cde4d2f5">H3ExtFunction::argc</a>, <a class="el" href="struct_h3_ext_function.html#abb8752af645cd1297c20f2cf078ba2f6">H3ExtFunction::flags</a>, <a class="el" href="struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604">H3ExtFunction::function</a>, <a class="el" href="struct_h3_ext_function.html#aa09a9576fd1d40ffd3f563ace3cf1ba0">H3ExtFunction::name</a>, and <a class="el" href="tables_8c.html#a26873486fc4a5ac5053afcedf3d99d6f">registerTableFunctions()</a>.</p>
 
 </div>
 </div>

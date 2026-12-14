@@ -158,6 +158,13 @@ Hierarchy</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_child_pos_to_cell(pos, parent, child_res)</span>  </td><td class="markdownTableBodyNone">The descendant of <span class="tt">parent</span> at that position  </td></tr>
 </table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_children(cell [, res])</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each descendant of a cell at a finer resolution  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 Traversal</h2>
 <table class="markdownTable">
@@ -171,6 +178,19 @@ Traversal</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_local_i(origin, cell)</span>, <span class="tt">h3_cell_to_local_j(origin, cell)</span>  </td><td class="markdownTableBodyNone">The local IJ coordinates of a cell, relative to an origin cell  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_local_ij_to_cell(origin, i, j)</span>  </td><td class="markdownTableBodyNone">The cell at local IJ coordinates  </td></tr>
+</table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_grid_disk(origin, k)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell within <span class="tt">k</span> cells of the origin, in no particular order  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_grid_disk_distances(origin, k)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>, <span class="tt">distance</span>  </td><td class="markdownTableBodyNone">Each cell within <span class="tt">k</span> cells of the origin, with its distance in cells  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_grid_ring(origin, k)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell that is exactly <span class="tt">k</span> cells from the origin, in no particular order  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_grid_path_cells(origin, destination)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell on a line from the origin to the destination, in that order  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 Directed edges</h2>
@@ -263,12 +283,20 @@ Geometry output</h2>
 <div class="line">  <span class="stringliteral">&#39;geometry&#39;</span>, h3_cell_to_boundary_geojson(cell),</div>
 <div class="line">  <span class="stringliteral">&#39;properties&#39;</span>, json_object(<span class="stringliteral">&#39;cell&#39;</span>, h3_h3_to_string(cell)));</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+Table functions</h1>
+<p>H3 functions that return several values are table functions. They are used in the <span class="tt">FROM</span> clause:</p>
+<div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_grid_disk(<span class="stringliteral">&#39;8928308280fffff&#39;</span>, <span class="stringliteral">1</span>);</div>
+</div><!-- fragment --><p>An argument can come from a table that is earlier in the <span class="tt">FROM</span> clause. This gives each cell of a table with its neighbors:</p>
+<div class="fragment"><div class="line"><span class="keyword">select</span> places.cell, disk.cell <span class="keyword">as</span> neighbor</div>
+<div class="line"><span class="keyword">from</span> places, h3_grid_disk(places.cell, <span class="stringliteral">1</span>) <span class="keyword">as</span> disk</div>
+<div class="line"><span class="keyword">where</span> disk.cell &lt;&gt; places.cell;</div>
+</div><!-- fragment --><p>Each group of functions above lists its table functions and their columns. A table function returns no rows if any of its arguments is <span class="tt">NULL</span>. Otherwise the conventions above apply: indexes are returned as <span class="tt">TEXT</span> if the first index argument was <span class="tt">TEXT</span>, and as <span class="tt">INTEGER</span> if it was an <span class="tt">INTEGER</span>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 TODO</h1>
 <ul>
-<li>H3 functions that return several rows, as table-valued functions</li>
 <li>Support for <a href="https://www.gaia-gis.it/fossil/libspatialite/index">Spatialite</a></li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 Test</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
 <div class="fragment"><div class="line">ctest --output-on-failure</div>
@@ -283,7 +311,7 @@ Test</h1>
 <li><span class="tt">-DENABLE_VALGRIND=ON</span> runs <span class="tt">sqlite3</span> under Valgrind, which also checks for leaks.</li>
 </ul>
 <p>The source should be formatted with <span class="tt">clang-format</span> 23.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 License</h1>
 <p>Copyright 2022, 2026 Isaac Brodsky. Licensed under the <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE">Apache 2 License</a>.</p>
 <p>H3 Copyright 2016 Uber Technologies, Inc.</p>

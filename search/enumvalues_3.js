@@ -1,9 +1,5 @@
 var searchData=
 [
-  ['index_5fas_5finteger_0',['INDEX_AS_INTEGER',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb',1,'common.h']]],
-  ['index_5fas_5ftext_1',['INDEX_AS_TEXT',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c',1,'common.h']]],
-  ['index_5fbad_5ftext_2',['INDEX_BAD_TEXT',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97',1,'common.h']]],
-  ['index_5fbad_5ftype_3',['INDEX_BAD_TYPE',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f',1,'common.h']]],
-  ['index_5fnull_4',['INDEX_NULL',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534',1,'common.h']]],
-  ['index_5fok_5',['INDEX_OK',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c',1,'common.h']]]
+  ['geometry_5flinestring_0',['GEOMETRY_LINESTRING',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a2fa4038643f256aa1e931ba11fbfc193',1,'common.h']]],
+  ['geometry_5fpolygon_1',['GEOMETRY_POLYGON',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642',1,'common.h']]]
 ];
