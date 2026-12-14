@@ -105,15 +105,23 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="tables_8h__dep__incl.png" border="0" usemap="#asrc_2tables_8hdep" loading="lazy" alt=""/></div>
 <map name="asrc_2tables_8hdep" id="asrc_2tables_8hdep">
-<area shape="rect" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="195,5,292,33"/>
-<area shape="rect" href="h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="5,81,98,109"/>
-<area shape="poly" title=" " alt="" coords="196,41,86,83,85,78,194,36"/>
-<area shape="rect" href="hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="122,81,237,109"/>
-<area shape="poly" title=" " alt="" coords="224,44,192,83,189,78,220,46"/>
-<area shape="rect" href="tables_8c.html" title="What the table&#45;valued SQL functions share, and their registration." alt="" coords="261,81,356,109"/>
-<area shape="poly" title=" " alt="" coords="266,42,300,81,295,80,264,47"/>
-<area shape="rect" href="traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="380,81,494,109"/>
-<area shape="poly" title=" " alt="" coords="293,36,405,80,400,81,292,41"/>
+<area shape="rect" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="526,5,622,33"/>
+<area shape="rect" href="directed_edges_8c.html" title="SQL functions for directed edges." alt="" coords="5,81,153,109"/>
+<area shape="poly" title=" " alt="" coords="510,33,153,85,153,80,509,27"/>
+<area shape="rect" href="h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="177,81,269,109"/>
+<area shape="poly" title=" " alt="" coords="513,34,282,84,270,86,269,81,281,78,508,33"/>
+<area shape="rect" href="hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="294,81,408,109"/>
+<area shape="poly" title=" " alt="" coords="522,38,391,83,390,78,517,39"/>
+<area shape="rect" href="inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="432,81,555,109"/>
+<area shape="poly" title=" " alt="" coords="551,43,509,83,507,78,546,45"/>
+<area shape="rect" href="miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="579,81,728,109"/>
+<area shape="poly" title=" " alt="" coords="600,41,642,81,637,80,598,46"/>
+<area shape="rect" href="tables_8c.html" title="What the table&#45;valued SQL functions share, and their registration." alt="" coords="753,81,848,109"/>
+<area shape="poly" title=" " alt="" coords="629,36,762,81,757,80,628,41"/>
+<area shape="rect" href="traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="872,81,985,109"/>
+<area shape="poly" title=" " alt="" coords="637,31,874,82,869,82,637,36"/>
+<area shape="rect" href="vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="1009,81,1120,109"/>
+<area shape="poly" title=" " alt="" coords="638,26,998,78,1011,83,1006,83,997,84,637,31"/>
 </map>
 </div>
 </div>
@@ -137,11 +145,19 @@ Functions</h2></td></tr>
 <tr class="memitem:a34f85e49a183534d8063031d82f3be08" id="r_a34f85e49a183534d8063031d82f3be08"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34f85e49a183534d8063031d82f3be08">tableArgIndex</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, sqlite3_value *value, H3Index *out)</td></tr>
 <tr class="memitem:a9571d082878e7184ca6db52f516f4667" id="r_a9571d082878e7184ca6db52f516f4667"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9571d082878e7184ca6db52f516f4667">tableArgInt</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, sqlite3_value *value, int *out)</td></tr>
 <tr class="memitem:a913c97a6396f1ec83e01afecdf81a4ec" id="r_a913c97a6396f1ec83e01afecdf81a4ec"><td class="memItemLeft" align="right" valign="top">H3Index *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, sqlite3_int64 rows)</td></tr>
+<tr class="memitem:ac167778035e49d1664a6c168fb15b500" id="r_ac167778035e49d1664a6c168fb15b500"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, sqlite3_value **argv, int count, H3Error(*function)(H3Index, H3Index *))</td></tr>
 <tr class="memitem:afeab815b5c38c65d6366b0126721d1bb" id="r_afeab815b5c38c65d6366b0126721d1bb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a9b5caa689f5f94dff6700c3b43e98584" id="r_a9b5caa689f5f94dff6700c3b43e98584"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b5caa689f5f94dff6700c3b43e98584">table_gridDisk</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a213b5e095889c43a3a53a4808a8df3c6" id="r_a213b5e095889c43a3a53a4808a8df3c6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a59009dd2aae46ddbbe8f375d70110275" id="r_a59009dd2aae46ddbbe8f375d70110275"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59009dd2aae46ddbbe8f375d70110275">table_gridRing</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a3a973e90695556611c54189f57cc3c44" id="r_a3a973e90695556611c54189f57cc3c44"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a23f4c8df855127dd7d56ec5c5950f515" id="r_a23f4c8df855127dd7d56ec5c5950f515"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23f4c8df855127dd7d56ec5c5950f515">table_getIcosahedronFaces</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:af8a9f50db5b600e5fd741f9dcbf6e053" id="r_af8a9f50db5b600e5fd741f9dcbf6e053"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8a9f50db5b600e5fd741f9dcbf6e053">table_originToDirectedEdges</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a219444e0c525bfafc6e1aa2f7c78c120" id="r_a219444e0c525bfafc6e1aa2f7c78c120"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a219444e0c525bfafc6e1aa2f7c78c120">table_directedEdgeToCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a19432eaebfd3bf303330ee2eb29d668d" id="r_a19432eaebfd3bf303330ee2eb29d668d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19432eaebfd3bf303330ee2eb29d668d">table_cellToVertexes</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a2d5fed8ea8972d8bce940278858cab3d" id="r_a2d5fed8ea8972d8bce940278858cab3d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d5fed8ea8972d8bce940278858cab3d">table_edgeToVertexes</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a2ab428df1840ccd7c74d150f5de81120" id="r_a2ab428df1840ccd7c74d150f5de81120"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ab428df1840ccd7c74d150f5de81120">table_getRes0Cells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aadeb30475fc14c693191f9833a7559b7" id="r_aadeb30475fc14c693191f9833a7559b7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadeb30475fc14c693191f9833a7559b7">table_getPentagons</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">select cell from h3_grid_disk('8928308280fffff', 1);
@@ -234,6 +250,174 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a19432eaebfd3bf303330ee2eb29d668d" name="a19432eaebfd3bf303330ee2eb29d668d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19432eaebfd3bf303330ee2eb29d668d">&#9670;&#160;</a></span>table_cellToVertexes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_cellToVertexes </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
+
+</div>
+</div>
+<a id="a219444e0c525bfafc6e1aa2f7c78c120" name="a219444e0c525bfafc6e1aa2f7c78c120"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a219444e0c525bfafc6e1aa2f7c78c120">&#9670;&#160;</a></span>table_directedEdgeToCells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_directedEdgeToCells </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
+
+</div>
+</div>
+<a id="a2d5fed8ea8972d8bce940278858cab3d" name="a2d5fed8ea8972d8bce940278858cab3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d5fed8ea8972d8bce940278858cab3d">&#9670;&#160;</a></span>table_edgeToVertexes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_edgeToVertexes </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
+
+</div>
+</div>
+<a id="a23f4c8df855127dd7d56ec5c5950f515" name="a23f4c8df855127dd7d56ec5c5950f515"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23f4c8df855127dd7d56ec5c5950f515">&#9670;&#160;</a></span>table_getIcosahedronFaces()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_getIcosahedronFaces </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="aadeb30475fc14c693191f9833a7559b7" name="aadeb30475fc14c693191f9833a7559b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadeb30475fc14c693191f9833a7559b7">&#9670;&#160;</a></span>table_getPentagons()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_getPentagons </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a2ab428df1840ccd7c74d150f5de81120" name="a2ab428df1840ccd7c74d150f5de81120"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ab428df1840ccd7c74d150f5de81120">&#9670;&#160;</a></span>table_getRes0Cells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_getRes0Cells </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>.</p>
 
 </div>
 </div>
@@ -345,6 +529,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="af8a9f50db5b600e5fd741f9dcbf6e053" name="af8a9f50db5b600e5fd741f9dcbf6e053"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8a9f50db5b600e5fd741f9dcbf6e053">&#9670;&#160;</a></span>table_originToDirectedEdges()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_originToDirectedEdges </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
+
+</div>
+</div>
 <a id="a913c97a6396f1ec83e01afecdf81a4ec" name="a913c97a6396f1ec83e01afecdf81a4ec"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a913c97a6396f1ec83e01afecdf81a4ec">&#9670;&#160;</a></span>tableAllocate()</h2>
 
@@ -368,7 +580,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="struct_table_result.html#ad31ab280418ab04394655e6954d3b980">TableResult::columns</a>, <a class="el" href="struct_table_result.html#a62dc1eda6d5d4ec2db49b40b61f92ee3">TableResult::rows</a>, <a class="el" href="tables_8c.html#a20382aae172accd372801f0416367414">tableError()</a>, and <a class="el" href="struct_table_result.html#a09bbddbc68e5779e11c1a1dabbc9b48e">TableResult::values</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, and <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="inspection_8c.html#a23f4c8df855127dd7d56ec5c5950f515">table_getIcosahedronFaces()</a>, <a class="el" href="miscellaneous_8c.html#aadeb30475fc14c693191f9833a7559b7">table_getPentagons()</a>, <a class="el" href="miscellaneous_8c.html#a2ab428df1840ccd7c74d150f5de81120">table_getRes0Cells()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>, and <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
 
 </div>
 </div>
@@ -400,7 +612,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="common_8h.html#a20715daa29b103f176362707e4046537a017f029e48bf0045faef93f0d703abfc">ARG_ERROR</a>, <a class="el" href="common_8h.html#a20715daa29b103f176362707e4046537a1f2c5628db2bc5a6bea7505ca716d2cc">ARG_OK</a>, <a class="el" href="struct_table_result.html#a6f191ad65f1501d88a3219ace7c27ba3">TableResult::form</a>, <a class="el" href="struct_table_result.html#a08308d63990f40016abff99fb959ef78">TableResult::hasForm</a>, <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb">INDEX_AS_INTEGER</a>, <a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c">INDEX_AS_TEXT</a>, <a class="el" href="common_8c.html#ab864127f5f871fcbe88db98904e62b20">readIndex()</a>, and <a class="el" href="tables_8c.html#a20382aae172accd372801f0416367414">tableError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, and <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="inspection_8c.html#a23f4c8df855127dd7d56ec5c5950f515">table_getIcosahedronFaces()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>, and <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
 
 </div>
 </div>
@@ -432,7 +644,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="common_8h.html#a20715daa29b103f176362707e4046537a017f029e48bf0045faef93f0d703abfc">ARG_ERROR</a>, <a class="el" href="common_8h.html#a20715daa29b103f176362707e4046537a1f2c5628db2bc5a6bea7505ca716d2cc">ARG_OK</a>, <a class="el" href="common_8c.html#a925db3f2ecd8aff5b0a14013b54bb962">readInt()</a>, and <a class="el" href="tables_8c.html#a20382aae172accd372801f0416367414">tableError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, and <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="miscellaneous_8c.html#aadeb30475fc14c693191f9833a7559b7">table_getPentagons()</a>, and <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>.</p>
 
 </div>
 </div>
@@ -484,7 +696,43 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="tables_8c.html#a20382aae172accd372801f0416367414">tableError()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, and <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb">table_cellToChildren()</a>, <a class="el" href="inspection_8c.html#a23f4c8df855127dd7d56ec5c5950f515">table_getIcosahedronFaces()</a>, <a class="el" href="miscellaneous_8c.html#aadeb30475fc14c693191f9833a7559b7">table_getPentagons()</a>, <a class="el" href="#a213b5e095889c43a3a53a4808a8df3c6">table_gridDiskDistances()</a>, <a class="el" href="#a3a973e90695556611c54189f57cc3c44">table_gridPathCells()</a>, and <a class="el" href="tables_8c.html#ac167778035e49d1664a6c168fb15b500">tmplIndexToIndexes()</a>.</p>
+
+</div>
+</div>
+<a id="ac167778035e49d1664a6c168fb15b500" name="ac167778035e49d1664a6c168fb15b500"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac167778035e49d1664a6c168fb15b500">&#9670;&#160;</a></span>tmplIndexToIndexes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void tmplIndexToIndexes </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">H3Error(*</td>          <td class="paramname"><span class="paramname"><em>function&#160;</em></span>)(H3Index, H3Index *)&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Body of a fill function: f(index) giving <span class="tt">count</span> indexes. </p>
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a34f85e49a183534d8063031d82f3be08">tableArgIndex()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="#a19432eaebfd3bf303330ee2eb29d668d">table_cellToVertexes()</a>, <a class="el" href="directed_edges_8c.html#a219444e0c525bfafc6e1aa2f7c78c120">table_directedEdgeToCells()</a>, <a class="el" href="#a2d5fed8ea8972d8bce940278858cab3d">table_edgeToVertexes()</a>, and <a class="el" href="directed_edges_8c.html#af8a9f50db5b600e5fd741f9dcbf6e053">table_originToDirectedEdges()</a>.</p>
 
 </div>
 </div>

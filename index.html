@@ -142,6 +142,13 @@ Inspection</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_max_face_count(cell)</span>  </td><td class="markdownTableBodyNone">The most icosahedron faces the cell can intersect  </td></tr>
 </table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_icosahedron_faces(cell)</span>  </td><td class="markdownTableBodyNone"><span class="tt">face</span>  </td><td class="markdownTableBodyNone">Each icosahedron face the cell intersects, 0 to 19  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Hierarchy</h2>
 <table class="markdownTable">
@@ -212,6 +219,15 @@ Directed edges</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_geojson(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a GeoJSON <span class="tt">LineString</span>  </td></tr>
 </table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_origin_to_directed_edges(origin)</span>  </td><td class="markdownTableBodyNone"><span class="tt">edge</span>  </td><td class="markdownTableBodyNone">Each directed edge that starts from the cell  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_cells(edge)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">The origin of the edge, then its destination  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Vertexes</h2>
 <table class="markdownTable">
@@ -223,6 +239,15 @@ Vertexes</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_lat(vertex)</span>, <span class="tt">h3_vertex_to_lng(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_is_valid_vertex(vertex)</span>  </td><td class="markdownTableBodyNone">1 if the value is a valid vertex, otherwise 0  </td></tr>
+</table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_vertexes(cell)</span>  </td><td class="markdownTableBodyNone"><span class="tt">vertex</span>  </td><td class="markdownTableBodyNone">Each vertex of the cell  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_edge_to_vertexes(edge)</span>  </td><td class="markdownTableBodyNone"><span class="tt">vertex</span>  </td><td class="markdownTableBodyNone">The vertex the edge starts at, then the one it ends at  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Measurement</h2>
@@ -261,6 +286,17 @@ Miscellaneous</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_rads_to_degs(radians)</span>  </td><td class="markdownTableBodyNone">An angle in radians converted to degrees  </td></tr>
 </table>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_res0_cells()</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each of the 122 cells at resolution 0  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_pentagons(res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each of the 12 pentagons at a resolution  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_get_res0_cells_string()</span>, <span class="tt">h3_get_pentagons_string(res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">The same, with each cell as <span class="tt">TEXT</span>  </td></tr>
+</table>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 Conventions</h1>
 <ul>
@@ -290,7 +326,7 @@ Table functions</h1>
 <div class="fragment"><div class="line"><span class="keyword">select</span> places.cell, disk.cell <span class="keyword">as</span> neighbor</div>
 <div class="line"><span class="keyword">from</span> places, h3_grid_disk(places.cell, <span class="stringliteral">1</span>) <span class="keyword">as</span> disk</div>
 <div class="line"><span class="keyword">where</span> disk.cell &lt;&gt; places.cell;</div>
-</div><!-- fragment --><p>Each group of functions above lists its table functions and their columns. A table function returns no rows if any of its arguments is <span class="tt">NULL</span>. Otherwise the conventions above apply: indexes are returned as <span class="tt">TEXT</span> if the first index argument was <span class="tt">TEXT</span>, and as <span class="tt">INTEGER</span> if it was an <span class="tt">INTEGER</span>.</p>
+</div><!-- fragment --><p>A table function returns no rows if any of its arguments is <span class="tt">NULL</span>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 TODO</h1>
 <ul>

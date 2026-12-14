@@ -89,6 +89,7 @@ Data Fields</h2></td></tr>
 <tr class="memitem:af9bddd37f703e58a48934f081ecdc171" id="r_af9bddd37f703e58a48934f081ecdc171"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9bddd37f703e58a48934f081ecdc171">maxArgs</a></td></tr>
 <tr class="memitem:a313c4d34846aa661c2c8a32407bc9ee5" id="r_a313c4d34846aa661c2c8a32407bc9ee5"><td class="memItemLeft" align="right" valign="top">H3Index&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a313c4d34846aa661c2c8a32407bc9ee5">unused</a></td></tr>
 <tr class="memitem:af4e9c9e256cd1def5613a3e284079a61" id="r_af4e9c9e256cd1def5613a3e284079a61"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4e9c9e256cd1def5613a3e284079a61">fill</a> )(<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:af5c51501e391503e201e3caa3b780c90" id="r_af5c51501e391503e201e3caa3b780c90"><td class="memItemLeft" align="right" valign="top"><a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5">IndexForm</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5c51501e391503e201e3caa3b780c90">form</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A table-valued SQL function. </p>
@@ -122,6 +123,21 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Reads the <span class="tt">argc</span> arguments that were given and stores the rows. </p>
+
+</div>
+</div>
+<a id="af5c51501e391503e201e3caa3b780c90" name="af5c51501e391503e201e3caa3b780c90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5c51501e391503e201e3caa3b780c90">&#9670;&#160;</a></span>form</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5">IndexForm</a> TableFunction::form</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The form the indexes are returned in when no index argument decides it. INTEGER default, TEXT for functions with <span class="tt">_string</span> suffix. </p>
 
 </div>
 </div>

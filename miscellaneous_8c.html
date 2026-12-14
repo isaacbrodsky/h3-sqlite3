@@ -85,24 +85,28 @@ $(function() {
 </p>
 <div class="textblock"><code>#include &quot;<a class="el" href="common_8h_source.html">common.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="functions_8h_source.html">functions.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tables_8h_source.html">tables.h</a>&quot;</code><br />
 <code>#include &lt;assert.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for miscellaneous.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="miscellaneous_8c__incl.png" border="0" usemap="#asrc_2miscellaneous_8c" loading="lazy" alt=""/></div>
 <map name="asrc_2miscellaneous_8c" id="asrc_2miscellaneous_8c">
-<area shape="rect" title="SQL functions for cell counts and angle conversion." alt="" coords="96,5,245,33"/>
-<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="125,81,216,109"/>
-<area shape="poly" title=" " alt="" coords="172,31,173,66,168,64,169,36"/>
-<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="8,81,101,109"/>
-<area shape="poly" title=" " alt="" coords="148,36,90,75,86,70,151,31"/>
-<area shape="rect" title=" " alt="" coords="239,81,312,109"/>
-<area shape="poly" title=" " alt="" coords="190,31,248,72,242,73,189,36"/>
-<area shape="rect" title=" " alt="" coords="5,157,104,184"/>
-<area shape="poly" title=" " alt="" coords="152,109,89,150,87,146,147,110"/>
-<area shape="rect" title=" " alt="" coords="127,157,216,184"/>
-<area shape="poly" title=" " alt="" coords="173,107,174,142,169,140,169,111"/>
-<area shape="poly" title=" " alt="" coords="56,107,57,142,52,140,53,111"/>
+<area shape="rect" title="SQL functions for cell counts and angle conversion." alt="" coords="56,5,205,33"/>
+<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="5,157,96,184"/>
+<area shape="poly" title=" " alt="" coords="97,36,70,55,56,67,46,82,41,96,40,112,44,142,39,142,35,112,36,95,41,80,52,64,66,51,100,31"/>
+<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="121,157,214,184"/>
+<area shape="poly" title=" " alt="" coords="135,31,163,141,158,141,132,35"/>
+<area shape="rect" href="tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="56,81,130,109"/>
+<area shape="poly" title=" " alt="" coords="125,31,109,68,104,66,123,36"/>
+<area shape="rect" title=" " alt="" coords="206,81,279,109"/>
+<area shape="poly" title=" " alt="" coords="151,31,213,72,208,73,150,36"/>
+<area shape="rect" title=" " alt="" coords="119,232,217,260"/>
+<area shape="poly" title=" " alt="" coords="72,182,137,223,132,225,71,187"/>
+<area shape="rect" title=" " alt="" coords="6,232,95,260"/>
+<area shape="poly" title=" " alt="" coords="52,183,53,217,48,216,49,187"/>
+<area shape="poly" title=" " alt="" coords="170,183,170,218,165,215,166,187"/>
+<area shape="poly" title=" " alt="" coords="84,112,68,145,63,142,87,107"/>
 </map>
 </div>
 </div><table class="memberdecls">
@@ -113,6 +117,8 @@ Functions</h2></td></tr>
 <tr class="memitem:acf5443534277dbed2af011a61ff95a55" id="r_acf5443534277dbed2af011a61ff95a55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf5443534277dbed2af011a61ff95a55">sql_pentagonCount</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a54cb12763901f52dae1207f8a87fba77" id="r_a54cb12763901f52dae1207f8a87fba77"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54cb12763901f52dae1207f8a87fba77">sql_degsToRads</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a938d65555147f2baa0752586f5fa017f" id="r_a938d65555147f2baa0752586f5fa017f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938d65555147f2baa0752586f5fa017f">sql_radsToDegs</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a2ab428df1840ccd7c74d150f5de81120" id="r_a2ab428df1840ccd7c74d150f5de81120"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ab428df1840ccd7c74d150f5de81120">table_getRes0Cells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aadeb30475fc14c693191f9833a7559b7" id="r_aadeb30475fc14c693191f9833a7559b7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadeb30475fc14c693191f9833a7559b7">table_getPentagons</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a54cb12763901f52dae1207f8a87fba77" name="a54cb12763901f52dae1207f8a87fba77"></a>
@@ -248,6 +254,62 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aadeb30475fc14c693191f9833a7559b7" name="aadeb30475fc14c693191f9833a7559b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadeb30475fc14c693191f9833a7559b7">&#9670;&#160;</a></span>table_getPentagons()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_getPentagons </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>, <a class="el" href="tables_8c.html#a9571d082878e7184ca6db52f516f4667">tableArgInt()</a>, and <a class="el" href="tables_8c.html#a8d9d3446a73ec76b490ab5c2ae7b6b8c">tableH3Error()</a>.</p>
+
+</div>
+</div>
+<a id="a2ab428df1840ccd7c74d150f5de81120" name="a2ab428df1840ccd7c74d150f5de81120"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ab428df1840ccd7c74d150f5de81120">&#9670;&#160;</a></span>table_getRes0Cells()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void table_getRes0Cells </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_table_result.html">TableResult</a> *</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="tables_8c.html#a913c97a6396f1ec83e01afecdf81a4ec">tableAllocate()</a>.</p>
 
 </div>
 </div>
