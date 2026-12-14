@@ -13,7 +13,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-The result is one file in the `build` directory, which contains H3 and does not need any other library at run time:
+The result is an extension file in the `build` directory:
 
 | Platform | File |
 | --- | --- |
