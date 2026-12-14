@@ -22,3 +22,14 @@ insert into results values
   ('directed_edge_to_boundary_geojson is json', json_extract(json_object('geometry', h3_directed_edge_to_boundary_geojson('16928308280fffff')), '$.geometry.type'), 'LineString'),
   ('directed_edge_to_boundary_wkt null', h3_directed_edge_to_boundary_wkt(null), null),
   ('directed_edge_to_boundary_geojson null', h3_directed_edge_to_boundary_geojson(null), null);
+
+-- Functions that give several rows
+insert into results values
+  ('origin_to_directed_edges', (select group_concat(edge) from h3_origin_to_directed_edges('8928308280fffff')), '11928308280fffff,12928308280fffff,13928308280fffff,14928308280fffff,15928308280fffff,16928308280fffff'),
+  ('origin_to_directed_edges are valid', (select sum(h3_is_valid_directed_edge(edge)) from h3_origin_to_directed_edges('8928308280fffff')), 6),
+  ('origin_to_directed_edges lead to the neighbors', (select count(*) from h3_origin_to_directed_edges('8928308280fffff') where h3_get_directed_edge_destination(edge) in (select cell from h3_grid_ring('8928308280fffff', 1))), 6),
+  ('origin_to_directed_edges pentagon', (select count(*) from h3_origin_to_directed_edges('8009fffffffffff')), 5),
+  ('origin_to_directed_edges integer index', (select group_concat(distinct typeof(edge)) || ' ' || printf('%x', min(edge)) from h3_origin_to_directed_edges(0x8928308280fffff)), 'integer 11928308280fffff'),
+  ('origin_to_directed_edges null', (select count(*) from h3_origin_to_directed_edges(null)), 0),
+  ('directed_edge_to_cells', (select group_concat(cell) from h3_directed_edge_to_cells('16928308280fffff')), '8928308280fffff,8928308280bffff'),
+  ('directed_edge_to_cells null', (select count(*) from h3_directed_edge_to_cells(null)), 0);

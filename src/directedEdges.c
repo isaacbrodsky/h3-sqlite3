@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "functions.h"
+#include "tables.h"
 #include <assert.h>
 
 void sql_cellsToDirectedEdge(sqlite3_context *context, int argc,
@@ -64,4 +65,20 @@ void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context, int argc,
   assert(argc == 1);
   tmplIndexToBoundary(context, argv, directedEdgeToBoundary,
                       GEOMETRY_LINESTRING, FORMAT_GEOJSON);
+}
+
+/*
+ * Functions that give several rows
+ */
+
+void table_originToDirectedEdges(TableResult *result, int argc,
+                                 sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToIndexes(result, argv, 6, originToDirectedEdges);
+}
+
+void table_directedEdgeToCells(TableResult *result, int argc,
+                               sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToIndexes(result, argv, 2, directedEdgeToCells);
 }

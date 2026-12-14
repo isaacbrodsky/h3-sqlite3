@@ -46,3 +46,10 @@ insert into results values
   ('max_face_count hexagon', h3_max_face_count('8928308280fffff'), 2),
   ('max_face_count pentagon', h3_max_face_count('8009fffffffffff'), 5),
   ('max_face_count null', h3_max_face_count(null), null);
+
+-- Functions that give several rows
+insert into results values
+  ('get_icosahedron_faces', (select group_concat(face) from h3_get_icosahedron_faces('8928308280fffff')), '7'),
+  ('get_icosahedron_faces pentagon', (select group_concat(face) from (select face from h3_get_icosahedron_faces('8009fffffffffff') order by 1)), '0,1,2,3,4'),
+  ('get_icosahedron_faces within max_face_count', (select count(*) <= h3_max_face_count('8928308280fffff') from h3_get_icosahedron_faces('8928308280fffff')), 1),
+  ('get_icosahedron_faces null', (select count(*) from h3_get_icosahedron_faces(null)), 0);
