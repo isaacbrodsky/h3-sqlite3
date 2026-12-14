@@ -51,6 +51,7 @@ Each function is described in the [indexing reference](docs/api/indexing.md), wi
 | `h3_cell_to_boundary_wkt(cell)` | The outline of a cell as a WKT `POLYGON` |
 | `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
 | `h3_cell_to_boundary_wkb(cell)` | The outline of a cell as a WKB `POLYGON`, a `BLOB` |
+| `h3_cell_to_boundary_spatialite(cell)` | The outline of a cell as a SpatiaLite `POLYGON` geometry |
 
 ## Inspection
 
@@ -131,6 +132,7 @@ Each function is described in the [directed edges reference](docs/api/directed-e
 | `h3_directed_edge_to_boundary_wkt(edge)` | The edge as a WKT `LINESTRING` |
 | `h3_directed_edge_to_boundary_geojson(edge)` | The edge as a GeoJSON `LineString` |
 | `h3_directed_edge_to_boundary_wkb(edge)` | The edge as a WKB `LINESTRING`, a `BLOB` |
+| `h3_directed_edge_to_boundary_spatialite(edge)` | The edge as a SpatiaLite `LINESTRING` geometry |
 
 Table functions:
 
@@ -219,6 +221,23 @@ select json_object(
 ```
 
 WKB results are little endian and carry no SRID.
+
+## SpatiaLite
+
+The `_spatialite` functions return a geometry in the `BLOB` format of [SpatiaLite](https://www.gaia-gis.it/fossil/libspatialite/index), with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. This extension does not need SpatiaLite to produce it.
+
+```sqlite
+.load ./libh3ext
+.load mod_spatialite
+select AsText(ST_Centroid(h3_cell_to_boundary_spatialite('8928308280fffff')));
+-- POINT(-122.418459 37.776702)
+```
+
+In the other direction, pass the coordinates of a SpatiaLite point:
+
+```sqlite
+select h3_latlng_to_cell(ST_Y(geom), ST_X(geom), 9) from points;
+```
 
 # Table functions
 

@@ -85,7 +85,8 @@ typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
 typedef enum {
   FORMAT_WKT,
   FORMAT_GEOJSON,
-  FORMAT_WKB /**< Well-known binary, as a BLOB */
+  FORMAT_WKB,       /**< Well-known binary, as a BLOB */
+  FORMAT_SPATIALITE /**< SpatiaLite geometry BLOB, in SRID 4326 */
 } GeometryFormat;
 
 /* Each function is documented where it is defined, in common.c. */

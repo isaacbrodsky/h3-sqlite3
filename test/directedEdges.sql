@@ -24,13 +24,22 @@ insert into results values
   ('directed_edge_to_boundary_geojson null', h3_directed_edge_to_boundary_geojson(null), null);
 
 -- Binary boundaries, checked as in indexing.sql. The points of the WKB line
--- start at byte 10.
+-- start at byte 10, and the SpatiaLite geometry at byte 44 is the WKB from
+-- byte 6. The edge runs north east, so its first point is the minimum corner
+-- of the bounding box.
 insert into results values
   ('directed_edge_to_boundary_wkb header', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 1, 9)), '010200000002000000'),
   ('directed_edge_to_boundary_wkb length', length(h3_directed_edge_to_boundary_wkb('16928308280fffff')), 41),
   ('directed_edge_to_boundary_wkb first lng', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 12, 6)), '7266B39A5EC0'),
   ('directed_edge_to_boundary_wkb first lat', hex(substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 20, 6)), '52AE39E34240'),
-  ('directed_edge_to_boundary_wkb null', h3_directed_edge_to_boundary_wkb(null), null);
+  ('directed_edge_to_boundary_spatialite start and srid', hex(substr(h3_directed_edge_to_boundary_spatialite('16928308280fffff'), 1, 6)), '0001E6100000'),
+  ('directed_edge_to_boundary_spatialite geometry header', hex(substr(h3_directed_edge_to_boundary_spatialite('16928308280fffff'), 39, 9)), '7C0200000002000000'),
+  ('directed_edge_to_boundary_spatialite end', hex(substr(h3_directed_edge_to_boundary_spatialite('16928308280fffff'), -1)), 'FE'),
+  ('directed_edge_to_boundary_spatialite length', length(h3_directed_edge_to_boundary_spatialite('16928308280fffff')), 80),
+  ('directed_edge_to_boundary_spatialite geometry is the wkb', substr(h3_directed_edge_to_boundary_spatialite('16928308280fffff'), 44, 36) = substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 6), 1),
+  ('directed_edge_to_boundary_spatialite bounding box', substr(h3_directed_edge_to_boundary_spatialite('16928308280fffff'), 7, 32) = substr(h3_directed_edge_to_boundary_wkb('16928308280fffff'), 10), 1),
+  ('directed_edge_to_boundary_wkb null', h3_directed_edge_to_boundary_wkb(null), null),
+  ('directed_edge_to_boundary_spatialite null', h3_directed_edge_to_boundary_spatialite(null), null);
 
 -- Functions that give several rows
 insert into results values

@@ -30,9 +30,10 @@ insert into results values
   ('cell_to_boundary_geojson null', h3_cell_to_boundary_geojson(null), null);
 
 -- Binary boundaries. The low bits of a coordinate can differ between
--- platforms, so these check the structure and the high bytes of the first
--- point. A point is 16 bytes, and the points of the WKB polygon start at byte
--- 14.
+-- platforms, so these check the structure, the high bytes of the first point
+-- and that the parts of a BLOB agree with each other. A point is 16 bytes: the
+-- points of the WKB polygon start at byte 14, and the SpatiaLite geometry at
+-- byte 44 is the WKB from byte 6.
 insert into results values
   ('cell_to_boundary_wkb type', typeof(h3_cell_to_boundary_wkb('8928308280fffff')), 'blob'),
   ('cell_to_boundary_wkb header', hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 1, 13)), '01030000000100000007000000'),
@@ -43,4 +44,16 @@ insert into results values
   ('cell_to_boundary_wkb integer index', h3_cell_to_boundary_wkb(0x8928308280fffff) = h3_cell_to_boundary_wkb('8928308280fffff'), 1),
   ('cell_to_boundary_wkb pentagon', length(h3_cell_to_boundary_wkb('8009fffffffffff')), 109),
   ('cell_to_boundary_wkb distorted pentagon', length(h3_cell_to_boundary_wkb('81083ffffffffff')), 189),
-  ('cell_to_boundary_wkb null', h3_cell_to_boundary_wkb(null), null);
+  ('cell_to_boundary_spatialite type', typeof(h3_cell_to_boundary_spatialite('8928308280fffff')), 'blob'),
+  ('cell_to_boundary_spatialite start and srid', hex(substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 1, 6)), '0001E6100000'),
+  ('cell_to_boundary_spatialite geometry header', hex(substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 39, 13)), '7C030000000100000007000000'),
+  ('cell_to_boundary_spatialite end', hex(substr(h3_cell_to_boundary_spatialite('8928308280fffff'), -1)), 'FE'),
+  ('cell_to_boundary_spatialite length', length(h3_cell_to_boundary_spatialite('8928308280fffff')), 164),
+  ('cell_to_boundary_spatialite geometry is the wkb', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 44, 120) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 6), 1),
+  ('cell_to_boundary_spatialite min lng', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 7, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 78, 8), 1),
+  ('cell_to_boundary_spatialite min lat', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 15, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 102, 8), 1),
+  ('cell_to_boundary_spatialite max lng', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 23, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 30, 8), 1),
+  ('cell_to_boundary_spatialite max lat', substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 31, 8) = substr(h3_cell_to_boundary_wkb('8928308280fffff'), 54, 8), 1),
+  ('cell_to_boundary_spatialite distorted pentagon', length(h3_cell_to_boundary_spatialite('81083ffffffffff')), 228),
+  ('cell_to_boundary_wkb null', h3_cell_to_boundary_wkb(null), null),
+  ('cell_to_boundary_spatialite null', h3_cell_to_boundary_spatialite(null), null);

@@ -340,16 +340,19 @@ static void resultBoundaryText(sqlite3_context *context,
   }
 }
 
-/** WKB geometry type codes. */
-#define WKB_LINESTRING 2
-#define WKB_POLYGON 3
+/** SRID of WGS 84 longitude and latitude, which boundaries are written in. */
+#define SRID_WGS84 4326
+
+/** Geometry type codes, which WKB and SpatiaLite share. */
+#define BINARY_LINESTRING 2
+#define BINARY_POLYGON 3
 
 /**
- * Size in bytes of the largest WKB boundary: the byte order mark, the
- * geometry type, a ring count, a point count and the points of a closed
- * polygon.
+ * Size in bytes of the largest binary boundary: the SpatiaLite header of 43
+ * bytes, a ring count, a point count, the points of a closed polygon and the
+ * SpatiaLite end marker.
  */
-#define WKB_BOUNDARY_MAX (1 + 4 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16)
+#define BINARY_BOUNDARY_MAX (43 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16 + 1)
 
 /** Write a byte and return the position after it. */
 static unsigned char *putByte(unsigned char *out, unsigned char value) {
@@ -378,23 +381,50 @@ static unsigned char *putDouble(unsigned char *out, double value) {
 }
 
 /**
- * Set the result of the SQL function call to a boundary, as a WKB BLOB. It is
- * written little endian on every platform, so that the same index gives the
- * same bytes.
+ * Set the result of the SQL function call to a boundary, as a WKB or a
+ * SpatiaLite BLOB. Both are written little endian on every platform, so that
+ * the same index gives the same bytes.
  *
- * WKB is a byte order mark, the geometry type and the geometry: for a polygon
- * the number of rings, then for each line the number of points followed by
- * the points.
+ * WKB is a byte order mark, the geometry type and the geometry. A SpatiaLite
+ * BLOB instead begins with a header holding the SRID and the bounding box,
+ * and has an end marker. The geometry itself is the same in both: for a
+ * polygon the number of rings, then for each line the number of points
+ * followed by the points.
  */
-static void resultBoundaryWkb(sqlite3_context *context,
-                              const CellBoundary *boundary, int polygon) {
-  unsigned char buffer[WKB_BOUNDARY_MAX];
+static void resultBoundaryBinary(sqlite3_context *context,
+                                 const CellBoundary *boundary, int polygon,
+                                 int spatialite) {
+  unsigned char buffer[BINARY_BOUNDARY_MAX];
   unsigned char *out = buffer;
+  uint32_t type = polygon ? BINARY_POLYGON : BINARY_LINESTRING;
   // One extra vertex closes a polygon
   int count = boundary->numVerts + (polygon ? 1 : 0);
 
-  out = putByte(out, 0x01); // Little endian
-  out = putUint32(out, polygon ? WKB_POLYGON : WKB_LINESTRING);
+  if (spatialite) {
+    double minLng = radsToDegs(boundary->verts[0].lng);
+    double minLat = radsToDegs(boundary->verts[0].lat);
+    double maxLng = minLng;
+    double maxLat = minLat;
+    for (int i = 1; i < boundary->numVerts; i++) {
+      double lng = radsToDegs(boundary->verts[i].lng);
+      double lat = radsToDegs(boundary->verts[i].lat);
+      minLng = lng < minLng ? lng : minLng;
+      maxLng = lng > maxLng ? lng : maxLng;
+      minLat = lat < minLat ? lat : minLat;
+      maxLat = lat > maxLat ? lat : maxLat;
+    }
+    out = putByte(out, 0x00); // Start
+    out = putByte(out, 0x01); // Little endian
+    out = putUint32(out, SRID_WGS84);
+    out = putDouble(out, minLng);
+    out = putDouble(out, minLat);
+    out = putDouble(out, maxLng);
+    out = putDouble(out, maxLat);
+    out = putByte(out, 0x7c); // End of the bounding box
+  } else {
+    out = putByte(out, 0x01); // Little endian
+  }
+  out = putUint32(out, type);
   if (polygon) {
     out = putUint32(out, 1); // Rings
   }
@@ -404,7 +434,10 @@ static void resultBoundaryWkb(sqlite3_context *context,
     out = putDouble(out, radsToDegs(vert->lng));
     out = putDouble(out, radsToDegs(vert->lat));
   }
-  assert(out - buffer <= WKB_BOUNDARY_MAX);
+  if (spatialite) {
+    out = putByte(out, 0xfe); // End
+  }
+  assert(out - buffer <= BINARY_BOUNDARY_MAX);
   sqlite3_result_blob(context, buffer, (int)(out - buffer), SQLITE_TRANSIENT);
 }
 
@@ -419,7 +452,8 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
   if (format == FORMAT_WKT || format == FORMAT_GEOJSON) {
     resultBoundaryText(context, boundary, polygon, format == FORMAT_GEOJSON);
   } else {
-    resultBoundaryWkb(context, boundary, polygon);
+    resultBoundaryBinary(context, boundary, polygon,
+                         format == FORMAT_SPATIALITE);
   }
 }
 
