@@ -52,6 +52,36 @@ void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   tmplIndexToLatOrLng(context, argv, cellToLatLng, COORDINATE_LNG);
 }
 
+void sql_cellToLatLngWkt(sqlite3_context *context, int argc,
+                         sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, cellToLatLng, FORMAT_WKT);
+}
+
+void sql_cellToLatLngGeoJson(sqlite3_context *context, int argc,
+                             sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, cellToLatLng, FORMAT_GEOJSON);
+}
+
+void sql_cellToLatLngWkb(sqlite3_context *context, int argc,
+                         sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, cellToLatLng, FORMAT_WKB);
+}
+
+void sql_cellToLatLngSpatialite(sqlite3_context *context, int argc,
+                                sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, cellToLatLng, FORMAT_SPATIALITE);
+}
+
+void sql_cellToLatLngGpkg(sqlite3_context *context, int argc,
+                          sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, cellToLatLng, FORMAT_GEOPACKAGE);
+}
+
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
                            sqlite3_value **argv) {
   assert(argc == 1);

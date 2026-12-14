@@ -28,6 +28,36 @@ void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv) {
   tmplIndexToLatOrLng(context, argv, vertexToLatLng, COORDINATE_LNG);
 }
 
+void sql_vertexToLatLngWkt(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, vertexToLatLng, FORMAT_WKT);
+}
+
+void sql_vertexToLatLngGeoJson(sqlite3_context *context, int argc,
+                               sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, vertexToLatLng, FORMAT_GEOJSON);
+}
+
+void sql_vertexToLatLngWkb(sqlite3_context *context, int argc,
+                           sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, vertexToLatLng, FORMAT_WKB);
+}
+
+void sql_vertexToLatLngSpatialite(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, vertexToLatLng, FORMAT_SPATIALITE);
+}
+
+void sql_vertexToLatLngGpkg(sqlite3_context *context, int argc,
+                            sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToPoint(context, argv, vertexToLatLng, FORMAT_GEOPACKAGE);
+}
+
 void sql_isValidVertex(sqlite3_context *context, int argc,
                        sqlite3_value **argv) {
   assert(argc == 1);

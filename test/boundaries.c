@@ -4,18 +4,19 @@
  */
 
 /** @file boundaries.c
- * @brief Tests the binary boundaries against the H3 library.
+ * @brief Tests the binary points and boundaries against the H3 library.
  *
  * SQL cannot read a coordinate out of a BLOB, so the SQL tests only check the
- * structure of a binary boundary. This program reads every part of one, with
+ * structure of a binary geometry. This program reads every part of one, with
  * a reader that is written from the format and shares nothing with the writer
  * in the extension, and compares the points with the ones that H3 gives for
  * the same index. They have to be the same to the last bit. It does so for
  * each binary format: WKB, SpatiaLite and GeoPackage.
  *
  * The indexes are the resolution 0 cells, a descendant of each at every finer
- * resolution, the pentagons of every resolution and the directed edges of all
- * of these.
+ * resolution, the pentagons of every resolution, and the directed edges and
+ * the vertexes of all of these. A cell has its center and its boundary
+ * compared, an edge its boundary and a vertex its location.
  *
  * Usage: boundaries <path of the extension>
  */
@@ -30,19 +31,26 @@
 #define PENTAGONS 12
 #define MAX_RES 15
 
-/** Geometry type codes, which the binary formats share */
-#define WKB_LINESTRING 2
-#define WKB_POLYGON 3
+/** The shape of a geometry, as the type code that the binary formats share */
+typedef enum { SHAPE_POINT = 1, SHAPE_LINESTRING = 2, SHAPE_POLYGON = 3 } Shape;
 
 /** The SRID of SpatiaLite and GeoPackage geometries */
 #define SRID_WGS84 4326
 
-/** The format of a binary boundary */
-typedef enum { BINARY_WKB, BINARY_SPATIALITE, BINARY_GEOPACKAGE } BinaryFormat;
+/** The format of a binary geometry, in the order of `FORMAT_SUFFIXES` */
+typedef enum {
+  BINARY_WKB,
+  BINARY_SPATIALITE,
+  BINARY_GEOPACKAGE,
+  BINARY_FORMATS
+} BinaryFormat;
 
-/** How many indexes had a boundary that was not the expected one */
+/** The end of the name of the SQL functions of each format */
+static const char *const FORMAT_SUFFIXES[] = {"wkb", "spatialite", "gpkg"};
+
+/** How many geometries were not the expected one */
 static int failures = 0;
-/** How many boundaries were compared */
+/** How many geometries were compared */
 static int compared = 0;
 
 /** A BLOB that is being read, and whether a read went past its end. */
@@ -146,9 +154,12 @@ static const char *checkSpatialiteHeader(Reader *reader,
  * byte order of the header, which values the bounding box has, and whether
  * the geometry is empty or of an extended type. Return 0 if the header is as
  * expected, and otherwise a description of the first difference.
+ *
+ * A point is expected to have no bounding box, which the format allows.
  */
 static const char *checkGeoPackageHeader(Reader *reader,
-                                         const CellBoundary *boundary) {
+                                         const CellBoundary *boundary,
+                                         Shape shape) {
   if (readBits(reader, 1) != 'G' || readBits(reader, 1) != 'P') {
     return "magic number";
   }
@@ -158,7 +169,8 @@ static const char *checkGeoPackageHeader(Reader *reader,
   uint64_t flags = readBits(reader, 1);
   reader->littleEndian = (int)(flags & 1);
   // The bounding box of X and Y only, which is what the points have
-  if (((flags >> 1) & 7) != 1) {
+  uint64_t boxKind = (flags >> 1) & 7;
+  if (boxKind != (shape == SHAPE_POINT ? 0 : 1)) {
     return "kind of bounding box";
   }
   if (flags >> 4) {
@@ -166,6 +178,9 @@ static const char *checkGeoPackageHeader(Reader *reader,
   }
   if (readBits(reader, 4) != SRID_WGS84) {
     return "SRS";
+  }
+  if (!boxKind) {
+    return reader->overrun ? "shorter than its header" : 0;
   }
   double minLng = readDouble(reader);
   double maxLng = readDouble(reader);
@@ -178,12 +193,14 @@ static const char *checkGeoPackageHeader(Reader *reader,
 }
 
 /**
- * Compare a binary boundary with a boundary from H3. Return 0 if they are the
- * same, and otherwise a description of the first difference.
+ * Compare a binary geometry with a boundary from H3, which for a point has
+ * one vertex. Return 0 if they are the same, and otherwise a description of
+ * the first difference.
  */
 static const char *checkBinary(const unsigned char *bytes, int length,
                                BinaryFormat format,
-                               const CellBoundary *boundary, int polygon) {
+                               const CellBoundary *boundary, Shape shape) {
+  int polygon = shape == SHAPE_POLYGON;
   Reader reader = {.bytes = bytes, .length = length};
   if (format == BINARY_SPATIALITE) {
     const char *problem = checkSpatialiteHeader(&reader, boundary);
@@ -192,7 +209,7 @@ static const char *checkBinary(const unsigned char *bytes, int length,
     }
   }
   if (format == BINARY_GEOPACKAGE) {
-    const char *problem = checkGeoPackageHeader(&reader, boundary);
+    const char *problem = checkGeoPackageHeader(&reader, boundary, shape);
     if (problem) {
       return problem;
     }
@@ -205,7 +222,7 @@ static const char *checkBinary(const unsigned char *bytes, int length,
     }
     reader.littleEndian = (int)byteOrder;
   }
-  if (readBits(&reader, 4) != (polygon ? WKB_POLYGON : WKB_LINESTRING)) {
+  if (readBits(&reader, 4) != (uint64_t)shape) {
     return "geometry type";
   }
   if (polygon && readBits(&reader, 4) != 1) {
@@ -213,7 +230,8 @@ static const char *checkBinary(const unsigned char *bytes, int length,
   }
   // A polygon repeats its first point to close the ring
   int count = boundary->numVerts + (polygon ? 1 : 0);
-  if (readBits(&reader, 4) != (uint64_t)count) {
+  // A point is its coordinates alone
+  if (shape != SHAPE_POINT && readBits(&reader, 4) != (uint64_t)count) {
     return "number of points";
   }
   for (int i = 0; i < count; i++) {
@@ -237,66 +255,89 @@ static const char *checkBinary(const unsigned char *bytes, int length,
 }
 
 /**
- * Run a boundary function of the extension on an index and compare its result
- * with the boundary from H3.
+ * Run the SQL function of each binary format on an index, and compare its
+ * result with the boundary from H3. The functions are named `prefix`, then
+ * the suffix of the format.
  */
-static void testBoundary(sqlite3 *db, const char *function, BinaryFormat format,
-                         H3Index index, const CellBoundary *boundary,
-                         int polygon) {
-  char *sql = sqlite3_mprintf("select %s(?)", function);
-  sqlite3_stmt *stmt = 0;
-  const char *problem = "could not run the function";
-  if (sql && sqlite3_prepare_v2(db, sql, -1, &stmt, 0) == SQLITE_OK &&
-      sqlite3_bind_int64(stmt, 1, (sqlite3_int64)index) == SQLITE_OK &&
-      sqlite3_step(stmt) == SQLITE_ROW) {
-    if (sqlite3_column_type(stmt, 0) != SQLITE_BLOB) {
-      problem = "not a BLOB";
-    } else {
-      problem =
-          checkBinary(sqlite3_column_blob(stmt, 0),
-                      sqlite3_column_bytes(stmt, 0), format, boundary, polygon);
+static void testGeometry(sqlite3 *db, const char *prefix, H3Index index,
+                         const CellBoundary *boundary, Shape shape) {
+  for (int format = 0; format < BINARY_FORMATS; format++) {
+    char *sql =
+        sqlite3_mprintf("select %s_%s(?)", prefix, FORMAT_SUFFIXES[format]);
+    sqlite3_stmt *stmt = 0;
+    const char *problem = "could not run the function";
+    if (sql && sqlite3_prepare_v2(db, sql, -1, &stmt, 0) == SQLITE_OK &&
+        sqlite3_bind_int64(stmt, 1, (sqlite3_int64)index) == SQLITE_OK &&
+        sqlite3_step(stmt) == SQLITE_ROW) {
+      if (sqlite3_column_type(stmt, 0) != SQLITE_BLOB) {
+        problem = "not a BLOB";
+      } else {
+        problem = checkBinary(sqlite3_column_blob(stmt, 0),
+                              sqlite3_column_bytes(stmt, 0),
+                              (BinaryFormat)format, boundary, shape);
+      }
     }
-  }
-  sqlite3_finalize(stmt);
-  sqlite3_free(sql);
-  compared++;
-  if (problem) {
-    failures++;
-    printf("FAIL: %s(%llx): %s\n", function, (unsigned long long)index,
-           problem);
+    sqlite3_finalize(stmt);
+    sqlite3_free(sql);
+    compared++;
+    if (problem) {
+      failures++;
+      printf("FAIL: %s_%s(%llx): %s\n", prefix, FORMAT_SUFFIXES[format],
+             (unsigned long long)index, problem);
+    }
   }
 }
 
-/** Test the boundary of a cell, and of each directed edge from it. */
+/** Run the SQL functions that give a point on an index, as testGeometry. */
+static void testPoint(sqlite3 *db, const char *prefix, H3Index index,
+                      const LatLng *point) {
+  CellBoundary boundary = {.numVerts = 1, .verts = {*point}};
+  testGeometry(db, prefix, index, &boundary, SHAPE_POINT);
+}
+
+/** Count an index that H3 gave nothing to compare with for. */
+static void failH3(const char *what, H3Index index) {
+  failures++;
+  printf("FAIL: H3 gave no %s for %llx\n", what, (unsigned long long)index);
+}
+
+/**
+ * Test the center and the boundary of a cell, the boundary of each directed
+ * edge from it and the location of each of its vertexes.
+ */
 static void testCell(sqlite3 *db, H3Index cell) {
+  LatLng center;
   CellBoundary boundary;
-  if (cellToBoundary(cell, &boundary)) {
-    failures++;
-    printf("FAIL: H3 gave no boundary for cell %llx\n",
-           (unsigned long long)cell);
+  if (cellToLatLng(cell, &center) || cellToBoundary(cell, &boundary)) {
+    failH3("center or boundary", cell);
     return;
   }
-  testBoundary(db, "h3_cell_to_boundary_wkb", BINARY_WKB, cell, &boundary, 1);
-  testBoundary(db, "h3_cell_to_boundary_spatialite", BINARY_SPATIALITE, cell,
-               &boundary, 1);
-  testBoundary(db, "h3_cell_to_boundary_gpkg", BINARY_GEOPACKAGE, cell,
-               &boundary, 1);
+  testPoint(db, "h3_cell_to_latlng", cell, &center);
+  testGeometry(db, "h3_cell_to_boundary", cell, &boundary, SHAPE_POLYGON);
 
   H3Index edges[6] = {0};
-  if (originToDirectedEdges(cell, edges)) {
-    failures++;
-    printf("FAIL: H3 gave no edges for cell %llx\n", (unsigned long long)cell);
+  H3Index vertexes[6] = {0};
+  if (originToDirectedEdges(cell, edges) || cellToVertexes(cell, vertexes)) {
+    failH3("edges or vertexes", cell);
     return;
   }
   for (int i = 0; i < 6; i++) {
-    // A pentagon has one edge fewer, and a 0 in its place
-    if (edges[i] && !directedEdgeToBoundary(edges[i], &boundary)) {
-      testBoundary(db, "h3_directed_edge_to_boundary_wkb", BINARY_WKB, edges[i],
-                   &boundary, 0);
-      testBoundary(db, "h3_directed_edge_to_boundary_spatialite",
-                   BINARY_SPATIALITE, edges[i], &boundary, 0);
-      testBoundary(db, "h3_directed_edge_to_boundary_gpkg", BINARY_GEOPACKAGE,
-                   edges[i], &boundary, 0);
+    // A pentagon has one edge and one vertex fewer, and a 0 in their place
+    if (edges[i]) {
+      if (directedEdgeToBoundary(edges[i], &boundary)) {
+        failH3("boundary", edges[i]);
+      } else {
+        testGeometry(db, "h3_directed_edge_to_boundary", edges[i], &boundary,
+                     SHAPE_LINESTRING);
+      }
+    }
+    if (vertexes[i]) {
+      LatLng location;
+      if (vertexToLatLng(vertexes[i], &location)) {
+        failH3("location", vertexes[i]);
+      } else {
+        testPoint(db, "h3_vertex_to_latlng", vertexes[i], &location);
+      }
     }
   }
 }
@@ -342,6 +383,6 @@ int main(int argc, char **argv) {
   }
   sqlite3_close(db);
 
-  printf("%d boundaries, %d failed\n", compared, failures);
+  printf("%d geometries, %d failed\n", compared, failures);
   return failures ? 1 : 0;
 }

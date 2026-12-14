@@ -48,6 +48,11 @@ Each function is described in the [indexing reference](docs/api/indexing.md), wi
 | `h3_latlng_to_cell(lat, lng, res)` | The cell containing a point |
 | `h3_latlng_to_cell_string(lat, lng, res)` | The cell containing a point, as `TEXT` |
 | `h3_cell_to_lat(cell)`, `h3_cell_to_lng(cell)` | The center of a cell |
+| `h3_cell_to_latlng_wkt(cell)` | The center of a cell as a WKT `POINT` |
+| `h3_cell_to_latlng_geojson(cell)` | The center of a cell as a GeoJSON `Point` |
+| `h3_cell_to_latlng_wkb(cell)` | The center of a cell as a WKB `POINT`, a `BLOB` |
+| `h3_cell_to_latlng_spatialite(cell)` | The center of a cell as a SpatiaLite `POINT` geometry |
+| `h3_cell_to_latlng_gpkg(cell)` | The center of a cell as a GeoPackage `POINT` geometry |
 | `h3_cell_to_boundary_wkt(cell)` | The outline of a cell as a WKT `POLYGON` |
 | `h3_cell_to_boundary_geojson(cell)` | The outline of a cell as a GeoJSON `Polygon` |
 | `h3_cell_to_boundary_wkb(cell)` | The outline of a cell as a WKB `POLYGON`, a `BLOB` |
@@ -151,6 +156,11 @@ Each function is described in the [vertexes reference](docs/api/vertexes.md), wi
 | --- | --- |
 | `h3_cell_to_vertex(cell, vertex_num)` | A vertex of a cell, numbered from 0 |
 | `h3_vertex_to_lat(vertex)`, `h3_vertex_to_lng(vertex)` | The location of a vertex |
+| `h3_vertex_to_latlng_wkt(vertex)` | The location of a vertex as a WKT `POINT` |
+| `h3_vertex_to_latlng_geojson(vertex)` | The location of a vertex as a GeoJSON `Point` |
+| `h3_vertex_to_latlng_wkb(vertex)` | The location of a vertex as a WKB `POINT`, a `BLOB` |
+| `h3_vertex_to_latlng_spatialite(vertex)` | The location of a vertex as a SpatiaLite `POINT` geometry |
+| `h3_vertex_to_latlng_gpkg(vertex)` | The location of a vertex as a GeoPackage `POINT` geometry |
 | `h3_is_valid_vertex(vertex)` | 1 if the value is a valid vertex, otherwise 0 |
 
 Table functions:
@@ -243,7 +253,7 @@ select h3_latlng_to_cell(ST_Y(geom), ST_X(geom), 9) from points;
 
 ## GeoPackage
 
-The `_gpkg` functions return a geometry in the `BLOB` format of [GeoPackage](https://www.geopackage.org/), with SRS 4326 and a bounding box. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:
+The `_gpkg` functions return a geometry in the `BLOB` format of [GeoPackage](https://www.geopackage.org/), with SRS 4326. A boundary has a bounding box, and a point has none, which is how GDAL writes them. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:
 
 ```sqlite
 .load ./libh3ext

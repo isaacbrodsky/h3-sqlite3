@@ -19,6 +19,16 @@ void sql_latLngToCellString(sqlite3_context *context, int argc,
                             sqlite3_value **argv);
 void sql_cellToLat(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_cellToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_cellToLatLngWkt(sqlite3_context *context, int argc,
+                         sqlite3_value **argv);
+void sql_cellToLatLngGeoJson(sqlite3_context *context, int argc,
+                             sqlite3_value **argv);
+void sql_cellToLatLngWkb(sqlite3_context *context, int argc,
+                         sqlite3_value **argv);
+void sql_cellToLatLngSpatialite(sqlite3_context *context, int argc,
+                                sqlite3_value **argv);
+void sql_cellToLatLngGpkg(sqlite3_context *context, int argc,
+                          sqlite3_value **argv);
 void sql_cellToBoundaryWkt(sqlite3_context *context, int argc,
                            sqlite3_value **argv);
 void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
@@ -96,6 +106,16 @@ void sql_directedEdgeToBoundaryGpkg(sqlite3_context *context, int argc,
 void sql_cellToVertex(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_vertexToLatLngWkt(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_vertexToLatLngGeoJson(sqlite3_context *context, int argc,
+                               sqlite3_value **argv);
+void sql_vertexToLatLngWkb(sqlite3_context *context, int argc,
+                           sqlite3_value **argv);
+void sql_vertexToLatLngSpatialite(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv);
+void sql_vertexToLatLngGpkg(sqlite3_context *context, int argc,
+                            sqlite3_value **argv);
 void sql_isValidVertex(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 
