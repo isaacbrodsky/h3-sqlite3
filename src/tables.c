@@ -142,6 +142,7 @@ int tableArgInt(TableResult *result, sqlite3_value *value, int *out) {
 int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
                        sqlite3_int64 *count) {
   static const char *notAnArray = "expected a JSON array of H3 indexes";
+  static const char *noMemory = "not enough memory for the JSON array";
   if (sqlite3_value_type(value) == SQLITE_NULL) {
     return 0;
   }
@@ -149,7 +150,9 @@ int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
   int rc = sqlite3_prepare_v2(
       result->db, "SELECT key, value FROM json_each(?1)", -1, &statement, 0);
   if (rc != SQLITE_OK) {
-    tableError(result, "the SQLite JSON functions are not available");
+    tableError(result, rc == SQLITE_NOMEM
+                           ? noMemory
+                           : "the SQLite JSON functions are not available");
     return 0;
   }
   sqlite3_bind_value(statement, 1, value);
@@ -162,7 +165,7 @@ int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
       H3Index *grown = sqlite3_realloc64(indexes, (sqlite3_uint64)capacity *
                                                       sizeof(H3Index));
       if (!grown) {
-        error = "not enough memory for the JSON array";
+        error = noMemory;
         break;
       }
       indexes = grown;
@@ -187,8 +190,12 @@ int tableArgIndexArray(TableResult *result, sqlite3_value *value, H3Index **out,
       error = notAnArray;
     }
   }
-  // The statement fails if the argument is not JSON
-  if (!error && rc != SQLITE_DONE) {
+  if (rc == SQLITE_NOMEM ||
+      (error && sqlite3_errcode(result->db) == SQLITE_NOMEM)) {
+    // Text that SQLite could not allocate looks like text that is not an index
+    error = noMemory;
+  } else if (!error && rc != SQLITE_DONE) {
+    // The statement fails if the argument is not JSON
     error = notAnArray;
   }
   sqlite3_finalize(statement);
