@@ -249,7 +249,6 @@ const UnitSet LENGTH_UNITS = {{"km", "m", "rads"},
                               UNIT_COUNT,
                               "unit must be 'km', 'm' or 'rads'"};
 
-// Area units may also be written with a caret, such as 'km^2'
 const UnitSet AREA_UNITS = {{"km2", "m2", "rads2"},
                             {"km^2", "m^2", "rads^2"},
                             UNIT_COUNT,
