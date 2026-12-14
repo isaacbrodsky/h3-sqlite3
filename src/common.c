@@ -10,6 +10,7 @@
 #include "common.h"
 #include <assert.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <string.h>
 
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
@@ -39,8 +40,11 @@ void resultIndexText(sqlite3_context *context, H3Index index) {
   char out[17] = {0};
   /* h3ToString fails only when the buffer is too small, and this one is not. */
   H3Error err = h3ToString(index, out, sizeof(out));
-  assert(!err);
-  (void)err;
+  if (err) {                     // LCOV_EXCL_BR_LINE
+    assert(false);               // LCOV_EXCL_LINE
+    resultH3Error(context, err); // LCOV_EXCL_LINE
+    return;                      // LCOV_EXCL_LINE
+  }
   sqlite3_result_text(context, out, -1, SQLITE_TRANSIENT);
 }
 
