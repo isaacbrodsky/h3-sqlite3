@@ -465,10 +465,8 @@ int registerTableFunctions(sqlite3 *db) {
            function->maxArgs <= TABLE_MAX_ARGS);
     int rc = sqlite3_create_module(db, function->name, &tableModule,
                                    (void *)function);
-    // Tests cannot make this fail: registering the scalar functions fails
-    // first
-    if (rc != SQLITE_OK) { // LCOV_EXCL_BR_LINE
-      return rc;           // LCOV_EXCL_LINE
+    if (rc != SQLITE_OK) {
+      return rc;
     }
   }
   return SQLITE_OK;
