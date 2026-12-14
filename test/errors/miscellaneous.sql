@@ -11,4 +11,5 @@ select h3_rads_to_degs('x') -- expect: h3_rads_to_degs: expected a numeric argum
 select * from h3_get_res0_cells(1) -- expect: too many arguments on h3_get_res0_cells
 select * from h3_get_pentagons(16) -- expect: h3_get_pentagons: Resolution argument was outside of acceptable range
 select * from h3_get_pentagons('x') -- expect: h3_get_pentagons: expected an integer argument
+select * from h3_get_pentagons_string(16) -- expect: h3_get_pentagons_string: Resolution argument was outside of acceptable range
 select * from h3_get_pentagons -- expect: h3_get_pentagons: expected 1 argument

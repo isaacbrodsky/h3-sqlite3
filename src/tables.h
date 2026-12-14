@@ -42,7 +42,8 @@ typedef struct {
   int columns;        /**< Number of result columns of the function */
   /**
    * The form the indexes are returned in: that of the first index argument,
-   * which tableArgIndex sets, or INTEGER if there is none.
+   * which tableArgIndex sets. If the function has no index argument, INTEGER,
+   * or TEXT if its name has a `_string` suffix.
    */
   IndexForm form;
   int hasForm; /**< Whether an index argument has set `form` */
@@ -70,6 +71,11 @@ typedef struct {
   H3Index unused;
   /** Reads the `argc` arguments that were given and stores the rows. */
   void (*fill)(TableResult *result, int argc, sqlite3_value **argv);
+  /**
+   * The form the indexes are returned in when no index argument decides it.
+   * INTEGER default, TEXT for functions with `_string` suffix.
+   */
+  IndexForm form;
 } TableFunction;
 
 /* Each function is documented where it is defined, in tables.c. */

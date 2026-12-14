@@ -50,8 +50,12 @@ static const TableFunction tableFunctions[] = {
     // Miscellaneous
     {"h3_get_res0_cells", "CREATE TABLE x(cell)", 1, 1, 0, 0, H3_NULL,
      table_getRes0Cells},
+    {"h3_get_res0_cells_string", "CREATE TABLE x(cell)", 1, 1, 0, 0, H3_NULL,
+     table_getRes0Cells, INDEX_AS_TEXT},
     {"h3_get_pentagons", "CREATE TABLE x(cell, res HIDDEN)", 1, 1, 1, 1,
      H3_NULL, table_getPentagons},
+    {"h3_get_pentagons_string", "CREATE TABLE x(cell, res HIDDEN)", 1, 1, 1, 1,
+     H3_NULL, table_getPentagons, INDEX_AS_TEXT},
 };
 
 /** The virtual table of a table-valued function. */
@@ -300,6 +304,7 @@ static int tableFilter(sqlite3_vtab_cursor *base, int idxNum,
   }
   TableResult *result = &cursor->result;
   result->columns = function->columns;
+  result->form = function->form;
   function->fill(result, argc, argv);
   if (result->error) {
     sqlite3_free(vtab->zErrMsg);
@@ -374,8 +379,10 @@ int registerTableFunctions(sqlite3 *db) {
            function->maxArgs <= TABLE_MAX_ARGS);
     int rc = sqlite3_create_module(db, function->name, &tableModule,
                                    (void *)function);
-    if (rc != SQLITE_OK) {
-      return rc;
+    // Tests cannot make this fail: registering the scalar functions fails
+    // first
+    if (rc != SQLITE_OK) { // LCOV_EXCL_BR_LINE
+      return rc;           // LCOV_EXCL_LINE
     }
   }
   return SQLITE_OK;

@@ -171,6 +171,7 @@ Table functions:
 | --- | --- | --- |
 | `h3_get_res0_cells()` | `cell` | Each of the 122 cells at resolution 0 |
 | `h3_get_pentagons(res)` | `cell` | Each of the 12 pentagons at a resolution |
+| `h3_get_res0_cells_string()`, `h3_get_pentagons_string(res)` | `cell` | The same, with each cell as `TEXT` |
 
 # Conventions
 
