@@ -237,6 +237,7 @@ ctest --output-on-failure
 ```
 
 Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
+Most are SQL scripts that the `sqlite3` shell runs. `test_oom` is a C program, [test/oom.c](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/test/oom.c), that runs statements with each of their memory allocations failing in turn.
 
 For a coverage report, which needs `gcc` and `lcov`:
 
@@ -249,7 +250,7 @@ To run the tests under a memory or undefined behavior checker, add one of these 
 
 * `-DENABLE_UBSAN=ON` builds the extension and H3 with UBSan.
 * `-DENABLE_ASAN=ON` builds the extension and H3 with ASan. This needs `gcc` on Linux.
-* `-DENABLE_VALGRIND=ON` runs `sqlite3` under Valgrind, which also checks for leaks.
+* `-DENABLE_VALGRIND=ON` runs the tests under Valgrind, which also checks for leaks.
 
 The source should be formatted with `clang-format` 23.
 
