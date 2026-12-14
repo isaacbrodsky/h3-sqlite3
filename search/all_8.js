@@ -1,9 +1,20 @@
 var searchData=
 [
-  ['length_5funits_0',['LENGTH_UNITS',['../common_8c.html#ac7c776c7cb7f1f97613bf873d2dcbd41',1,'LENGTH_UNITS:&#160;common.c'],['../common_8h.html#ac7c776c7cb7f1f97613bf873d2dcbd41',1,'LENGTH_UNITS:&#160;common.c']]],
-  ['length_5funits_5fno_5frads_1',['LENGTH_UNITS_NO_RADS',['../common_8c.html#a21937983a52d1490bc3d53748fdc5dd4',1,'LENGTH_UNITS_NO_RADS:&#160;common.c'],['../common_8h.html#a21937983a52d1490bc3d53748fdc5dd4',1,'LENGTH_UNITS_NO_RADS:&#160;common.c']]],
-  ['license_2',['License',['../index.html#autotoc_md16',1,'']]],
-  ['local_5fi_3',['LOCAL_I',['../traversal_8c.html#af0063c259063c47cbaa4e81d4710efe8a6098963301cc8e64b12f01671649299c',1,'traversal.c']]],
-  ['local_5fj_4',['LOCAL_J',['../traversal_8c.html#af0063c259063c47cbaa4e81d4710efe8ad90113d0bae00f7010cd0b6e4cb748db',1,'traversal.c']]],
-  ['localcoordinate_5',['LocalCoordinate',['../traversal_8c.html#af0063c259063c47cbaa4e81d4710efe8',1,'traversal.c']]]
+  ['in_20python_0',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
+  ['in_20the_20sqlite3_20shell_1',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]],
+  ['index_5fas_5finteger_2',['INDEX_AS_INTEGER',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a7958fdbbcf0e93e18d3604110a87e6cb',1,'common.h']]],
+  ['index_5fas_5ftext_3',['INDEX_AS_TEXT',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5a92518d6e2cdfb822bd60557a7dbbd83c',1,'common.h']]],
+  ['index_5fbad_5ftext_4',['INDEX_BAD_TEXT',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a51ff3d84a3d7d1f48f4dd98dc68e3c97',1,'common.h']]],
+  ['index_5fbad_5ftype_5',['INDEX_BAD_TYPE',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ac6b0ab14b8283a8a901ea26385e1039f',1,'common.h']]],
+  ['index_5fnull_6',['INDEX_NULL',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7a786c1658343f9c6424d71facd6a9c534',1,'common.h']]],
+  ['index_5fok_7',['INDEX_OK',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7ad1c061e9f30e19bea42ad464dc7f6f9c',1,'common.h']]],
+  ['indexform_8',['IndexForm',['../common_8h.html#a6eea0ddb0ff4e6704a4d43ba83ae5be5',1,'common.h']]],
+  ['indexfromvalue_9',['indexFromValue',['../common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9',1,'indexFromValue(sqlite3_value *value, H3Index *out):&#160;common.c'],['../common_8h.html#a46d4c98d168fc3f4c199a8fa24e376d9',1,'indexFromValue(sqlite3_value *value, H3Index *out):&#160;common.c']]],
+  ['indexing_10',['Indexing',['../index.html#autotoc_md4',1,'']]],
+  ['indexing_2ec_11',['indexing.c',['../indexing_8c.html',1,'']]],
+  ['indexstatus_12',['IndexStatus',['../common_8h.html#a4c030923a5d123468325aae3d5e7b8b7',1,'common.h']]],
+  ['inspection_13',['Inspection',['../index.html#autotoc_md5',1,'']]],
+  ['inspection_2ec_14',['inspection.c',['../inspection_8c.html',1,'']]],
+  ['it_20in_20python_15',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]],
+  ['it_20in_20the_20sqlite3_20shell_16',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]]
 ];

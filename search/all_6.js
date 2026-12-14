@@ -1,12 +1,8 @@
 var searchData=
 [
-  ['h3_20sqlite3_0',['h3-sqlite3',['../index.html',1,'']]],
-  ['h3ext_2ec_1',['h3ext.c',['../h3ext_8c.html',1,'']]],
-  ['h3ext_2eh_2',['h3ext.h',['../h3ext_8h.html',1,'']]],
-  ['h3ext_5fexport_3',['H3EXT_EXPORT',['../h3ext_8h.html#a7f888385d6c87eb150b3b453598fb874',1,'h3ext.h']]],
-  ['h3ext_5fmax_5fres_4',['H3EXT_MAX_RES',['../common_8h.html#a0df90cc5d95aa0850f521a7b7b1156f3',1,'common.h']]],
-  ['h3ext_5fresult_5fsubtype_5',['H3EXT_RESULT_SUBTYPE',['../h3ext_8c.html#a698e8eb8836e645bf08f76fb6cf361f3',1,'h3ext.c']]],
-  ['h3extfunction_6',['H3ExtFunction',['../struct_h3_ext_function.html',1,'']]],
-  ['hierarchy_7',['Hierarchy',['../index.html#autotoc_md6',1,'']]],
-  ['hierarchy_2ec_8',['hierarchy.c',['../hierarchy_8c.html',1,'']]]
+  ['geometry_20output_0',['Geometry output',['../index.html#autotoc_md13',1,'']]],
+  ['geometry_5flinestring_1',['GEOMETRY_LINESTRING',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a2fa4038643f256aa1e931ba11fbfc193',1,'common.h']]],
+  ['geometry_5fpolygon_2',['GEOMETRY_POLYGON',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642',1,'common.h']]],
+  ['geometryformat_3',['GeometryFormat',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9',1,'common.h']]],
+  ['geometrytype_4',['GeometryType',['../common_8h.html#a1b753fd9c2659910ca1a042a05b56be6',1,'common.h']]]
 ];

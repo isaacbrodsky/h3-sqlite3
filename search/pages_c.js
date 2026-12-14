@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['vertexes_0',['Vertexes',['../index.html#autotoc_md9',1,'']]]
+  ['python_0',['Load it in Python',['../md_docs_2quick-start.html#autotoc_md20',1,'']]]
 ];
