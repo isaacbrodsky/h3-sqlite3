@@ -11,6 +11,7 @@
 #include "functions.h"
 #include "tables.h"
 #include <assert.h>
+#include <stdbool.h>
 
 /** With one argument, the parent resolution is one coarser than the cell. */
 void sql_cellToParent(sqlite3_context *context, int argc,
@@ -114,8 +115,10 @@ void table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv) {
   }
   err = cellToChildren(parent, res, out);
   // The size was found for the same arguments
-  assert(!err);
-  (void)err;
+  if (err) {                   // LCOV_EXCL_BR_LINE
+    assert(false);             // LCOV_EXCL_LINE
+    tableH3Error(result, err); // LCOV_EXCL_LINE
+  }
 }
 
 void table_compactCells(TableResult *result, int argc, sqlite3_value **argv) {
