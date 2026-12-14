@@ -33,6 +33,8 @@ select printf('%x', h3_latlng_to_cell(37.7759, -122.4180, 9));
 
 You should see `8928308280fffff` as the output.
 
+The [quick start](docs/quick-start.md) has some more first queries.
+
 # Functions
 
 Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case with an `h3_` prefix. `cell`, `edge` and `vertex` arguments are H3 indexes.
