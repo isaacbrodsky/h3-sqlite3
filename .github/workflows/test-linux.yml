@@ -27,13 +27,13 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt-get install sqlite3 libsqlite3-dev doxygen graphviz
+          sudo apt-get install sqlite3 libsqlite3-dev libsqlite3-mod-spatialite doxygen graphviz
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -r dev-requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
       - name: Configure build
-        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
+        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON -DREQUIRE_SPATIALITE=ON .
 
       - name: Formatting check
         working-directory: build

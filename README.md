@@ -273,6 +273,8 @@ ctest --output-on-failure
 
 Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test). The examples in the function reference in `docs/api` are also run as a test, and have to print the output that follows them.
 
+The tests of the binary geometries against SpatiaLite are run only if `sqlite3` can load `mod_spatialite` (`libsqlite3-mod-spatialite` on Debian like systems). Add `-DREQUIRE_SPATIALITE=ON` to the `cmake` command to fail instead of leaving them out.
+
 For a coverage report, which needs `gcc` and `lcov`:
 
 ```bash

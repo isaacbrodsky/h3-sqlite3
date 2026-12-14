@@ -10,7 +10,8 @@
  * structure of a binary boundary. This program reads every part of one, with
  * a reader that is written from the format and shares nothing with the writer
  * in the extension, and compares the points with the ones that H3 gives for
- * the same index. They have to be the same to the last bit.
+ * the same index. They have to be the same to the last bit. It does so for
+ * both binary formats, WKB and SpatiaLite.
  *
  * The indexes are the resolution 0 cells, a descendant of each at every finer
  * resolution, the pentagons of every resolution and the directed edges of all
@@ -29,9 +30,15 @@
 #define PENTAGONS 12
 #define MAX_RES 15
 
-/** WKB geometry type codes */
+/** Geometry type codes, which WKB and SpatiaLite share */
 #define WKB_LINESTRING 2
 #define WKB_POLYGON 3
+
+/** The SRID of SpatiaLite geometries */
+#define SRID_WGS84 4326
+
+/** The format of a binary boundary */
+typedef enum { BINARY_WKB, BINARY_SPATIALITE } BinaryFormat;
 
 /** How many indexes had a boundary that was not the expected one */
 static int failures = 0;
@@ -70,17 +77,73 @@ static double readDouble(Reader *reader) {
 }
 
 /**
- * Compare WKB with a boundary from H3. Return 0 if they are the same, and
- * otherwise a description of the first difference.
+ * Read the header of a SpatiaLite geometry, up to its geometry type, and
+ * compare it with a boundary from H3. The header is a start marker, the byte
+ * order, the SRID, the bounding box of the points and an end marker. Return 0
+ * if it is as expected, and otherwise a description of the first difference.
  */
-static const char *checkWkb(const unsigned char *bytes, int length,
-                            const CellBoundary *boundary, int polygon) {
-  Reader reader = {.bytes = bytes, .length = length};
-  uint64_t byteOrder = readBits(&reader, 1);
-  if (reader.overrun || byteOrder > 1) {
+static const char *checkSpatialiteHeader(Reader *reader,
+                                         const CellBoundary *boundary) {
+  if (readBits(reader, 1) != 0x00 || reader->overrun) {
+    return "start marker";
+  }
+  uint64_t byteOrder = readBits(reader, 1);
+  if (reader->overrun || byteOrder > 1) {
     return "byte order mark";
   }
-  reader.littleEndian = (int)byteOrder;
+  reader->littleEndian = (int)byteOrder;
+  if (readBits(reader, 4) != SRID_WGS84) {
+    return "SRID";
+  }
+  double minLng = readDouble(reader);
+  double minLat = readDouble(reader);
+  double maxLng = readDouble(reader);
+  double maxLat = readDouble(reader);
+  if (reader->overrun) {
+    return "shorter than its bounding box";
+  }
+  // The box has to reach every point, and a point has to be on each side
+  int onMinLng = 0, onMinLat = 0, onMaxLng = 0, onMaxLat = 0;
+  for (int i = 0; i < boundary->numVerts; i++) {
+    double lng = radsToDegs(boundary->verts[i].lng);
+    double lat = radsToDegs(boundary->verts[i].lat);
+    if (lng < minLng || lng > maxLng || lat < minLat || lat > maxLat) {
+      return "bounding box does not hold a point";
+    }
+    onMinLng |= lng == minLng;
+    onMinLat |= lat == minLat;
+    onMaxLng |= lng == maxLng;
+    onMaxLat |= lat == maxLat;
+  }
+  if (!onMinLng || !onMinLat || !onMaxLng || !onMaxLat) {
+    return "bounding box is larger than the points";
+  }
+  if (readBits(reader, 1) != 0x7c) {
+    return "end marker of the bounding box";
+  }
+  return 0;
+}
+
+/**
+ * Compare a binary boundary with a boundary from H3. Return 0 if they are the
+ * same, and otherwise a description of the first difference.
+ */
+static const char *checkBinary(const unsigned char *bytes, int length,
+                               BinaryFormat format,
+                               const CellBoundary *boundary, int polygon) {
+  Reader reader = {.bytes = bytes, .length = length};
+  if (format == BINARY_SPATIALITE) {
+    const char *problem = checkSpatialiteHeader(&reader, boundary);
+    if (problem) {
+      return problem;
+    }
+  } else {
+    uint64_t byteOrder = readBits(&reader, 1);
+    if (reader.overrun || byteOrder > 1) {
+      return "byte order mark";
+    }
+    reader.littleEndian = (int)byteOrder;
+  }
   if (readBits(&reader, 4) != (polygon ? WKB_POLYGON : WKB_LINESTRING)) {
     return "geometry type";
   }
@@ -103,7 +166,10 @@ static const char *checkWkb(const unsigned char *bytes, int length,
       return "coordinates of a point";
     }
   }
-  if (reader.position != length) {
+  if (format == BINARY_SPATIALITE && readBits(&reader, 1) != 0xfe) {
+    return "end marker";
+  }
+  if (reader.overrun || reader.position != length) {
     return "bytes after the geometry";
   }
   return 0;
@@ -113,8 +179,9 @@ static const char *checkWkb(const unsigned char *bytes, int length,
  * Run a boundary function of the extension on an index and compare its result
  * with the boundary from H3.
  */
-static void testBoundary(sqlite3 *db, const char *function, H3Index index,
-                         const CellBoundary *boundary, int polygon) {
+static void testBoundary(sqlite3 *db, const char *function, BinaryFormat format,
+                         H3Index index, const CellBoundary *boundary,
+                         int polygon) {
   char *sql = sqlite3_mprintf("select %s(?)", function);
   sqlite3_stmt *stmt = 0;
   const char *problem = "could not run the function";
@@ -124,8 +191,9 @@ static void testBoundary(sqlite3 *db, const char *function, H3Index index,
     if (sqlite3_column_type(stmt, 0) != SQLITE_BLOB) {
       problem = "not a BLOB";
     } else {
-      problem = checkWkb(sqlite3_column_blob(stmt, 0),
-                         sqlite3_column_bytes(stmt, 0), boundary, polygon);
+      problem =
+          checkBinary(sqlite3_column_blob(stmt, 0),
+                      sqlite3_column_bytes(stmt, 0), format, boundary, polygon);
     }
   }
   sqlite3_finalize(stmt);
@@ -147,7 +215,9 @@ static void testCell(sqlite3 *db, H3Index cell) {
            (unsigned long long)cell);
     return;
   }
-  testBoundary(db, "h3_cell_to_boundary_wkb", cell, &boundary, 1);
+  testBoundary(db, "h3_cell_to_boundary_wkb", BINARY_WKB, cell, &boundary, 1);
+  testBoundary(db, "h3_cell_to_boundary_spatialite", BINARY_SPATIALITE, cell,
+               &boundary, 1);
 
   H3Index edges[6] = {0};
   if (originToDirectedEdges(cell, edges)) {
@@ -158,8 +228,10 @@ static void testCell(sqlite3 *db, H3Index cell) {
   for (int i = 0; i < 6; i++) {
     // A pentagon has one edge fewer, and a 0 in its place
     if (edges[i] && !directedEdgeToBoundary(edges[i], &boundary)) {
-      testBoundary(db, "h3_directed_edge_to_boundary_wkb", edges[i], &boundary,
-                   0);
+      testBoundary(db, "h3_directed_edge_to_boundary_wkb", BINARY_WKB, edges[i],
+                   &boundary, 0);
+      testBoundary(db, "h3_directed_edge_to_boundary_spatialite",
+                   BINARY_SPATIALITE, edges[i], &boundary, 0);
     }
   }
 }
