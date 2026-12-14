@@ -254,21 +254,34 @@ if(ENABLE_VALGRIND)
 endif()
 
 if(SQLITE3_EXECUTABLE)
-    # Results that should match expected values
-    add_test(NAME test_sql
-        COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
-                ".read ${CMAKE_CURRENT_SOURCE_DIR}/test/test.sql"
-        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    set(TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/test)
+    set(TEST_NAMES "")
+    # Results that should match expected values. One test for each source
+    # file, and one for the conventions that all functions share.
+    foreach(group conventions indexing inspection hierarchy traversal
+            directedEdges vertexes measurement miscellaneous)
+        add_test(NAME test_${group}
+            COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
+                    ".read ${TEST_DIR}/setup.sql"
+                    ".read ${TEST_DIR}/${group}.sql"
+                    ".read ${TEST_DIR}/check.sql"
+            WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+        list(APPEND TEST_NAMES test_${group})
+    endforeach()
     # Statements that should fail with a given message
-    add_test(NAME test_errors
-        COMMAND ${CMAKE_COMMAND}
-                -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
-                "-DTEST_WRAPPER=${TEST_WRAPPER}"
-                -DERRORS_FILE=${CMAKE_CURRENT_SOURCE_DIR}/test/errors.sql
-                -P ${CMAKE_CURRENT_SOURCE_DIR}/test/run_error_tests.cmake
-        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    foreach(group arguments conventions inspection hierarchy traversal
+            directedEdges vertexes measurement miscellaneous loading)
+        add_test(NAME test_errors_${group}
+            COMMAND ${CMAKE_COMMAND}
+                    -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
+                    "-DTEST_WRAPPER=${TEST_WRAPPER}"
+                    -DERRORS_FILE=${TEST_DIR}/errors/${group}.sql
+                    -P ${TEST_DIR}/run_error_tests.cmake
+            WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+        list(APPEND TEST_NAMES test_errors_${group})
+    endforeach()
     if(ENABLE_UBSAN)
-        set_tests_properties(test_sql test_errors PROPERTIES
+        set_tests_properties(${TEST_NAMES} PROPERTIES
             ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")
     endif()
 else()
