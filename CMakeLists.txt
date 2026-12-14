@@ -285,6 +285,15 @@ if(SQLITE3_EXECUTABLE)
             WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
         list(APPEND TEST_NAMES test_errors_${group})
     endforeach()
+    # Examples in the function reference, which should print what it says
+    add_test(NAME test_doc_examples
+        COMMAND ${CMAKE_COMMAND}
+                -DSQLITE3_EXECUTABLE=${SQLITE3_EXECUTABLE}
+                "-DTEST_WRAPPER=${TEST_WRAPPER}"
+                -DDOCS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/docs/api
+                -P ${TEST_DIR}/run_doc_examples.cmake
+        WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+    list(APPEND TEST_NAMES test_doc_examples)
     if(ENABLE_UBSAN)
         set_tests_properties(${TEST_NAMES} PROPERTIES
             ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")

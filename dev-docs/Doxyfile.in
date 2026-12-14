@@ -409,6 +409,12 @@ INPUT                  = ../README.md ../docs ../src
 
 USE_MDFILE_AS_MAINPAGE = ../README.md
 
+# The MARKDOWN_ID_STYLE tag sets how the ids of Markdown headings are made.
+# GITHUB makes them as GitHub does, so that a link to a heading, such as
+# [h3_cell_to_parent](#h3_cell_to_parent), works both there and on the website.
+
+MARKDOWN_ID_STYLE      = GITHUB
+
 # If the value of the INPUT tag contains directories, you can use the
 # FILE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp
 # and *.h) to filter out the source-files in the directories. If left
