@@ -73,12 +73,25 @@ static const OomCase oomCases[] = {
      "6|", 0},
     {"select count(*) from h3_get_res0_cells", "122|", 0},
     {"select count(*) from h3_get_pentagons(0)", "12|", 0},
+    // Table-valued functions that take a JSON array, here one that is long
+    // enough for the memory that the indexes are read into to grow
+    {"select cell from h3_compact_cells((select json_group_array(cell) "
+     "from h3_cell_to_children('8928308280fffff', 12)))",
+     "8928308280fffff|", 0},
+    {"select count(*) from h3_compact_cells("
+     "json_array(617700169958293503, 617700169958031359))",
+     "2|", 0},
+    {"select count(*) from h3_uncompact_cells('[\"8928308280fffff\"]', 10)",
+     "7|", 0},
     // Table-valued functions that fail
     {"select * from h3_grid_disk('8928308280fffff')", "",
      "h3_grid_disk: expected 2 arguments"},
     {"select * from h3_grid_disk('zzz', 1)", "", "h3_grid_disk: "},
-    {"select * from h3_grid_disk('8928308280fffff', -1)", "",
-     "h3_grid_disk: "}, // Text arguments that SQLite has to allocate a copy of
+    {"select * from h3_grid_disk('8928308280fffff', -1)", "", "h3_grid_disk: "},
+    {"select * from h3_compact_cells('[\"zzz\"]')", "", "h3_compact_cells: "},
+    {"select * from h3_uncompact_cells('[\"8928308280fffff\"]', 8)", "",
+     "h3_uncompact_cells: "},
+    // Text arguments that SQLite has to allocate a copy of
     {"select h3_cell_to_parent('8928308280fffff', 8)", "8828308281fffff|", 0,
      1},
     {"select h3_cell_area('8928308280fffff', 'km2') > 0", "1|", 0, 1},
