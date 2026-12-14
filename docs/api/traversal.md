@@ -101,3 +101,116 @@ select h3_local_ij_to_cell('8928308280fffff', 1119, 616);
 select h3_local_ij_to_cell('8928308280fffff', 1120, 616);
 -- 89283082803ffff
 ```
+
+## h3_grid_disk
+
+```
+h3_grid_disk(origin, k)
+```
+
+The cells within a distance of a cell, one row for each. The origin is one of them.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* `origin`: a cell.
+* `k`: the distance in cells, 0 or more.
+* Each row has a cell, as `INTEGER` or `TEXT` to match `origin`. The rows are in no particular order. A hexagon has 6 neighbors, so there are 7 rows for a `k` of 1, and fewer near a pentagon.
+* Fails if `k` is negative.
+* H3 function: [gridDisk](https://h3geo.org/docs/api/traversal#griddisk)
+
+```sqlite
+select cell from h3_grid_disk('8928308280fffff', 1) order by cell;
+-- 89283082803ffff
+-- 89283082807ffff
+-- 8928308280bffff
+-- 8928308280fffff
+-- 8928308283bffff
+-- 89283082873ffff
+-- 89283082877ffff
+```
+
+## h3_grid_disk_distances
+
+```
+h3_grid_disk_distances(origin, k)
+```
+
+The cells within a distance of a cell, each with its distance from that cell.
+
+A table function, used in the `FROM` clause. It has the columns `cell` and `distance`.
+
+* `origin`: a cell.
+* `k`: the distance in cells, 0 or more.
+* Each row has a cell, as `INTEGER` or `TEXT` to match `origin`, and its distance from `origin` in cells. The rows are in no particular order.
+* Fails if `k` is negative.
+* H3 function: [gridDiskDistances](https://h3geo.org/docs/api/traversal#griddiskdistances)
+
+```sqlite
+select cell, distance from h3_grid_disk_distances('8928308280fffff', 1)
+order by distance, cell;
+-- 8928308280fffff|0
+-- 89283082803ffff|1
+-- 89283082807ffff|1
+-- 8928308280bffff|1
+-- 8928308283bffff|1
+-- 89283082873ffff|1
+-- 89283082877ffff|1
+```
+
+## h3_grid_ring
+
+```
+h3_grid_ring(origin, k)
+```
+
+The cells at exactly a distance from a cell, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* `origin`: a cell.
+* `k`: the distance in cells, 0 or more. A `k` of 0 gives the origin.
+* Each row has a cell, as `INTEGER` or `TEXT` to match `origin`. The rows are in no particular order.
+* Fails if `k` is negative.
+* H3 function: [gridRing](https://h3geo.org/docs/api/traversal#gridring)
+
+```sqlite
+select cell from h3_grid_ring('8928308280fffff', 1) order by cell;
+-- 89283082803ffff
+-- 89283082807ffff
+-- 8928308280bffff
+-- 8928308283bffff
+-- 89283082873ffff
+-- 89283082877ffff
+
+select count(*) from h3_grid_ring('8928308280fffff', 2);
+-- 12
+```
+
+## h3_grid_path_cells
+
+```
+h3_grid_path_cells(origin, destination)
+```
+
+The cells on a line from one cell to another, one row for each. There is one more row than the [h3_grid_distance](#h3_grid_distance) between the cells.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* `origin`, `destination`: cells of the same resolution.
+* Each row has a cell, as `INTEGER` or `TEXT` to match `origin`. The rows are in order from the origin to the destination, and include both.
+* Fails if the cells have different resolutions, are too far apart, or are on opposite sides of a pentagon.
+* H3 function: [gridPathCells](https://h3geo.org/docs/api/traversal#gridpathcells)
+
+```sqlite
+select cell from h3_grid_path_cells('8928308280fffff', '89283082a67ffff');
+-- 8928308280fffff
+-- 89283082873ffff
+-- 8928308287bffff
+-- 8928308286bffff
+-- 89283082aa7ffff
+-- 89283082aafffff
+-- 89283082a33ffff
+-- 89283082a23ffff
+-- 89283082a2bffff
+-- 89283082a67ffff
+```

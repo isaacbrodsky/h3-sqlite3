@@ -77,3 +77,49 @@ select h3_is_valid_vertex('229283082803ffff');
 select h3_is_valid_vertex('8928308280fffff');
 -- 0
 ```
+
+## h3_cell_to_vertexes
+
+```
+h3_cell_to_vertexes(cell)
+```
+
+The vertexes of a cell, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `vertex`.
+
+* `cell`: a cell.
+* Each row has a vertex, as `INTEGER` or `TEXT` to match `cell`. There are 6 for a hexagon and 5 for a pentagon, in the order of the `vertex_num` of [h3_cell_to_vertex](#h3_cell_to_vertex).
+* `cell` is not checked to be valid. An invalid one gives meaningless rows.
+* H3 function: [cellToVertexes](https://h3geo.org/docs/api/vertex#celltovertexes)
+
+```sqlite
+select vertex from h3_cell_to_vertexes('8928308280fffff');
+-- 229283082803ffff
+-- 23928308280bffff
+-- 22928308280fffff
+-- 23928308280fffff
+-- 229283082807ffff
+-- 239283082803ffff
+```
+
+## h3_edge_to_vertexes
+
+```
+h3_edge_to_vertexes(edge)
+```
+
+The two vertexes at the ends of a directed edge.
+
+A table function, used in the `FROM` clause. It has the column `vertex`.
+
+* `edge`: a directed edge.
+* There are two rows: the vertex the edge starts at, then the one it ends at. Each is `INTEGER` or `TEXT` to match `edge`.
+* Fails if `edge` is not a directed edge.
+* H3 function: `edgeToVertexes`
+
+```sqlite
+select vertex from h3_edge_to_vertexes('14928308280fffff');
+-- 239283082803ffff
+-- 229283082803ffff
+```

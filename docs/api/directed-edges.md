@@ -132,3 +132,49 @@ The line between the two cells of a directed edge, as a GeoJSON `LineString`.
 select h3_directed_edge_to_boundary_geojson('14928308280fffff');
 -- {"type":"LineString","coordinates":[[-122.419530628073,37.7750196737926],[-122.417199718417,37.7751977828934]]}
 ```
+
+## h3_origin_to_directed_edges
+
+```
+h3_origin_to_directed_edges(origin)
+```
+
+The directed edges that start from a cell, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `edge`.
+
+* `origin`: a cell.
+* Each row has a directed edge, as `INTEGER` or `TEXT` to match `origin`. There are 6 for a hexagon and 5 for a pentagon.
+* `origin` is not checked to be valid. An invalid one gives meaningless rows.
+* H3 function: [originToDirectedEdges](https://h3geo.org/docs/api/uniedge#origintodirectededges)
+
+```sqlite
+select edge from h3_origin_to_directed_edges('8928308280fffff');
+-- 11928308280fffff
+-- 12928308280fffff
+-- 13928308280fffff
+-- 14928308280fffff
+-- 15928308280fffff
+-- 16928308280fffff
+```
+
+## h3_directed_edge_to_cells
+
+```
+h3_directed_edge_to_cells(edge)
+```
+
+The two cells of a directed edge.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* `edge`: a directed edge.
+* There are two rows: the origin of the edge, then its destination. Each is `INTEGER` or `TEXT` to match `edge`.
+* Fails if `edge` is not a directed edge.
+* H3 function: [directedEdgeToCells](https://h3geo.org/docs/api/uniedge#directededgetocells)
+
+```sqlite
+select cell from h3_directed_edge_to_cells('14928308280fffff');
+-- 8928308280fffff
+-- 89283082803ffff
+```

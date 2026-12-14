@@ -86,3 +86,77 @@ An angle in radians converted to degrees.
 select round(h3_rads_to_degs(1), 6);
 -- 57.29578
 ```
+
+## h3_get_res0_cells
+
+```
+h3_get_res0_cells()
+```
+
+The 122 cells at resolution 0, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* Each row has a cell, as `INTEGER`.
+* H3 function: [getRes0Cells](https://h3geo.org/docs/api/misc#getres0cells)
+
+```sqlite
+select count(*) from h3_get_res0_cells();
+-- 122
+
+select cell from h3_get_res0_cells() limit 2;
+-- 576495936675512319
+-- 576531121047601151
+```
+
+## h3_get_res0_cells_string
+
+```
+h3_get_res0_cells_string()
+```
+
+The same as [h3_get_res0_cells](#h3_get_res0_cells), but each cell is `TEXT`.
+
+```sqlite
+select cell from h3_get_res0_cells_string() limit 2;
+-- 8001fffffffffff
+-- 8003fffffffffff
+```
+
+## h3_get_pentagons
+
+```
+h3_get_pentagons(res)
+```
+
+The 12 pentagons at a resolution, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `cell`.
+
+* `res`: the resolution, 0 to 15.
+* Each row has a cell, as `INTEGER`.
+* Fails if `res` is not 0 to 15.
+* H3 function: [getPentagons](https://h3geo.org/docs/api/misc#getpentagons)
+
+```sqlite
+select count(*) from h3_get_pentagons(9);
+-- 12
+
+select cell from h3_get_pentagons(0) limit 2;
+-- 576636674163867647
+-- 576988517884755967
+```
+
+## h3_get_pentagons_string
+
+```
+h3_get_pentagons_string(res)
+```
+
+The same as [h3_get_pentagons](#h3_get_pentagons), but each cell is `TEXT`.
+
+```sqlite
+select cell from h3_get_pentagons_string(0) limit 2;
+-- 8009fffffffffff
+-- 801dfffffffffff
+```

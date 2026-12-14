@@ -231,3 +231,29 @@ select h3_max_face_count('8928308280fffff');
 select h3_max_face_count('8009fffffffffff');
 -- 5
 ```
+
+## h3_get_icosahedron_faces
+
+```
+h3_get_icosahedron_faces(cell)
+```
+
+The faces of the icosahedron that a cell intersects, one row for each.
+
+A table function, used in the `FROM` clause. It has the column `face`.
+
+* `cell`: a cell.
+* Each row has the number of a face, an `INTEGER` from 0 to 19. The rows are in no particular order. There are at most as many as [h3_max_face_count](#h3_max_face_count) gives.
+* H3 function: [getIcosahedronFaces](https://h3geo.org/docs/api/inspection#geticosahedronfaces)
+
+```sqlite
+select face from h3_get_icosahedron_faces('8928308280fffff');
+-- 7
+
+select face from h3_get_icosahedron_faces('8009fffffffffff') order by face;
+-- 0
+-- 1
+-- 2
+-- 3
+-- 4
+```
