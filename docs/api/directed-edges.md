@@ -175,6 +175,27 @@ select hex(substr(h3_directed_edge_to_boundary_spatialite('14928308280fffff'), 1
 -- 0001E6100000
 ```
 
+## h3_directed_edge_to_boundary_gpkg
+
+```
+h3_directed_edge_to_boundary_gpkg(edge)
+```
+
+The line between the two cells of a directed edge, as a GeoPackage `LINESTRING` geometry.
+
+* `edge`: a directed edge.
+* Returns a `BLOB` that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has a bounding box. Coordinates are as for [h3_directed_edge_to_boundary_wkb](#h3_directed_edge_to_boundary_wkb).
+* Fails if `edge` is not a directed edge.
+* H3 function: [directedEdgeToBoundary](https://h3geo.org/docs/api/uniedge#directededgetoboundary)
+
+```sqlite
+select length(h3_directed_edge_to_boundary_gpkg('14928308280fffff'));
+-- 81
+
+select hex(substr(h3_directed_edge_to_boundary_gpkg('14928308280fffff'), 1, 8));
+-- 47500003E6100000
+```
+
 ## h3_origin_to_directed_edges
 
 ```
