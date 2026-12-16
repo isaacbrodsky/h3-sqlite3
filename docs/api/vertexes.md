@@ -58,6 +58,105 @@ select round(h3_vertex_to_lng('229283082803ffff'), 6);
 -- -122.4172
 ```
 
+## h3_vertex_to_latlng_wkt
+
+```
+h3_vertex_to_latlng_wkt(vertex)
+```
+
+The location of a vertex as a WKT `POINT`.
+
+* `vertex`: a vertex.
+* Returns `TEXT`. Coordinates are in degrees, longitude first.
+* `vertex` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [vertexToLatLng](https://h3geo.org/docs/api/vertex#vertextolatlng)
+
+```sqlite
+select h3_vertex_to_latlng_wkt('229283082803ffff');
+-- POINT(-122.417199718417 37.7751977828934)
+```
+
+## h3_vertex_to_latlng_geojson
+
+```
+h3_vertex_to_latlng_geojson(vertex)
+```
+
+The location of a vertex as a GeoJSON `Point`.
+
+* `vertex`: a vertex.
+* Returns `TEXT` that the SQLite JSON functions treat as JSON. Coordinates are as for [h3_vertex_to_latlng_wkt](#h3_vertex_to_latlng_wkt).
+* `vertex` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [vertexToLatLng](https://h3geo.org/docs/api/vertex#vertextolatlng)
+
+```sqlite
+select h3_vertex_to_latlng_geojson('229283082803ffff');
+-- {"type":"Point","coordinates":[-122.417199718417,37.7751977828934]}
+```
+
+## h3_vertex_to_latlng_wkb
+
+```
+h3_vertex_to_latlng_wkb(vertex)
+```
+
+The location of a vertex as a WKB `POINT`.
+
+* `vertex`: a vertex.
+* Returns a `BLOB` of well-known binary, little endian and with no SRID. Coordinates are as for [h3_vertex_to_latlng_wkt](#h3_vertex_to_latlng_wkt), but are not rounded.
+* `vertex` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [vertexToLatLng](https://h3geo.org/docs/api/vertex#vertextolatlng)
+
+```sqlite
+select length(h3_vertex_to_latlng_wkb('229283082803ffff'));
+-- 21
+
+select hex(substr(h3_vertex_to_latlng_wkb('229283082803ffff'), 1, 5));
+-- 0101000000
+```
+
+## h3_vertex_to_latlng_spatialite
+
+```
+h3_vertex_to_latlng_spatialite(vertex)
+```
+
+The location of a vertex as a SpatiaLite `POINT` geometry.
+
+* `vertex`: a vertex.
+* Returns a `BLOB` that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for [h3_vertex_to_latlng_wkb](#h3_vertex_to_latlng_wkb).
+* `vertex` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [vertexToLatLng](https://h3geo.org/docs/api/vertex#vertextolatlng)
+
+```sqlite
+select length(h3_vertex_to_latlng_spatialite('229283082803ffff'));
+-- 60
+
+select hex(substr(h3_vertex_to_latlng_spatialite('229283082803ffff'), 1, 6));
+-- 0001E6100000
+```
+
+## h3_vertex_to_latlng_gpkg
+
+```
+h3_vertex_to_latlng_gpkg(vertex)
+```
+
+The location of a vertex as a GeoPackage `POINT` geometry.
+
+* `vertex`: a vertex.
+* Returns a `BLOB` that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has no bounding box, which is how GDAL writes a point. Coordinates are as for [h3_vertex_to_latlng_wkb](#h3_vertex_to_latlng_wkb).
+* `vertex` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [vertexToLatLng](https://h3geo.org/docs/api/vertex#vertextolatlng)
+
+```sqlite
+select length(h3_vertex_to_latlng_gpkg('229283082803ffff'));
+-- 29
+
+select hex(substr(h3_vertex_to_latlng_gpkg('229283082803ffff'), 1, 8));
+-- 47500001E6100000
+```
+
 ## h3_is_valid_vertex
 
 ```
