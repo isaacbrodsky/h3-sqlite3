@@ -41,6 +41,8 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 
 ## Indexing
 
+Each function is described in the [indexing reference](docs/api/indexing.md), with examples.
+
 | Function | Returns |
 | --- | --- |
 | `h3_latlng_to_cell(lat, lng, res)` | The cell containing a point |
@@ -51,6 +53,8 @@ Names follow the [H3 API](https://h3geo.org/docs/api/indexing), in snake case wi
 | `h3_cell_to_boundary_wkb(cell)` | The outline of a cell as a WKB `POLYGON`, a `BLOB` |
 
 ## Inspection
+
+Each function is described in the [inspection reference](docs/api/inspection.md), with examples.
 
 | Function | Returns |
 | --- | --- |
@@ -75,6 +79,8 @@ Table functions:
 
 ## Hierarchy
 
+Each function is described in the [hierarchy reference](docs/api/hierarchy.md), with examples.
+
 | Function | Returns |
 | --- | --- |
 | `h3_cell_to_parent(cell [, res])` | The ancestor of a cell at a coarser resolution |
@@ -93,6 +99,8 @@ Table functions:
 
 ## Traversal
 
+Each function is described in the [traversal reference](docs/api/traversal.md), with examples.
+
 | Function | Returns |
 | --- | --- |
 | `h3_grid_distance(origin, destination)` | The distance between two cells, in cells |
@@ -110,6 +118,8 @@ Table functions:
 | `h3_grid_path_cells(origin, destination)` | `cell` | Each cell on a line from the origin to the destination, in that order |
 
 ## Directed edges
+
+Each function is described in the [directed edges reference](docs/api/directed-edges.md), with examples.
 
 | Function | Returns |
 | --- | --- |
@@ -131,6 +141,8 @@ Table functions:
 
 ## Vertexes
 
+Each function is described in the [vertexes reference](docs/api/vertexes.md), with examples.
+
 | Function | Returns |
 | --- | --- |
 | `h3_cell_to_vertex(cell, vertex_num)` | A vertex of a cell, numbered from 0 |
@@ -146,6 +158,8 @@ Table functions:
 
 ## Measurement
 
+Each function is described in the [measurement reference](docs/api/measurement.md), with examples.
+
 * Length units: `'km'`, `'m'` or `'rads'`
 * Area units: `'km^2'`, `'m^2'` or `'rads^2'` (may also be written as `'km2'`, `'m2'` or `'rads2'`)
 
@@ -160,6 +174,8 @@ Note: averages do not support radians.
 | `h3_great_circle_distance(lat1, lng1, lat2, lng2, unit)` | The distance between two points |
 
 ## Miscellaneous
+
+Each function is described in the [miscellaneous reference](docs/api/miscellaneous.md), with examples.
 
 | Function | Returns |
 | --- | --- |
@@ -236,7 +252,7 @@ Install `sqlite3` on Debian like systems, then in the build directory run:
 ctest --output-on-failure
 ```
 
-Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test).
+Tests are in [test](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test). The examples in the function reference in `docs/api` are also run as a test, and have to print the output that follows them.
 
 For a coverage report, which needs `gcc` and `lcov`:
 
