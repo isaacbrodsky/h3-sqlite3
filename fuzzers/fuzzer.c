@@ -105,10 +105,33 @@ static uint64_t readUint64(Reader *reader) {
   return value;
 }
 
+/* Fields of an H3 index: the bit each starts at, and its number of bits */
+#define INDEX_HIGH_BIT 63
+#define INDEX_MODE_OFFSET 59
+#define INDEX_MODE_BITS 4
+#define INDEX_RESERVED_OFFSET 56
+#define INDEX_RESERVED_BITS 3
+#define INDEX_RES_OFFSET 52
+#define INDEX_BASE_CELL_OFFSET 45
+#define INDEX_BASE_CELL_BITS 7
+#define INDEX_DIGIT_BITS 3
+
+/** Set the field of `index` at `offset` that has `bits` bits to `value`. */
+static uint64_t setIndexField(uint64_t index, int offset, int bits,
+                              uint64_t value) {
+  uint64_t mask = ((1ULL << bits) - 1) << offset;
+  return (index & ~mask) | ((value << offset) & mask);
+}
+
+/** The offset of digit `r` of an index, for resolution `r` from 1 to 15. */
+static int digitOffset(int r) { return (15 - r) * INDEX_DIGIT_BITS; }
+
 /**
- * An H3 index that is likely to be close to valid: a cell, directed edge or
- * vertex with a valid resolution, base cell and digits. The fuzzer can still
- * damage any part of it, as each part comes from the input.
+ * An H3 index that is valid or nearly so: a cell, directed edge or vertex
+ * with a valid resolution, base cell and digits, which a last byte either
+ * leaves alone or uses to break exactly one field of, with a value from the
+ * input. Breaking one field reaches each check that an index is valid, which
+ * a random 64 bit integer almost never gets past the first of.
  */
 static uint64_t readIndex(Reader *reader) {
   static const uint64_t modes[] = {1, 1, 2, 4};
@@ -118,14 +141,44 @@ static uint64_t readIndex(Reader *reader) {
   uint64_t reserved = mode == 2   ? 1 + kind / 4 % 6
                       : mode == 4 ? kind / 4 % 6
                                   : 0;
-  uint64_t res = readByte(reader) % 16;
+  int res = readByte(reader) % 16;
   uint64_t baseCell = readByte(reader) % 122;
-  uint64_t index =
-      (mode << 59) | (reserved << 56) | (res << 52) | (baseCell << 45);
-  for (uint64_t r = 1; r <= 15; r++) {
+  uint64_t index = (mode << INDEX_MODE_OFFSET) |
+                   (reserved << INDEX_RESERVED_OFFSET) |
+                   ((uint64_t)res << INDEX_RES_OFFSET) |
+                   (baseCell << INDEX_BASE_CELL_OFFSET);
+  for (int r = 1; r <= 15; r++) {
     // Digits after the resolution are 7, the ones up to it 0 to 6
     uint64_t digit = r <= res ? readByte(reader) % 7 : 7;
-    index |= digit << ((15 - r) * 3);
+    index |= digit << digitOffset(r);
+  }
+  // In 3 cases of 8, and when the input has run out, the index is left as it
+  // is
+  uint8_t damage = readByte(reader);
+  switch (damage % 8) {
+  case 0:
+  case 1:
+  case 2:
+    break;
+  case 3: // The high bit, which must be 0
+    index |= 1ULL << INDEX_HIGH_BIT;
+    break;
+  case 4: // Any mode, including ones that are not valid
+    index = setIndexField(index, INDEX_MODE_OFFSET, INDEX_MODE_BITS,
+                          readByte(reader));
+    break;
+  case 5: // Any reserved bits, such as a cell with them set
+    index = setIndexField(index, INDEX_RESERVED_OFFSET, INDEX_RESERVED_BITS,
+                          readByte(reader));
+    break;
+  case 6: // Any base cell, including 122 to 127
+    index = setIndexField(index, INDEX_BASE_CELL_OFFSET, INDEX_BASE_CELL_BITS,
+                          readByte(reader));
+    break;
+  default: // Any one digit: 7 up to the resolution, or not 7 after it
+    index = setIndexField(index, digitOffset(1 + damage / 8 % 15),
+                          INDEX_DIGIT_BITS, readByte(reader));
+    break;
   }
   return index;
 }
