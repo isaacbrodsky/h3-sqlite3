@@ -128,10 +128,11 @@ static int digitOffset(int r) { return (15 - r) * INDEX_DIGIT_BITS; }
 
 /**
  * An H3 index that is valid or nearly so: a cell, directed edge or vertex
- * with a valid resolution, base cell and digits, which a last byte either
- * leaves alone or uses to break exactly one field of, with a value from the
- * input. Breaking one field reaches each check that an index is valid, which
- * a random 64 bit integer almost never gets past the first of.
+ * with a valid resolution, base cell and digits, which a byte either leaves
+ * alone or uses to break exactly one field of, with a value from the input.
+ * Breaking one field reaches each check that an index is valid, which a
+ * random 64 bit integer almost never gets past the first of. A second pass
+ * can then flip any bits, to break several fields at once.
  */
 static uint64_t readIndex(Reader *reader) {
   static const uint64_t modes[] = {1, 1, 2, 4};
@@ -179,6 +180,11 @@ static uint64_t readIndex(Reader *reader) {
     index = setIndexField(index, digitOffset(1 + damage / 8 % 15),
                           INDEX_DIGIT_BITS, readByte(reader));
     break;
+  }
+  // A second pass, in 1 case of 4, flips any bits that the input chooses, so
+  // that any combination of fields can be broken
+  if (readByte(reader) % 4 == 3) {
+    index ^= readUint64(reader);
   }
   return index;
 }
