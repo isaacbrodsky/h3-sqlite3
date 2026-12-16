@@ -17,6 +17,9 @@ static const char *notAPolygon(GeometryFormat format) {
                                   : "expected a WKT POLYGON";
 }
 
+/** The error for a polygon that there is not enough memory to read. */
+static const char noMemory[] = "not enough memory for the polygon";
+
 /** A point of a polygon as it is read, with the number of its ring. */
 typedef struct {
   LatLng vertex;
@@ -29,10 +32,11 @@ typedef struct {
  * This only checks what it needs to. Reading the result as JSON finds the
  * other mistakes, such as brackets that do not match.
  *
- * @return The coordinates, to free with sqlite3_free, or 0 if the text is not
- * a WKT polygon or there is not enough memory.
+ * @return The coordinates, to free with sqlite3_free. 0 if the text is not a
+ * WKT polygon, or if there is not enough memory, in which case `outOfMemory`
+ * is set to 1.
  */
-static char *wktToCoordinates(sqlite3 *db, const char *wkt) {
+static char *wktToCoordinates(sqlite3 *db, const char *wkt, int *outOfMemory) {
   static const char *spaces = " \t\r\n";
   wkt += strspn(wkt, spaces);
   if (sqlite3_strnicmp(wkt, "POLYGON", 7) != 0) {
@@ -67,6 +71,7 @@ static char *wktToCoordinates(sqlite3 *db, const char *wkt) {
       return 0;
     }
   }
+  *outOfMemory = sqlite3_str_errcode(out) == SQLITE_NOMEM;
   return sqlite3_str_finish(out);
 }
 
@@ -83,21 +88,23 @@ static const char *readRingVertexes(sqlite3 *db, const char *sql,
                                     const char *json, const char *notAPolygon,
                                     RingVertex **out, sqlite3_int64 *count) {
   sqlite3_stmt *statement;
-  if (sqlite3_prepare_v2(db, sql, -1, &statement, 0) != SQLITE_OK) {
-    return "the SQLite JSON functions are not available";
-  }
-  sqlite3_bind_text(statement, 1, json, -1, SQLITE_STATIC);
+  int rc = sqlite3_prepare_v2(db, sql, -1, &statement, 0);
   RingVertex *vertexes = 0;
   sqlite3_int64 used = 0, capacity = 0;
   const char *error = 0;
-  int rc;
+  if (rc != SQLITE_OK) {
+    // Unless an allocation failed, which is checked for after the rows
+    error = "the SQLite JSON functions are not available";
+  } else {
+    sqlite3_bind_text(statement, 1, json, -1, SQLITE_STATIC);
+  }
   while (!error && (rc = sqlite3_step(statement)) == SQLITE_ROW) {
     if (used == capacity) {
       capacity = capacity ? capacity * 2 : 64;
       RingVertex *grown = sqlite3_realloc64(vertexes, (sqlite3_uint64)capacity *
                                                           sizeof(RingVertex));
       if (!grown) {
-        error = "not enough memory for the polygon";
+        error = noMemory;
         break;
       }
       vertexes = grown;
@@ -115,8 +122,11 @@ static const char *readRingVertexes(sqlite3 *db, const char *sql,
     vertex->vertex.lng = degsToRads(sqlite3_column_double(statement, 1));
     vertex->vertex.lat = degsToRads(sqlite3_column_double(statement, 2));
   }
-  // The statement fails if the text is not JSON
-  if (!error && rc != SQLITE_DONE) {
+  if (rc == SQLITE_NOMEM) {
+    // An allocation failed in preparing the statement or in running it
+    error = noMemory;
+  } else if (!error && rc != SQLITE_DONE) {
+    // The statement fails if the text is not JSON
     error = notAPolygon;
   }
   sqlite3_finalize(statement);
@@ -163,9 +173,14 @@ static int tableArgPolygon(TableResult *result, sqlite3_value *value,
   if (sqlite3_value_type(value) == SQLITE_NULL) {
     return 0;
   }
-  const char *text = (const char *)sqlite3_value_text(value);
-  if (sqlite3_value_type(value) != SQLITE_TEXT || !text) {
+  if (sqlite3_value_type(value) != SQLITE_TEXT) {
     tableError(result, notPolygon);
+    return 0;
+  }
+  const char *text = (const char *)sqlite3_value_text(value);
+  if (!text) {
+    // SQLite could not allocate a copy of text that is not stored as UTF-8
+    tableError(result, noMemory);
     return 0;
   }
   // Read the points, in the order of the text
@@ -176,10 +191,12 @@ static int tableArgPolygon(TableResult *result, sqlite3_value *value,
     error = readRingVertexes(result->db, geoJsonSql, text, notPolygon,
                              &vertexes, &count);
   } else {
-    char *coordinates = wktToCoordinates(result->db, text);
-    error = coordinates ? readRingVertexes(result->db, wktSql, coordinates,
-                                           notPolygon, &vertexes, &count)
-                        : notPolygon;
+    int wktNoMemory = 0;
+    char *coordinates = wktToCoordinates(result->db, text, &wktNoMemory);
+    error = coordinates   ? readRingVertexes(result->db, wktSql, coordinates,
+                                             notPolygon, &vertexes, &count)
+            : wktNoMemory ? noMemory
+                          : notPolygon;
     sqlite3_free(coordinates);
   }
   if (error) {
@@ -196,7 +213,7 @@ static int tableArgPolygon(TableResult *result, sqlite3_value *value,
   GeoLoop *loops =
       sqlite3_malloc64((sqlite3_uint64)(holes + 1) * sizeof(GeoLoop));
   if (!verts || !loops) {
-    error = "not enough memory for the polygon";
+    error = noMemory;
   }
   GeoLoop *loop = loops;
   for (sqlite3_int64 i = 0; i < count && !error; i++) {
@@ -252,7 +269,12 @@ static int tableArgContainment(TableResult *result, sqlite3_value *value,
     return 0;
   }
   const char *text = (const char *)sqlite3_value_text(value);
-  for (uint32_t mode = 0; text && mode < CONTAINMENT_INVALID; mode++) {
+  if (!text) {
+    // SQLite could not allocate a copy of text that is not stored as UTF-8
+    tableError(result, "not enough memory for the containment");
+    return 0;
+  }
+  for (uint32_t mode = 0; mode < CONTAINMENT_INVALID; mode++) {
     if (strcmp(text, names[mode]) == 0) {
       *out = mode;
       return 1;

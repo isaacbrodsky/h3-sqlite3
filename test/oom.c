@@ -93,6 +93,33 @@ static const OomCase oomCases[] = {
      "2|", 0},
     {"select count(*) from h3_uncompact_cells('[\"8928308280fffff\"]', 10)",
      "7|", 0},
+    // Table-valued functions that take a polygon, as WKT and as GeoJSON with
+    // a hole
+    {"select count(*) from h3_polygon_wkt_to_cells('POLYGON((-122.42 37.77,"
+     "-122.41 37.77,-122.41 37.78,-122.42 37.78,-122.42 37.77))', 9)",
+     "10|", 0},
+    {"select count(*) from h3_polygon_geojson_to_cells('{\"type\":\"Polygon\","
+     "\"coordinates\":[[[-122.42,37.77],[-122.41,37.77],[-122.41,37.78],"
+     "[-122.42,37.78],[-122.42,37.77]],[[-122.418,37.772],[-122.412,37.772],"
+     "[-122.412,37.778],[-122.418,37.778],[-122.418,37.772]]]}', 9)",
+     "8|", 0},
+    {"select count(*) from h3_polygon_wkt_to_cells_experimental_string("
+     "'POLYGON((-122.42 37.77,-122.41 37.77,-122.41 37.78,-122.42 37.78,"
+     "-122.42 37.77))', 9, 'overlapping')",
+     "18|", 0},
+    // The same square with enough points along its sides for the memory they
+    // are read into to grow. Each of 100 points is t of the way along a side.
+    {"select count(*) from h3_polygon_geojson_to_cells((select "
+     "json_object('type', 'Polygon', 'coordinates', json_array("
+     "json_group_array(json_array("
+     "-122.42 + 0.01 * (case side when 0 then t when 1 then 1 "
+     "when 2 then 1 - t else 0 end), "
+     "37.77 + 0.01 * (case side when 0 then 0 when 1 then t "
+     "when 2 then 1 else 1 - t end))))) "
+     "from (select key / 25 as side, (key % 25) / 25.0 as t "
+     "from json_each('[' || substr(replace(hex(zeroblob(100)), '00', ',0'), 2) "
+     "|| ']'))), 9)",
+     "10|", 0},
     // Table-valued functions that fail
     {"select * from h3_grid_disk('8928308280fffff')", "",
      "h3_grid_disk: expected 2 arguments"},
@@ -101,12 +128,23 @@ static const OomCase oomCases[] = {
     {"select * from h3_compact_cells('[\"zzz\"]')", "", "h3_compact_cells: "},
     {"select * from h3_uncompact_cells('[\"8928308280fffff\"]', 8)", "",
      "h3_uncompact_cells: "},
+    {"select * from h3_polygon_wkt_to_cells('POINT(0 0)', 9)", "",
+     "h3_polygon_wkt_to_cells: "},
+    {"select * from h3_polygon_geojson_to_cells('{\"type\":\"Point\"}', 9)", "",
+     "h3_polygon_geojson_to_cells: "},
     // Text arguments that SQLite has to allocate a copy of
     {"select h3_cell_to_parent('8928308280fffff', 8)", "8828308281fffff|", 0,
      1},
     {"select h3_cell_area('8928308280fffff', 'km2') > 0", "1|", 0, 1},
     {"select h3_is_valid_cell('8928308280fffff')", "1|", 0, 1},
     {"select count(*) from h3_grid_disk('8928308280fffff', 1)", "7|", 0, 1},
+    {"select count(*) from h3_polygon_wkt_to_cells('POLYGON((-122.42 37.77,"
+     "-122.41 37.77,-122.41 37.78,-122.42 37.78,-122.42 37.77))', 9)",
+     "10|", 0, 1},
+    {"select count(*) from h3_polygon_wkt_to_cells_experimental("
+     "'POLYGON((-122.42 37.77,-122.41 37.77,-122.41 37.78,-122.42 37.78,"
+     "-122.42 37.77))', 9, 'full')",
+     "2|", 0, 1},
 };
 
 /*
