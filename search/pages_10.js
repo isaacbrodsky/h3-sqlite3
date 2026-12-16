@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['vertexes_0',['Vertexes',['../index.html#autotoc_md9',1,'']]]
+  ['vertex_20functions_0',['Vertex functions',['../md_docs_2api_2vertexes.html',1,'']]],
+  ['vertexes_1',['Vertexes',['../index.html#vertexes',1,'']]]
 ];

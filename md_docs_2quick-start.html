@@ -74,9 +74,9 @@ $(function() {
   <div class="headertitle"><div class="title">Quick start </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md17"></a></p>
+<div class="textblock"><p><a class="anchor" id="quick-start"></a></p>
 <p>This page takes you from the source to running H3 functions in SQLite, from the <span class="tt">sqlite3</span> shell or from Python.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
+<h1 class="doxsection"><a class="anchor" id="build-the-extension"></a>
 Build the extension</h1>
 <p>There are no prebuilt binaries, so you build the extension yourself. You need CMake, a C compiler, Git and the SQLite development headers (<span class="tt">libsqlite3-dev</span> on Debian like systems).</p>
 <div class="fragment"><div class="line">git clone https://github.com/isaacbrodsky/h3-sqlite3</div>
@@ -95,14 +95,14 @@ Build the extension</h1>
 <td class="markdownTableBodyNone">Windows (MSVC)  </td><td class="markdownTableBodyNone"><span class="tt">build/Release/libh3ext.dll</span>  </td></tr>
 </table>
 <p>You can copy this file into your application. Don't rename it: SQLite works out which function to call in an extension from the name of the file, so a renamed file fails to load with an error such as <span class="tt">undefined symbol: sqlite3_renamed_init</span>. If you must rename the file, add <span class="tt"><a class="el" href="h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5">sqlite3_hext_init</a></span> as a second argument when you load it: <span class="tt">.load ./renamed <a class="el" href="h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5">sqlite3_hext_init</a></span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+<h1 class="doxsection"><a class="anchor" id="load-it-in-the-sqlite3-shell"></a>
 Load it in the sqlite3 shell</h1>
 <p>Start <span class="tt">sqlite3</span> in the directory that contains the extension and load it with <span class="tt">.load</span>. You can leave out the file extension:</p>
 <div class="fragment"><div class="line">.load ./libh3ext</div>
 <div class="line"><span class="keyword">select</span> h3_h3_to_string(h3_latlng_to_cell(<span class="stringliteral">37</span>.<span class="stringliteral">7759</span>, -122.<span class="stringliteral">4180</span>, <span class="stringliteral">9</span>));</div>
 </div><!-- fragment --><p>This prints <span class="tt">8928308280fffff</span>, the resolution 9 cell that contains that point in San Francisco.</p>
 <p>On macOS, the bundled <span class="tt">sqlite3</span> cannot load extensions. Use another build, for example from <span class="tt">brew install sqlite</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
+<h1 class="doxsection"><a class="anchor" id="load-it-in-python"></a>
 Load it in Python</h1>
 <p>The <span class="tt">sqlite3</span> module in the Python standard library can load the extension. Extension loading is off by default and has to be turned on for the connection first:</p>
 <div class="fragment"><div class="line"><span class="keyword">import</span> sqlite3</div>
@@ -119,7 +119,7 @@ Load it in Python</h1>
 <div class="line">).fetchone()</div>
 <div class="line">print(cell)  <span class="comment"># 8928308280fffff</span></div>
 </div><!-- fragment --><p>If the connection has no <span class="tt">enable_load_extension</span> method, that Python was built without support for loading extensions, and you need another build of Python.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
+<h1 class="doxsection"><a class="anchor" id="first-queries"></a>
 First queries</h1>
 <p>A cell index is a 64 bit integer. The functions accept indexes as <span class="tt">INTEGER</span> or as hexadecimal <span class="tt">TEXT</span> (which is the form most other H3 tools show), and return an index in the form it was given. Functions that create an index from other values, such as <span class="tt">h3_latlng_to_cell</span>, return <span class="tt">INTEGER</span>, and each has a variant with a <span class="tt">_string</span> suffix that returns <span class="tt">TEXT</span>.</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> h3_latlng_to_cell(<span class="stringliteral">37</span>.<span class="stringliteral">7759</span>, -122.<span class="stringliteral">4180</span>, <span class="stringliteral">9</span>);</div>
@@ -142,7 +142,7 @@ First queries</h1>
 </div><!-- fragment --><p>A call that H3 rejects fails the query, with a message that starts with the name of the function:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> h3_latlng_to_cell(<span class="stringliteral">37</span>.<span class="stringliteral">7759</span>, -122.<span class="stringliteral">4180</span>, <span class="stringliteral">16</span>);</div>
 <div class="line"><span class="comment">-- Runtime error: h3_latlng_to_cell: Resolution argument was outside of acceptable range</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="next-steps"></a>
 Next steps</h1>
 <p>The <a href="https://h3geo.org/docs/">H3 documentation</a> explains cells, resolutions and the rest of the grid system. </p>
 </div></div><!-- contents -->

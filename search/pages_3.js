@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['edges_0',['Directed edges',['../index.html#autotoc_md8',1,'']]],
-  ['example_1',['Example',['../index.html#autotoc_md2',1,'']]],
-  ['extension_2',['Build the extension',['../md_docs_2quick-start.html#autotoc_md18',1,'']]]
+  ['edge_20functions_0',['Directed edge functions',['../md_docs_2api_2directed-edges.html',1,'']]],
+  ['edges_1',['Directed edges',['../index.html#directed-edges',1,'']]],
+  ['example_2',['Example',['../index.html#example',1,'']]],
+  ['extension_3',['Build the extension',['../md_docs_2quick-start.html#build-the-extension',1,'']]]
 ];

@@ -1,7 +1,7 @@
 var searchData=
 [
   ['schema_0',['schema',['../struct_table_function.html#ac9ad7e65d5eee34084ba202dfd206413',1,'TableFunction']]],
-  ['shell_1',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]],
+  ['shell_1',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#load-it-in-the-sqlite3-shell',1,'']]],
   ['sql_5fareneighborcells_2',['sql_areNeighborCells',['../functions_8h.html#a201f4fe1f96c02e0f8ce3caf6353eb2b',1,'sql_areNeighborCells(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;traversal.c'],['../traversal_8c.html#a201f4fe1f96c02e0f8ce3caf6353eb2b',1,'sql_areNeighborCells(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;traversal.c']]],
   ['sql_5fcellarea_3',['sql_cellArea',['../functions_8h.html#a3392e6e39be0fe5bba1b032661b09975',1,'sql_cellArea(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;measurement.c'],['../measurement_8c.html#a3392e6e39be0fe5bba1b032661b09975',1,'sql_cellArea(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;measurement.c']]],
   ['sql_5fcellstodirectededge_4',['sql_cellsToDirectedEdge',['../directed_edges_8c.html#ad1890f59807e443795be42f6c9ce49a5',1,'sql_cellsToDirectedEdge(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;directedEdges.c'],['../functions_8h.html#ad1890f59807e443795be42f6c9ce49a5',1,'sql_cellsToDirectedEdge(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;directedEdges.c']]],
@@ -54,8 +54,8 @@ var searchData=
   ['sql_5fvertextolat_51',['sql_vertexToLat',['../functions_8h.html#a3ec5ef1debcf020661d3acbc8ca21d55',1,'sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;vertexes.c'],['../vertexes_8c.html#a3ec5ef1debcf020661d3acbc8ca21d55',1,'sql_vertexToLat(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;vertexes.c']]],
   ['sql_5fvertextolng_52',['sql_vertexToLng',['../functions_8h.html#ae35fef129196b0558fab46c8d26bdf70',1,'sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;vertexes.c'],['../vertexes_8c.html#ae35fef129196b0558fab46c8d26bdf70',1,'sql_vertexToLng(sqlite3_context *context, int argc, sqlite3_value **argv):&#160;vertexes.c']]],
   ['sqlite3_53',['h3-sqlite3',['../index.html',1,'']]],
-  ['sqlite3_20shell_54',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]],
+  ['sqlite3_20shell_54',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#load-it-in-the-sqlite3-shell',1,'']]],
   ['sqlite3_5fhext_5finit_55',['sqlite3_hext_init',['../h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5',1,'sqlite3_hext_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi):&#160;h3ext.c'],['../h3ext_8h.html#aa6cfe38bac0a3221b69ac606c1046fce',1,'sqlite3_hext_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi):&#160;h3ext.c']]],
   ['start_56',['Quick start',['../md_docs_2quick-start.html',1,'']]],
-  ['steps_57',['Next steps',['../md_docs_2quick-start.html#autotoc_md22',1,'']]]
+  ['steps_57',['Next steps',['../md_docs_2quick-start.html#next-steps',1,'']]]
 ];

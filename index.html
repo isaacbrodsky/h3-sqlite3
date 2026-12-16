@@ -77,7 +77,7 @@ $(function() {
 <div class="textblock"><p><a class="anchor" id="md__r_e_a_d_m_e"></a></p>
 <p><a href="https://github.com/isaacbrodsky/h3-sqlite3/actions"><img src="https://github.com/isaacbrodsky/h3-sqlite3/workflows/test-linux/badge.svg" alt="test-linux" style="pointer-events: none;" class="inline"/></a> <a href="https://codecov.io/gh/isaacbrodsky/h3-sqlite3"><img src="https://codecov.io/gh/isaacbrodsky/h3-sqlite3/branch/master/graph/badge.svg" alt="codecov" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/uber/h3/releases/tag/v4.6.0"><img src="https://img.shields.io/static/v1?label=h3&amp;message=v4.6.0&amp;color=blue" alt="H3 Version" class="inline"/></a> <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License" style="pointer-events: none;" class="inline"/></a></p>
 <p><a href="https://github.com/isaacbrodsky/h3-sqlite3">h3-sqlite3</a> provides bindings for the <a href="https://github.com/uber/h3">H3</a> library to <a href="https://sqlite.org/">SQLite3</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+<h1 class="doxsection"><a class="anchor" id="compile"></a>
 Compile</h1>
 <p>You need CMake, a C compiler, Git and the SQLite development headers (<span class="tt">libsqlite3-dev</span> on Debian like systems).</p>
 <p>To compile:</p>
@@ -86,18 +86,19 @@ Compile</h1>
 <div class="line">cmake ..</div>
 <div class="line">make</div>
 </div><!-- fragment --><p>This downloads H3 and builds it into the extension. To build from an H3 source directory you already have, add <span class="tt">-DH3_SOURCE_DIR=/path/to/h3</span> to the <span class="tt">cmake</span> command.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h1 class="doxsection"><a class="anchor" id="example"></a>
 Example</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems and run <span class="tt">sqlite3</span> from the build directory.</p>
 <div class="fragment"><div class="line">.load ./libh3ext</div>
 <div class="line"><span class="keyword">select</span> printf(<span class="stringliteral">&#39;%x&#39;</span>, h3_latlng_to_cell(<span class="stringliteral">37</span>.<span class="stringliteral">7759</span>, -122.<span class="stringliteral">4180</span>, <span class="stringliteral">9</span>));</div>
 </div><!-- fragment --><p>You should see <span class="tt">8928308280fffff</span> as the output.</p>
 <p>The <a class="el" href="md_docs_2quick-start.html">quick start</a> has some more first queries.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h1 class="doxsection"><a class="anchor" id="functions"></a>
 Functions</h1>
 <p>Names follow the <a href="https://h3geo.org/docs/api/indexing">H3 API</a>, in snake case with an <span class="tt">h3_</span> prefix. <span class="tt">cell</span>, <span class="tt">edge</span> and <span class="tt">vertex</span> arguments are H3 indexes.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+<h2 class="doxsection"><a class="anchor" id="indexing"></a>
 Indexing</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2indexing.html">indexing reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -114,8 +115,9 @@ Indexing</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKB <span class="tt">POLYGON</span>, a <span class="tt">BLOB</span>  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+<h2 class="doxsection"><a class="anchor" id="inspection"></a>
 Inspection</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2inspection.html">inspection reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -151,8 +153,9 @@ Inspection</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_get_icosahedron_faces(cell)</span>  </td><td class="markdownTableBodyNone"><span class="tt">face</span>  </td><td class="markdownTableBodyNone">Each icosahedron face the cell intersects, 0 to 19  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+<h2 class="doxsection"><a class="anchor" id="hierarchy"></a>
 Hierarchy</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2hierarchy.html">hierarchy reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -178,8 +181,9 @@ Hierarchy</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_uncompact_cells(cells, res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution that a set of cells covers  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<h2 class="doxsection"><a class="anchor" id="traversal"></a>
 Traversal</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2traversal.html">traversal reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -205,8 +209,9 @@ Traversal</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_grid_path_cells(origin, destination)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell on a line from the origin to the destination, in that order  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h2 class="doxsection"><a class="anchor" id="directed-edges"></a>
 Directed edges</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2directed-edges.html">directed edges reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -236,8 +241,9 @@ Directed edges</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_cells(edge)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">The origin of the edge, then its destination  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h2 class="doxsection"><a class="anchor" id="vertexes"></a>
 Vertexes</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2vertexes.html">vertexes reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -257,8 +263,9 @@ Vertexes</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_edge_to_vertexes(edge)</span>  </td><td class="markdownTableBodyNone"><span class="tt">vertex</span>  </td><td class="markdownTableBodyNone">The vertex the edge starts at, then the one it ends at  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h2 class="doxsection"><a class="anchor" id="measurement"></a>
 Measurement</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2measurement.html">measurement reference</a>, with examples.</p>
 <ul>
 <li>Length units: <span class="tt">'km'</span>, <span class="tt">'m'</span> or <span class="tt">'rads'</span></li>
 <li>Area units: <span class="tt">'km^2'</span>, <span class="tt">'m^2'</span> or <span class="tt">'rads^2'</span> (may also be written as <span class="tt">'km2'</span>, <span class="tt">'m2'</span> or <span class="tt">'rads2'</span>)</li>
@@ -278,8 +285,9 @@ Measurement</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_great_circle_distance(lat1, lng1, lat2, lng2, unit)</span>  </td><td class="markdownTableBodyNone">The distance between two points  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h2 class="doxsection"><a class="anchor" id="miscellaneous"></a>
 Miscellaneous</h2>
+<p>Each function is described in the <a class="el" href="md_docs_2api_2miscellaneous.html">miscellaneous reference</a>, with examples.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
@@ -305,7 +313,7 @@ Miscellaneous</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_get_res0_cells_string()</span>, <span class="tt">h3_get_pentagons_string(res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">The same, with each cell as <span class="tt">TEXT</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+<h1 class="doxsection"><a class="anchor" id="conventions"></a>
 Conventions</h1>
 <ul>
 <li>Latitude and longitude are in degrees, both as arguments and as results.</li>
@@ -318,7 +326,7 @@ Conventions</h1>
 <li>H3 function calls that encounter an error will fail the query. This includes an argument of the wrong type. The error message starts with the function's name, for example <span class="tt">h3_latlng_to_cell: Resolution argument was outside of acceptable range</span>.</li>
 <li>As in H3 itself, most functions do not check that an index is valid first, and may return a meaningless result for one that is not. Use <span class="tt">h3_is_valid_cell</span> to check.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+<h2 class="doxsection"><a class="anchor" id="geometry-output"></a>
 Geometry output</h2>
 <p>Coordinates are in degrees, longitude first. Note that coordinates are not split at the antimeridian.</p>
 <p>A GeoJSON result is treated as JSON by the SQLite JSON functions, so this gives a GeoJSON <span class="tt">Feature</span> with a geometry object rather than a string:</p>
@@ -327,7 +335,7 @@ Geometry output</h2>
 <div class="line">  <span class="stringliteral">&#39;geometry&#39;</span>, h3_cell_to_boundary_geojson(cell),</div>
 <div class="line">  <span class="stringliteral">&#39;properties&#39;</span>, json_object(<span class="stringliteral">&#39;cell&#39;</span>, h3_h3_to_string(cell)));</div>
 </div><!-- fragment --><p>WKB results are little endian and carry no SRID.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<h1 class="doxsection"><a class="anchor" id="table-functions"></a>
 Table functions</h1>
 <p>H3 functions that return several values are table functions. They are used in the <span class="tt">FROM</span> clause:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_grid_disk(<span class="stringliteral">&#39;8928308280fffff&#39;</span>, <span class="stringliteral">1</span>);</div>
@@ -338,11 +346,11 @@ Table functions</h1>
 </div><!-- fragment --><p>A table function returns no rows if any of its arguments is <span class="tt">NULL</span>.</p>
 <p>A set of cells, such as the argument of <span class="tt">h3_compact_cells</span>, is a JSON array of H3 indexes. Each is an <span class="tt">INTEGER</span> or hexadecimal <span class="tt">TEXT</span>. The cells are returned in the form of the first one. <span class="tt">json_group_array</span> makes one from the rows of a query:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_compact_cells((<span class="keyword">select</span> json_group_array(cell) <span class="keyword">from</span> places));</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="test"></a>
 Test</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
 <div class="fragment"><div class="line">ctest --output-on-failure</div>
-</div><!-- fragment --><p>Tests are in <a href="https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test">test</a>.</p>
+</div><!-- fragment --><p>Tests are in <a href="https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test">test</a>. The examples in the function reference in <span class="tt">docs/api</span> are also run as a test, and have to print the output that follows them.</p>
 <p>For a coverage report, which needs <span class="tt">gcc</span> and <span class="tt">lcov</span>:</p>
 <div class="fragment"><div class="line">cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..</div>
 <div class="line">make coverage</div>
@@ -353,7 +361,7 @@ Test</h1>
 <li><span class="tt">-DENABLE_VALGRIND=ON</span> runs the tests under Valgrind, which also checks for leaks.</li>
 </ul>
 <p>The source should be formatted with <span class="tt">clang-format</span> 23.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
+<h1 class="doxsection"><a class="anchor" id="license"></a>
 License</h1>
 <p>Copyright 2022, 2026 Isaac Brodsky. Licensed under the <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE">Apache 2 License</a>.</p>
 <p>H3 Copyright 2016 Uber Technologies, Inc.</p>

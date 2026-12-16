@@ -1,7 +1,7 @@
 var searchData=
 [
   ['table_0',['Table',['../struct_table.html',1,'']]],
-  ['table_20functions_1',['Table functions',['../index.html#autotoc_md14',1,'']]],
+  ['table_20functions_1',['Table functions',['../index.html#table-functions',1,'']]],
   ['table_5fcelltochildren_2',['table_cellToChildren',['../hierarchy_8c.html#afeab815b5c38c65d6366b0126721d1bb',1,'table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv):&#160;hierarchy.c'],['../tables_8h.html#afeab815b5c38c65d6366b0126721d1bb',1,'table_cellToChildren(TableResult *result, int argc, sqlite3_value **argv):&#160;hierarchy.c']]],
   ['table_5fcelltovertexes_3',['table_cellToVertexes',['../tables_8h.html#a19432eaebfd3bf303330ee2eb29d668d',1,'table_cellToVertexes(TableResult *result, int argc, sqlite3_value **argv):&#160;vertexes.c'],['../vertexes_8c.html#a19432eaebfd3bf303330ee2eb29d668d',1,'table_cellToVertexes(TableResult *result, int argc, sqlite3_value **argv):&#160;vertexes.c']]],
   ['table_5fcompactcells_4',['table_compactCells',['../hierarchy_8c.html#aa8b5539c4a1426d8296b0527aa0fcddd',1,'table_compactCells(TableResult *result, int argc, sqlite3_value **argv):&#160;hierarchy.c'],['../tables_8h.html#aa8b5539c4a1426d8296b0527aa0fcddd',1,'table_compactCells(TableResult *result, int argc, sqlite3_value **argv):&#160;hierarchy.c']]],
@@ -29,9 +29,9 @@ var searchData=
   ['tableresult_26',['TableResult',['../struct_table_result.html',1,'']]],
   ['tables_2ec_27',['tables.c',['../tables_8c.html',1,'']]],
   ['tables_2eh_28',['tables.h',['../tables_8h.html',1,'']]],
-  ['test_29',['Test',['../index.html#autotoc_md15',1,'']]],
-  ['the_20extension_30',['Build the extension',['../md_docs_2quick-start.html#autotoc_md18',1,'']]],
-  ['the_20sqlite3_20shell_31',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#autotoc_md19',1,'']]],
+  ['test_29',['Test',['../index.html#test',1,'']]],
+  ['the_20extension_30',['Build the extension',['../md_docs_2quick-start.html#build-the-extension',1,'']]],
+  ['the_20sqlite3_20shell_31',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#load-it-in-the-sqlite3-shell',1,'']]],
   ['tmplindexinttoindex_32',['tmplIndexIntToIndex',['../common_8c.html#af7f33214d8dd80d9b1b334c00f79dfe3',1,'tmplIndexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv, H3Error(*function)(H3Index, int, H3Index *), int inferOffset):&#160;common.c'],['../common_8h.html#af7f33214d8dd80d9b1b334c00f79dfe3',1,'tmplIndexIntToIndex(sqlite3_context *context, int argc, sqlite3_value **argv, H3Error(*function)(H3Index, int, H3Index *), int inferOffset):&#160;common.c']]],
   ['tmplindexisvalid_33',['tmplIndexIsValid',['../common_8c.html#a2d097f4815751cc01df353273fc1e498',1,'tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv, int(*function)(H3Index)):&#160;common.c'],['../common_8h.html#a2d097f4815751cc01df353273fc1e498',1,'tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv, int(*function)(H3Index)):&#160;common.c']]],
   ['tmplindextoboundary_34',['tmplIndexToBoundary',['../common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7',1,'tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv, H3Error(*function)(H3Index, CellBoundary *), GeometryType type, GeometryFormat format):&#160;common.c'],['../common_8h.html#abf2ceb6ca263e4f1f4e584fed53a19a7',1,'tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv, H3Error(*function)(H3Index, CellBoundary *), GeometryType type, GeometryFormat format):&#160;common.c']]],
@@ -41,6 +41,8 @@ var searchData=
   ['tmplindextolatorlng_38',['tmplIndexToLatOrLng',['../common_8c.html#af479cc9d972311b4864395d21306ed2b',1,'tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv, H3Error(*function)(H3Index, LatLng *), Coordinate coordinate):&#160;common.c'],['../common_8h.html#af479cc9d972311b4864395d21306ed2b',1,'tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv, H3Error(*function)(H3Index, LatLng *), Coordinate coordinate):&#160;common.c']]],
   ['tmplindextomeasure_39',['tmplIndexToMeasure',['../common_8c.html#a0e5212cc6dcbf8026b2b7c0b4af71d02',1,'tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv, const UnitSet *units, H3Error(*km)(H3Index, double *), H3Error(*m)(H3Index, double *), H3Error(*rads)(H3Index, double *)):&#160;common.c'],['../common_8h.html#a0e5212cc6dcbf8026b2b7c0b4af71d02',1,'tmplIndexToMeasure(sqlite3_context *context, sqlite3_value **argv, const UnitSet *units, H3Error(*km)(H3Index, double *), H3Error(*m)(H3Index, double *), H3Error(*rads)(H3Index, double *)):&#160;common.c']]],
   ['tmplrestomeasure_40',['tmplResToMeasure',['../common_8c.html#af15c9bbbc7b82f751f0b7beed61f82e6',1,'tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv, const UnitSet *units, H3Error(*km)(int, double *), H3Error(*m)(int, double *)):&#160;common.c'],['../common_8h.html#af15c9bbbc7b82f751f0b7beed61f82e6',1,'tmplResToMeasure(sqlite3_context *context, sqlite3_value **argv, const UnitSet *units, H3Error(*km)(int, double *), H3Error(*m)(int, double *)):&#160;common.c']]],
-  ['traversal_41',['Traversal',['../index.html#autotoc_md7',1,'']]],
-  ['traversal_2ec_42',['traversal.c',['../traversal_8c.html',1,'']]]
+  ['traversal_41',['Traversal',['../index.html#traversal',1,'']]],
+  ['traversal_20functions_42',['Grid traversal functions',['../md_docs_2api_2traversal.html',1,'']]],
+  ['traversal_2ec_43',['traversal.c',['../traversal_8c.html',1,'']]],
+  ['traversal_2emd_44',['traversal.md',['../traversal_8md.html',1,'']]]
 ];
