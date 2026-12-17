@@ -226,7 +226,11 @@ static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
     return sqlite3_bind_double(statement, position, value);
   }
   case 4: { // A double in the range of coordinates in degrees
-    int16_t raw = (int16_t)(readByte(reader) | (readByte(reader) << 8));
+    // Read in separate statements, as C does not say in which order the
+    // operands of | are evaluated
+    uint8_t low = readByte(reader);
+    uint8_t high = readByte(reader);
+    int16_t raw = (int16_t)(low | (high << 8));
     return sqlite3_bind_double(statement, position, raw / 100.0);
   }
   case 5:   // Any text
@@ -376,7 +380,18 @@ static Target *getTarget(void) {
   if (target.db) {
     return &target;
   }
+  // SQLite enforces the heap limit only while it counts the memory it uses,
+  // which some builds of it do not do by default. This has to come before
+  // anything initializes SQLite.
+  if (sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 1) != SQLITE_OK) {
+    fprintf(stderr, "turning on SQLite's memory accounting failed\n");
+    abort();
+  }
   sqlite3_hard_heap_limit64(HEAP_LIMIT);
+  if (sqlite3_hard_heap_limit64(-1) != HEAP_LIMIT) {
+    fprintf(stderr, "setting SQLite's heap limit failed\n");
+    abort();
+  }
   if (sqlite3_auto_extension((void (*)(void))sqlite3_hext_init) != SQLITE_OK ||
       sqlite3_open(":memory:", &target.db) != SQLITE_OK) {
     fprintf(stderr, "opening the database failed\n");
@@ -482,6 +497,14 @@ static int runFile(const char *path) {
       break;
     }
     size += got;
+  }
+  // fread gives 0 for an error as well as at the end of the file, such as
+  // for a directory, which fopen can open
+  if (ferror(file)) {
+    free(data);
+    fclose(file);
+    fprintf(stderr, "cannot read %s\n", path);
+    return 1;
   }
   fclose(file);
   fuzzOne(data, size);

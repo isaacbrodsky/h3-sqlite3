@@ -5,11 +5,12 @@
 # function that no longer exists. FUZZER_FUNCTIONS_FILE lists the functions
 # that have fuzzers, one to a line.
 #
-# Run from the directory that holds the extension:
+# Run from the directory that holds the extension, which in a build out of the
+# source tree is not the directory that holds this script:
 #
 #   cmake -DSQLITE3_EXECUTABLE=sqlite3 \
 #       -DFUZZER_FUNCTIONS_FILE=fuzzer_functions.txt \
-#       -P fuzzers/check_functions.cmake
+#       -P /path/to/h3-sqlite3/fuzzers/check_functions.cmake
 #
 # TEST_WRAPPER is an optional command to run sqlite3 under, such as valgrind.
 
