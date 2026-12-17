@@ -72,3 +72,10 @@ void sql_cellToBoundaryWkb(sqlite3_context *context, int argc,
   tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
                       FORMAT_WKB);
 }
+
+void sql_cellToBoundarySpatialite(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToBoundary(context, argv, cellToBoundary, GEOMETRY_POLYGON,
+                      FORMAT_SPATIALITE);
+}

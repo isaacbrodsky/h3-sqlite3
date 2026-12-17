@@ -25,6 +25,8 @@ void sql_cellToBoundaryGeoJson(sqlite3_context *context, int argc,
                                sqlite3_value **argv);
 void sql_cellToBoundaryWkb(sqlite3_context *context, int argc,
                            sqlite3_value **argv);
+void sql_cellToBoundarySpatialite(sqlite3_context *context, int argc,
+                                  sqlite3_value **argv);
 
 /* Inspection */
 void sql_getResolution(sqlite3_context *context, int argc,
@@ -83,6 +85,8 @@ void sql_directedEdgeToBoundaryGeoJson(sqlite3_context *context, int argc,
                                        sqlite3_value **argv);
 void sql_directedEdgeToBoundaryWkb(sqlite3_context *context, int argc,
                                    sqlite3_value **argv);
+void sql_directedEdgeToBoundarySpatialite(sqlite3_context *context, int argc,
+                                          sqlite3_value **argv);
 
 /* Vertexes */
 void sql_cellToVertex(sqlite3_context *context, int argc, sqlite3_value **argv);

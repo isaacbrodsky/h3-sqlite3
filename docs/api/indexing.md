@@ -110,3 +110,45 @@ select h3_cell_to_boundary_geojson('8928308280fffff');
 select json_array_length(h3_cell_to_boundary_geojson('8928308280fffff'), '$.coordinates[0]');
 -- 7
 ```
+
+## h3_cell_to_boundary_wkb
+
+```
+h3_cell_to_boundary_wkb(cell)
+```
+
+The outline of a cell as a WKB `POLYGON`.
+
+* `cell`: a cell.
+* Returns a `BLOB` of well-known binary, little endian and with no SRID. Coordinates are as for [h3_cell_to_boundary_wkt](#h3_cell_to_boundary_wkt), but are not rounded.
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToBoundary](https://h3geo.org/docs/api/indexing#celltoboundary)
+
+```sqlite
+select length(h3_cell_to_boundary_wkb('8928308280fffff'));
+-- 125
+
+select hex(substr(h3_cell_to_boundary_wkb('8928308280fffff'), 1, 13));
+-- 01030000000100000007000000
+```
+
+## h3_cell_to_boundary_spatialite
+
+```
+h3_cell_to_boundary_spatialite(cell)
+```
+
+The outline of a cell as a SpatiaLite `POLYGON` geometry.
+
+* `cell`: a cell.
+* Returns a `BLOB` that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for [h3_cell_to_boundary_wkb](#h3_cell_to_boundary_wkb).
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToBoundary](https://h3geo.org/docs/api/indexing#celltoboundary)
+
+```sqlite
+select length(h3_cell_to_boundary_spatialite('8928308280fffff'));
+-- 164
+
+select hex(substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 1, 6));
+-- 0001E6100000
+```

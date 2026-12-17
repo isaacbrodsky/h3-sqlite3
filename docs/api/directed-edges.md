@@ -133,6 +133,48 @@ select h3_directed_edge_to_boundary_geojson('14928308280fffff');
 -- {"type":"LineString","coordinates":[[-122.419530628073,37.7750196737926],[-122.417199718417,37.7751977828934]]}
 ```
 
+## h3_directed_edge_to_boundary_wkb
+
+```
+h3_directed_edge_to_boundary_wkb(edge)
+```
+
+The line between the two cells of a directed edge, as a WKB `LINESTRING`.
+
+* `edge`: a directed edge.
+* Returns a `BLOB` of well-known binary, little endian and with no SRID. Coordinates are as for [h3_directed_edge_to_boundary_wkt](#h3_directed_edge_to_boundary_wkt), but are not rounded.
+* Fails if `edge` is not a directed edge.
+* H3 function: [directedEdgeToBoundary](https://h3geo.org/docs/api/uniedge#directededgetoboundary)
+
+```sqlite
+select length(h3_directed_edge_to_boundary_wkb('14928308280fffff'));
+-- 41
+
+select hex(substr(h3_directed_edge_to_boundary_wkb('14928308280fffff'), 1, 9));
+-- 010200000002000000
+```
+
+## h3_directed_edge_to_boundary_spatialite
+
+```
+h3_directed_edge_to_boundary_spatialite(edge)
+```
+
+The line between the two cells of a directed edge, as a SpatiaLite `LINESTRING` geometry.
+
+* `edge`: a directed edge.
+* Returns a `BLOB` that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for [h3_directed_edge_to_boundary_wkb](#h3_directed_edge_to_boundary_wkb).
+* Fails if `edge` is not a directed edge.
+* H3 function: [directedEdgeToBoundary](https://h3geo.org/docs/api/uniedge#directededgetoboundary)
+
+```sqlite
+select length(h3_directed_edge_to_boundary_spatialite('14928308280fffff'));
+-- 80
+
+select hex(substr(h3_directed_edge_to_boundary_spatialite('14928308280fffff'), 1, 6));
+-- 0001E6100000
+```
+
 ## h3_origin_to_directed_edges
 
 ```

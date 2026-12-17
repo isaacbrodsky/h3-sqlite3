@@ -23,6 +23,8 @@ option(ENABLE_COVERAGE "Enable compiling with coverage (Debug builds)." OFF)
 option(ENABLE_UBSAN "Build the extension and H3 with UBSan." OFF)
 option(ENABLE_ASAN "Build the extension and H3 with ASan (gcc on Linux)." OFF)
 option(ENABLE_VALGRIND "Run the tests under Valgrind." OFF)
+option(REQUIRE_SPATIALITE
+       "Fail to configure if the SpatiaLite tests cannot be run." OFF)
 
 # Sanitizer flags, used for both the extension and H3. A sanitizer error stops
 # the process, so that the test that caused it fails.
@@ -321,6 +323,35 @@ if(SQLITE3_EXECUTABLE)
         COMMAND ${TEST_WRAPPER} $<TARGET_FILE:boundaries> ./libh3ext
         WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
     list(APPEND TEST_NAMES test_boundaries)
+    # Binary boundaries as SpatiaLite reads them, if the sqlite3 shell can
+    # load it. SpatiaLite and the libraries it uses are not built for ASan
+    # and Valgrind, so the test is not run under them.
+    set(SPATIALITE_PROBE "not tried")
+    if(ENABLE_ASAN OR ENABLE_VALGRIND)
+        set(SPATIALITE_MISSING "the tests are run under ASan or Valgrind")
+    else()
+        execute_process(
+            COMMAND ${SQLITE3_EXECUTABLE} -bail :memory:
+                    ".load mod_spatialite"
+            RESULT_VARIABLE SPATIALITE_PROBE
+            OUTPUT_QUIET ERROR_QUIET)
+        set(SPATIALITE_MISSING "sqlite3 could not load mod_spatialite")
+    endif()
+    if(SPATIALITE_PROBE STREQUAL "0")
+        add_test(NAME test_spatialite
+            COMMAND ${SQLITE3_EXECUTABLE} -bail :memory:
+                    ".read ${TEST_DIR}/setup.sql"
+                    ".read ${TEST_DIR}/spatialite.sql"
+                    ".read ${TEST_DIR}/check.sql"
+            WORKING_DIRECTORY $<TARGET_FILE_DIR:h3ext>)
+        list(APPEND TEST_NAMES test_spatialite)
+    elseif(REQUIRE_SPATIALITE)
+        message(FATAL_ERROR "REQUIRE_SPATIALITE is on, but "
+                            "${SPATIALITE_MISSING}")
+    else()
+        message(STATUS "The SpatiaLite tests are disabled, as "
+                       "${SPATIALITE_MISSING}")
+    endif()
     if(ENABLE_UBSAN)
         set_tests_properties(${TEST_NAMES} PROPERTIES
             ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1")

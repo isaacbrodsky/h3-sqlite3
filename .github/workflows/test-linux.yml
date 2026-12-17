@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Test Compile ${{ matrix.compiler }}
+    name: Test Compile ${{ matrix.compiler }}${{ !matrix.spatialite && ' without SpatiaLite' || '' }}
     runs-on: ubuntu-latest
     env:
       CC: ${{ matrix.compiler }}
@@ -20,6 +20,9 @@ jobs:
     strategy:
       matrix:
         compiler: [clang, gcc]
+        # With SpatiaLite its tests have to be run, and without it they have
+        # to be left out
+        spatialite: [true, false]
 
     steps:
       - uses: actions/checkout@v6
@@ -32,8 +35,12 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -r dev-requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
+      - name: Install SpatiaLite
+        if: matrix.spatialite
+        run: sudo apt-get install libsqlite3-mod-spatialite
+
       - name: Configure build
-        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON .
+        run: cmake -Bbuild -DWARNINGS_AS_ERRORS=ON -DREQUIRE_SPATIALITE=${{ matrix.spatialite && 'ON' || 'OFF' }} .
 
       - name: Formatting check
         working-directory: build
@@ -45,6 +52,13 @@ jobs:
       - name: Build
         working-directory: build
         run: make
+
+      - name: Check that the SpatiaLite tests are left out
+        if: ${{ !matrix.spatialite }}
+        working-directory: build
+        run: |
+          ctest -N | tee tests.txt
+          ! grep -q test_spatialite tests.txt
 
       - name: Tests
         working-directory: build
