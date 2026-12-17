@@ -115,6 +115,7 @@ Functions</h2></td></tr>
 <tr class="memitem:aea28c30694cabf712cca6d1281a9126d" id="r_aea28c30694cabf712cca6d1281a9126d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ad43f709b97a293ea47a47101f674fe99" id="r_ad43f709b97a293ea47a47101f674fe99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ae58f916999d2a49f8f150cc17d5c8e18" id="r_ae58f916999d2a49f8f150cc17d5c8e18"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ab3b55afbbbe0b665f72c0f357e164a96" id="r_ab3b55afbbbe0b665f72c0f357e164a96"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3b55afbbbe0b665f72c0f357e164a96">sql_cellToBoundarySpatialite</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ad43f709b97a293ea47a47101f674fe99" name="ad43f709b97a293ea47a47101f674fe99"></a>
@@ -142,6 +143,34 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>, and <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
+
+</div>
+</div>
+<a id="ab3b55afbbbe0b665f72c0f357e164a96" name="ab3b55afbbbe0b665f72c0f357e164a96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3b55afbbbe0b665f72c0f357e164a96">&#9670;&#160;</a></span>sql_cellToBoundarySpatialite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToBoundarySpatialite </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc">FORMAT_SPATIALITE</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>, and <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
 
 </div>
 </div>

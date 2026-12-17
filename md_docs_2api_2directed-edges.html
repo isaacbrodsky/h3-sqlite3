@@ -165,6 +165,36 @@ h3_directed_edge_to_boundary_geojson</h1>
 </ul>
 <div class="fragment"><div class="line"><span class="keyword">select</span> h3_directed_edge_to_boundary_geojson(<span class="stringliteral">&#39;14928308280fffff&#39;</span>);</div>
 <div class="line"><span class="comment">-- {&quot;type&quot;:&quot;LineString&quot;,&quot;coordinates&quot;:[[-122.419530628073,37.7750196737926],[-122.417199718417,37.7751977828934]]}</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_directed_edge_to_boundary_wkb"></a>
+h3_directed_edge_to_boundary_wkb</h1>
+<div class="fragment"><div class="line">h3_directed_edge_to_boundary_wkb(edge)</div>
+</div><!-- fragment --><p>The line between the two cells of a directed edge, as a WKB <span class="tt">LINESTRING</span>.</p>
+<ul>
+<li><span class="tt">edge</span>: a directed edge.</li>
+<li>Returns a <span class="tt">BLOB</span> of well-known binary, little endian and with no SRID. Coordinates are as for <a class="el" href="#h3_directed_edge_to_boundary_wkt">h3_directed_edge_to_boundary_wkt</a>, but are not rounded.</li>
+<li>Fails if <span class="tt">edge</span> is not a directed edge.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/uniedge#directededgetoboundary">directedEdgeToBoundary</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_directed_edge_to_boundary_wkb(<span class="stringliteral">&#39;14928308280fffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 41</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_directed_edge_to_boundary_wkb(<span class="stringliteral">&#39;14928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">9</span>));</div>
+<div class="line"><span class="comment">-- 010200000002000000</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_directed_edge_to_boundary_spatialite"></a>
+h3_directed_edge_to_boundary_spatialite</h1>
+<div class="fragment"><div class="line">h3_directed_edge_to_boundary_spatialite(edge)</div>
+</div><!-- fragment --><p>The line between the two cells of a directed edge, as a SpatiaLite <span class="tt">LINESTRING</span> geometry.</p>
+<ul>
+<li><span class="tt">edge</span>: a directed edge.</li>
+<li>Returns a <span class="tt">BLOB</span> that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for <a class="el" href="#h3_directed_edge_to_boundary_wkb">h3_directed_edge_to_boundary_wkb</a>.</li>
+<li>Fails if <span class="tt">edge</span> is not a directed edge.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/uniedge#directededgetoboundary">directedEdgeToBoundary</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_directed_edge_to_boundary_spatialite(<span class="stringliteral">&#39;14928308280fffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 80</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_directed_edge_to_boundary_spatialite(<span class="stringliteral">&#39;14928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">6</span>));</div>
+<div class="line"><span class="comment">-- 0001E6100000</span></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_origin_to_directed_edges"></a>
 h3_origin_to_directed_edges</h1>
 <div class="fragment"><div class="line">h3_origin_to_directed_edges(origin)</div>

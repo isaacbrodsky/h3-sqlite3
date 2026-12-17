@@ -147,6 +147,36 @@ h3_cell_to_boundary_geojson</h1>
 <div class="line"> </div>
 <div class="line"><span class="keyword">select</span> json_array_length(h3_cell_to_boundary_geojson(<span class="stringliteral">&#39;8928308280fffff&#39;</span>), <span class="stringliteral">&#39;$.coordinates[0]&#39;</span>);</div>
 <div class="line"><span class="comment">-- 7</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_cell_to_boundary_wkb"></a>
+h3_cell_to_boundary_wkb</h1>
+<div class="fragment"><div class="line">h3_cell_to_boundary_wkb(cell)</div>
+</div><!-- fragment --><p>The outline of a cell as a WKB <span class="tt">POLYGON</span>.</p>
+<ul>
+<li><span class="tt">cell</span>: a cell.</li>
+<li>Returns a <span class="tt">BLOB</span> of well-known binary, little endian and with no SRID. Coordinates are as for <a class="el" href="#h3_cell_to_boundary_wkt">h3_cell_to_boundary_wkt</a>, but are not rounded.</li>
+<li><span class="tt">cell</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/indexing#celltoboundary">cellToBoundary</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_cell_to_boundary_wkb(<span class="stringliteral">&#39;8928308280fffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 125</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_cell_to_boundary_wkb(<span class="stringliteral">&#39;8928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">13</span>));</div>
+<div class="line"><span class="comment">-- 01030000000100000007000000</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_cell_to_boundary_spatialite"></a>
+h3_cell_to_boundary_spatialite</h1>
+<div class="fragment"><div class="line">h3_cell_to_boundary_spatialite(cell)</div>
+</div><!-- fragment --><p>The outline of a cell as a SpatiaLite <span class="tt">POLYGON</span> geometry.</p>
+<ul>
+<li><span class="tt">cell</span>: a cell.</li>
+<li>Returns a <span class="tt">BLOB</span> that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for <a class="el" href="#h3_cell_to_boundary_wkb">h3_cell_to_boundary_wkb</a>.</li>
+<li><span class="tt">cell</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/indexing#celltoboundary">cellToBoundary</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_cell_to_boundary_spatialite(<span class="stringliteral">&#39;8928308280fffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 164</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_cell_to_boundary_spatialite(<span class="stringliteral">&#39;8928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">6</span>));</div>
+<div class="line"><span class="comment">-- 0001E6100000</span></div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

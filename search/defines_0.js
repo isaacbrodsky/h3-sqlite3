@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['h3ext_5fexport_0',['H3EXT_EXPORT',['../h3ext_8h.html#a7f888385d6c87eb150b3b453598fb874',1,'h3ext.h']]],
-  ['h3ext_5fmax_5fres_1',['H3EXT_MAX_RES',['../common_8h.html#a0df90cc5d95aa0850f521a7b7b1156f3',1,'common.h']]],
-  ['h3ext_5fresult_5fsubtype_2',['H3EXT_RESULT_SUBTYPE',['../h3ext_8c.html#a698e8eb8836e645bf08f76fb6cf361f3',1,'h3ext.c']]]
+  ['binary_5fboundary_5fmax_0',['BINARY_BOUNDARY_MAX',['../common_8c.html#a996c388351d2d33c1f2cb989a109363b',1,'common.c']]],
+  ['binary_5flinestring_1',['BINARY_LINESTRING',['../common_8c.html#a1e827a9a1fdd39474e4b36491306248c',1,'common.c']]],
+  ['binary_5fpolygon_2',['BINARY_POLYGON',['../common_8c.html#af791dd73cdd5dd2cc38b2485ec144bff',1,'common.c']]]
 ];

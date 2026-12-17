@@ -184,6 +184,7 @@ Enumerations</h2></td></tr>
 <tr class="memitem:abbdbe0c6e86505258b0f0c78b2f6f0d9" id="r_abbdbe0c6e86505258b0f0c78b2f6f0d9"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9">GeometryFormat</a> { <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>
 , <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>
 , <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a464990b4444e2d1350d003f58ddb6310">FORMAT_WKB</a>
+, <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc">FORMAT_SPATIALITE</a>
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
@@ -312,6 +313,8 @@ Variables</h2></td></tr>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405" name="abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405"></a>FORMAT_WKT&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a" name="abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a"></a>FORMAT_GEOJSON&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="abbdbe0c6e86505258b0f0c78b2f6f0d9a464990b4444e2d1350d003f58ddb6310" name="abbdbe0c6e86505258b0f0c78b2f6f0d9a464990b4444e2d1350d003f58ddb6310"></a>FORMAT_WKB&#160;</td><td class="fielddoc"><p>Well-known binary, as a BLOB </p>
+</td></tr>
+<tr><td class="fieldname"><a id="abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc" name="abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc"></a>FORMAT_SPATIALITE&#160;</td><td class="fielddoc"><p>SpatiaLite geometry BLOB, in SRID 4326 </p>
 </td></tr>
 </table>
 
@@ -719,7 +722,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Set the result of the SQL function call to a boundary, in one of the text or binary formats. Coordinates are in degrees, longitude first. A polygon is closed by repeating its first vertex. </p>
 
-<p class="reference">References <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, and <a class="el" href="#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>.</p>
+<p class="reference">References <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc">FORMAT_SPATIALITE</a>, <a class="el" href="#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, and <a class="el" href="#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
 
@@ -997,7 +1000,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="common_8c.html#ab29dcfb09e8f12c5f157f648dfaf4ca9">resultBoundary()</a>, and <a class="el" href="common_8c.html#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="functions_8h.html#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson()</a>, <a class="el" href="functions_8h.html#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb()</a>, <a class="el" href="functions_8h.html#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt()</a>, <a class="el" href="directed_edges_8c.html#a376fc497687d682a4a58d9ddaf4cf880">sql_directedEdgeToBoundaryGeoJson()</a>, <a class="el" href="directed_edges_8c.html#a0ccb6c6d34d7ebb649c5daf324315cfc">sql_directedEdgeToBoundaryWkb()</a>, and <a class="el" href="directed_edges_8c.html#a0e964e61c9854446741d8b3da546b18e">sql_directedEdgeToBoundaryWkt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="functions_8h.html#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson()</a>, <a class="el" href="functions_8h.html#ab3b55afbbbe0b665f72c0f357e164a96">sql_cellToBoundarySpatialite()</a>, <a class="el" href="functions_8h.html#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb()</a>, <a class="el" href="functions_8h.html#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt()</a>, <a class="el" href="directed_edges_8c.html#a376fc497687d682a4a58d9ddaf4cf880">sql_directedEdgeToBoundaryGeoJson()</a>, <a class="el" href="directed_edges_8c.html#af3c8596ff8dfa2db54d33c19f42855d9">sql_directedEdgeToBoundarySpatialite()</a>, <a class="el" href="directed_edges_8c.html#a0ccb6c6d34d7ebb649c5daf324315cfc">sql_directedEdgeToBoundaryWkb()</a>, and <a class="el" href="directed_edges_8c.html#a0e964e61c9854446741d8b3da546b18e">sql_directedEdgeToBoundaryWkt()</a>.</p>
 
 </div>
 </div>

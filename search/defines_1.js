@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['table_5fmax_5fargs_0',['TABLE_MAX_ARGS',['../tables_8h.html#ae3ecf69ceefa305b16b8d972c5515764',1,'tables.h']]],
-  ['table_5fmax_5fcolumns_1',['TABLE_MAX_COLUMNS',['../tables_8h.html#aa1c001fb68bd6b50174670c6626c34bf',1,'tables.h']]]
+  ['h3ext_5fexport_0',['H3EXT_EXPORT',['../h3ext_8h.html#a7f888385d6c87eb150b3b453598fb874',1,'h3ext.h']]],
+  ['h3ext_5fmax_5fres_1',['H3EXT_MAX_RES',['../common_8h.html#a0df90cc5d95aa0850f521a7b7b1156f3',1,'common.h']]],
+  ['h3ext_5fresult_5fsubtype_2',['H3EXT_RESULT_SUBTYPE',['../h3ext_8c.html#a698e8eb8836e645bf08f76fb6cf361f3',1,'h3ext.c']]]
 ];
