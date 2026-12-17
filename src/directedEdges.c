@@ -81,6 +81,13 @@ void sql_directedEdgeToBoundarySpatialite(sqlite3_context *context, int argc,
                       GEOMETRY_LINESTRING, FORMAT_SPATIALITE);
 }
 
+void sql_directedEdgeToBoundaryGpkg(sqlite3_context *context, int argc,
+                                    sqlite3_value **argv) {
+  assert(argc == 1);
+  tmplIndexToBoundary(context, argv, directedEdgeToBoundary,
+                      GEOMETRY_LINESTRING, FORMAT_GEOPACKAGE);
+}
+
 /*
  * Functions that give several rows
  */

@@ -22,6 +22,7 @@ select h3_cell_to_boundary_wkt('80fffffffffffff') -- expect: h3_cell_to_boundary
 select h3_cell_to_boundary_geojson('80fffffffffffff') -- expect: h3_cell_to_boundary_geojson: Cell argument was not valid
 select h3_cell_to_boundary_wkb('80fffffffffffff') -- expect: h3_cell_to_boundary_wkb: Cell argument was not valid
 select h3_cell_to_boundary_spatialite('80fffffffffffff') -- expect: h3_cell_to_boundary_spatialite: Cell argument was not valid
+select h3_cell_to_boundary_gpkg('80fffffffffffff') -- expect: h3_cell_to_boundary_gpkg: Cell argument was not valid
 select h3_cell_to_boundary_wkt(1.5) -- expect: h3_cell_to_boundary_wkt: H3 index must be an INTEGER or hexadecimal TEXT
 
 -- Functions that give several rows

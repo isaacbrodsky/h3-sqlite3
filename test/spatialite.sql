@@ -3,11 +3,11 @@
 -- See setup.sql for how these tests are written and run. This file is only
 -- run if the sqlite3 shell can load mod_spatialite, see CMakeLists.txt.
 --
--- SpatiaLite is used as a second opinion on both binary formats: it reads the
--- WKB functions' results with GeomFromWKB, and the _spatialite functions'
--- results as its own geometries. It also reads the WKT functions' results.
--- Most tests count the indexes for which the two disagree, which should be
--- none.
+-- SpatiaLite is used as a second opinion on the binary formats: it reads the
+-- WKB functions' results with GeomFromWKB, the _spatialite functions' results
+-- as its own geometries, and the _gpkg functions' results with GeomFromGPB. It
+-- also reads the WKT functions' results. Most tests count the indexes for
+-- which the two disagree, which should be none.
 
 .load mod_spatialite
 
@@ -23,19 +23,21 @@ create temp table edges as
   select edge from cells, h3_origin_to_directed_edges(cells.cell);
 
 -- Each index with its WKB, what SpatiaLite makes of the WKB, and the
--- SpatiaLite geometry that this extension makes
+-- SpatiaLite and GeoPackage geometries that this extension makes
 create temp table cell_geometries as
   select cell,
     h3_cell_to_boundary_wkb(cell) as wkb,
     GeomFromWKB(h3_cell_to_boundary_wkb(cell), 4326) as parsed,
-    h3_cell_to_boundary_spatialite(cell) as geometry
+    h3_cell_to_boundary_spatialite(cell) as geometry,
+    h3_cell_to_boundary_gpkg(cell) as gpkg
   from cells;
 
 create temp table edge_geometries as
   select edge,
     h3_directed_edge_to_boundary_wkb(edge) as wkb,
     GeomFromWKB(h3_directed_edge_to_boundary_wkb(edge), 4326) as parsed,
-    h3_directed_edge_to_boundary_spatialite(edge) as geometry
+    h3_directed_edge_to_boundary_spatialite(edge) as geometry,
+    h3_directed_edge_to_boundary_gpkg(edge) as gpkg
   from edges;
 
 insert into results values
@@ -94,6 +96,16 @@ insert into results values
   ('spatialite edge geometry srid', (select count(*) from edge_geometries where SRID(geometry) is not 4326), 0),
   ('spatialite edge geometry type', (select count(*) from edge_geometries where GeometryType(geometry) is not 'LINESTRING'), 0),
   ('spatialite edge geometry as wkb', (select count(*) from edge_geometries where AsBinary(geometry) is not wkb), 0);
+
+-- GeoPackage geometries. SpatiaLite reads them into the same geometries, and
+-- writes the same bytes for those geometries as this extension does.
+insert into results values
+  ('spatialite cell gpkg is a geopackage geometry', (select count(*) from cell_geometries where IsValidGPB(gpkg) is not 1), 0),
+  ('spatialite cell gpkg is read', (select count(*) from cell_geometries where GeomFromGPB(gpkg) is not parsed), 0),
+  ('spatialite cell gpkg is written the same', (select count(*) from cell_geometries where AsGPB(parsed) is not gpkg), 0),
+  ('spatialite edge gpkg is a geopackage geometry', (select count(*) from edge_geometries where IsValidGPB(gpkg) is not 1), 0),
+  ('spatialite edge gpkg is read', (select count(*) from edge_geometries where GeomFromGPB(gpkg) is not parsed), 0),
+  ('spatialite edge gpkg is written the same', (select count(*) from edge_geometries where AsGPB(parsed) is not gpkg), 0);
 
 -- Geometry columns, which have triggers that check the type and the SRID of
 -- what is inserted. The triggers call SpatiaLite functions, which the shell

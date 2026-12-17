@@ -343,16 +343,17 @@ static void resultBoundaryText(sqlite3_context *context,
 /** SRID of WGS 84 longitude and latitude, which boundaries are written in. */
 #define SRID_WGS84 4326
 
-/** Geometry type codes, which WKB and SpatiaLite share. */
+/** Geometry type codes, which the binary formats share. */
 #define BINARY_LINESTRING 2
 #define BINARY_POLYGON 3
 
 /**
- * Size in bytes of the largest binary boundary: the SpatiaLite header of 43
- * bytes, a ring count, a point count, the points of a closed polygon and the
- * SpatiaLite end marker.
+ * Size in bytes of the largest binary boundary, which is a GeoPackage one:
+ * its header of 40 bytes, then as WKB the byte order mark, the geometry type,
+ * a ring count, a point count and the points of a closed polygon.
  */
-#define BINARY_BOUNDARY_MAX (43 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16 + 1)
+#define BINARY_BOUNDARY_MAX                                                    \
+  (40 + 1 + 4 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16)
 
 /** Write a byte and return the position after it. */
 static unsigned char *putByte(unsigned char *out, unsigned char value) {
@@ -381,26 +382,29 @@ static unsigned char *putDouble(unsigned char *out, double value) {
 }
 
 /**
- * Set the result of the SQL function call to a boundary, as a WKB or a
- * SpatiaLite BLOB. Both are written little endian on every platform, so that
- * the same index gives the same bytes.
+ * Set the result of the SQL function call to a boundary, as a WKB, SpatiaLite
+ * or GeoPackage BLOB. Each is written little endian on every platform, so
+ * that the same index gives the same bytes.
  *
  * WKB is a byte order mark, the geometry type and the geometry. A SpatiaLite
  * BLOB instead begins with a header holding the SRID and the bounding box,
- * and has an end marker. The geometry itself is the same in both: for a
- * polygon the number of rings, then for each line the number of points
- * followed by the points.
+ * and has an end marker. A GeoPackage BLOB is a header holding the SRS and
+ * the bounding box, followed by the whole WKB. The geometry itself is the
+ * same in all of them: for a polygon the number of rings, then for each line
+ * the number of points followed by the points.
  */
 static void resultBoundaryBinary(sqlite3_context *context,
                                  const CellBoundary *boundary, int polygon,
-                                 int spatialite) {
+                                 GeometryFormat format) {
+  int spatialite = format == FORMAT_SPATIALITE;
+  int geopackage = format == FORMAT_GEOPACKAGE;
   unsigned char buffer[BINARY_BOUNDARY_MAX];
   unsigned char *out = buffer;
   uint32_t type = polygon ? BINARY_POLYGON : BINARY_LINESTRING;
   // One extra vertex closes a polygon
   int count = boundary->numVerts + (polygon ? 1 : 0);
 
-  if (spatialite) {
+  if (spatialite || geopackage) {
     double minLng = radsToDegs(boundary->verts[0].lng);
     double minLat = radsToDegs(boundary->verts[0].lat);
     double maxLng = minLng;
@@ -413,15 +417,28 @@ static void resultBoundaryBinary(sqlite3_context *context,
       minLat = lat < minLat ? lat : minLat;
       maxLat = lat > maxLat ? lat : maxLat;
     }
-    out = putByte(out, 0x00); // Start
-    out = putByte(out, 0x01); // Little endian
-    out = putUint32(out, SRID_WGS84);
-    out = putDouble(out, minLng);
-    out = putDouble(out, minLat);
-    out = putDouble(out, maxLng);
-    out = putDouble(out, maxLat);
-    out = putByte(out, 0x7c); // End of the bounding box
-  } else {
+    if (spatialite) {
+      out = putByte(out, 0x00); // Start
+      out = putByte(out, 0x01); // Little endian
+      out = putUint32(out, SRID_WGS84);
+      out = putDouble(out, minLng);
+      out = putDouble(out, minLat);
+      out = putDouble(out, maxLng);
+      out = putDouble(out, maxLat);
+      out = putByte(out, 0x7c); // End of the bounding box
+    } else {
+      out = putByte(out, 'G');
+      out = putByte(out, 'P');
+      out = putByte(out, 0x00); // Version 1
+      out = putByte(out, 0x03); // Little endian, bounding box of X and Y
+      out = putUint32(out, SRID_WGS84);
+      out = putDouble(out, minLng);
+      out = putDouble(out, maxLng);
+      out = putDouble(out, minLat);
+      out = putDouble(out, maxLat);
+    }
+  }
+  if (!spatialite) {
     out = putByte(out, 0x01); // Little endian
   }
   out = putUint32(out, type);
@@ -452,8 +469,7 @@ void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
   if (format == FORMAT_WKT || format == FORMAT_GEOJSON) {
     resultBoundaryText(context, boundary, polygon, format == FORMAT_GEOJSON);
   } else {
-    resultBoundaryBinary(context, boundary, polygon,
-                         format == FORMAT_SPATIALITE);
+    resultBoundaryBinary(context, boundary, polygon, format);
   }
 }
 

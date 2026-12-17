@@ -152,3 +152,24 @@ select length(h3_cell_to_boundary_spatialite('8928308280fffff'));
 select hex(substr(h3_cell_to_boundary_spatialite('8928308280fffff'), 1, 6));
 -- 0001E6100000
 ```
+
+## h3_cell_to_boundary_gpkg
+
+```
+h3_cell_to_boundary_gpkg(cell)
+```
+
+The outline of a cell as a GeoPackage `POLYGON` geometry.
+
+* `cell`: a cell.
+* Returns a `BLOB` that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has a bounding box. Coordinates are as for [h3_cell_to_boundary_wkb](#h3_cell_to_boundary_wkb).
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToBoundary](https://h3geo.org/docs/api/indexing#celltoboundary)
+
+```sqlite
+select length(h3_cell_to_boundary_gpkg('8928308280fffff'));
+-- 165
+
+select hex(substr(h3_cell_to_boundary_gpkg('8928308280fffff'), 1, 8));
+-- 47500003E6100000
+```
