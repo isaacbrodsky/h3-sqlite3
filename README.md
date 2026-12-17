@@ -253,7 +253,7 @@ select h3_latlng_to_cell(ST_Y(geom), ST_X(geom), 9) from points;
 
 ## GeoPackage
 
-The `_gpkg` functions return a geometry in the `BLOB` format of [GeoPackage](https://www.geopackage.org/), with SRS 4326. A boundary has a bounding box, and a point has none, which is how GDAL writes them. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:
+The `_gpkg` functions return a geometry in the `BLOB` format of [GeoPackage](https://www.geopackage.org/), with SRS 4326. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:
 
 ```sqlite
 .load ./libh3ext
