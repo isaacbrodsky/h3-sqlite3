@@ -114,6 +114,75 @@ h3_vertex_to_lng</h1>
 </ul>
 <div class="fragment"><div class="line"><span class="keyword">select</span> round(h3_vertex_to_lng(<span class="stringliteral">&#39;229283082803ffff&#39;</span>), <span class="stringliteral">6</span>);</div>
 <div class="line"><span class="comment">-- -122.4172</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_vertex_to_latlng_wkt"></a>
+h3_vertex_to_latlng_wkt</h1>
+<div class="fragment"><div class="line">h3_vertex_to_latlng_wkt(vertex)</div>
+</div><!-- fragment --><p>The location of a vertex as a WKT <span class="tt">POINT</span>.</p>
+<ul>
+<li><span class="tt">vertex</span>: a vertex.</li>
+<li>Returns <span class="tt">TEXT</span>. Coordinates are in degrees, longitude first.</li>
+<li><span class="tt">vertex</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/vertex#vertextolatlng">vertexToLatLng</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> h3_vertex_to_latlng_wkt(<span class="stringliteral">&#39;229283082803ffff&#39;</span>);</div>
+<div class="line"><span class="comment">-- POINT(-122.417199718417 37.7751977828934)</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_vertex_to_latlng_geojson"></a>
+h3_vertex_to_latlng_geojson</h1>
+<div class="fragment"><div class="line">h3_vertex_to_latlng_geojson(vertex)</div>
+</div><!-- fragment --><p>The location of a vertex as a GeoJSON <span class="tt">Point</span>.</p>
+<ul>
+<li><span class="tt">vertex</span>: a vertex.</li>
+<li>Returns <span class="tt">TEXT</span> that the SQLite JSON functions treat as JSON. Coordinates are as for <a class="el" href="#h3_vertex_to_latlng_wkt">h3_vertex_to_latlng_wkt</a>.</li>
+<li><span class="tt">vertex</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/vertex#vertextolatlng">vertexToLatLng</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> h3_vertex_to_latlng_geojson(<span class="stringliteral">&#39;229283082803ffff&#39;</span>);</div>
+<div class="line"><span class="comment">-- {&quot;type&quot;:&quot;Point&quot;,&quot;coordinates&quot;:[-122.417199718417,37.7751977828934]}</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_vertex_to_latlng_wkb"></a>
+h3_vertex_to_latlng_wkb</h1>
+<div class="fragment"><div class="line">h3_vertex_to_latlng_wkb(vertex)</div>
+</div><!-- fragment --><p>The location of a vertex as a WKB <span class="tt">POINT</span>.</p>
+<ul>
+<li><span class="tt">vertex</span>: a vertex.</li>
+<li>Returns a <span class="tt">BLOB</span> of well-known binary, little endian and with no SRID. Coordinates are as for <a class="el" href="#h3_vertex_to_latlng_wkt">h3_vertex_to_latlng_wkt</a>, but are not rounded.</li>
+<li><span class="tt">vertex</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/vertex#vertextolatlng">vertexToLatLng</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_vertex_to_latlng_wkb(<span class="stringliteral">&#39;229283082803ffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 21</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_vertex_to_latlng_wkb(<span class="stringliteral">&#39;229283082803ffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">5</span>));</div>
+<div class="line"><span class="comment">-- 0101000000</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_vertex_to_latlng_spatialite"></a>
+h3_vertex_to_latlng_spatialite</h1>
+<div class="fragment"><div class="line">h3_vertex_to_latlng_spatialite(vertex)</div>
+</div><!-- fragment --><p>The location of a vertex as a SpatiaLite <span class="tt">POINT</span> geometry.</p>
+<ul>
+<li><span class="tt">vertex</span>: a vertex.</li>
+<li>Returns a <span class="tt">BLOB</span> that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for <a class="el" href="#h3_vertex_to_latlng_wkb">h3_vertex_to_latlng_wkb</a>.</li>
+<li><span class="tt">vertex</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/vertex#vertextolatlng">vertexToLatLng</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_vertex_to_latlng_spatialite(<span class="stringliteral">&#39;229283082803ffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 60</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_vertex_to_latlng_spatialite(<span class="stringliteral">&#39;229283082803ffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">6</span>));</div>
+<div class="line"><span class="comment">-- 0001E6100000</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_vertex_to_latlng_gpkg"></a>
+h3_vertex_to_latlng_gpkg</h1>
+<div class="fragment"><div class="line">h3_vertex_to_latlng_gpkg(vertex)</div>
+</div><!-- fragment --><p>The location of a vertex as a GeoPackage <span class="tt">POINT</span> geometry.</p>
+<ul>
+<li><span class="tt">vertex</span>: a vertex.</li>
+<li>Returns a <span class="tt">BLOB</span> that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has no bounding box, which is how GDAL writes a point. Coordinates are as for <a class="el" href="#h3_vertex_to_latlng_wkb">h3_vertex_to_latlng_wkb</a>.</li>
+<li><span class="tt">vertex</span> is not checked to be valid. An invalid one either fails or gives a meaningless result.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/vertex#vertextolatlng">vertexToLatLng</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_vertex_to_latlng_gpkg(<span class="stringliteral">&#39;229283082803ffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 29</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_vertex_to_latlng_gpkg(<span class="stringliteral">&#39;229283082803ffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">8</span>));</div>
+<div class="line"><span class="comment">-- 47500001E6100000</span></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_is_valid_vertex"></a>
 h3_is_valid_vertex</h1>
 <div class="fragment"><div class="line">h3_is_valid_vertex(value)</div>

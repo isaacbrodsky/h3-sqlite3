@@ -112,6 +112,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a4ffe118112f8140083d4949098e16103" id="r_a4ffe118112f8140083d4949098e16103"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ffe118112f8140083d4949098e16103">sql_latLngToCellString</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a4b188d44243fc6b9ef59bb930ff6634f" id="r_a4b188d44243fc6b9ef59bb930ff6634f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b188d44243fc6b9ef59bb930ff6634f">sql_cellToLat</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a43f600190b7f91e2781864d57f934fd7" id="r_a43f600190b7f91e2781864d57f934fd7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f600190b7f91e2781864d57f934fd7">sql_cellToLng</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a3a5f04754da1fc16f02a32e36391280c" id="r_a3a5f04754da1fc16f02a32e36391280c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a5f04754da1fc16f02a32e36391280c">sql_cellToLatLngWkt</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a83ee7c0e1804f317f9710b44cfb30b4e" id="r_a83ee7c0e1804f317f9710b44cfb30b4e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83ee7c0e1804f317f9710b44cfb30b4e">sql_cellToLatLngGeoJson</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ab1aef173fa68b6389de7854a17285c90" id="r_ab1aef173fa68b6389de7854a17285c90"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1aef173fa68b6389de7854a17285c90">sql_cellToLatLngWkb</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a11d950908de3e1965b3b6165f81dee2e" id="r_a11d950908de3e1965b3b6165f81dee2e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11d950908de3e1965b3b6165f81dee2e">sql_cellToLatLngSpatialite</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a68bdacd991c5aaaa44113ff7661a5c6c" id="r_a68bdacd991c5aaaa44113ff7661a5c6c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68bdacd991c5aaaa44113ff7661a5c6c">sql_cellToLatLngGpkg</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:aea28c30694cabf712cca6d1281a9126d" id="r_aea28c30694cabf712cca6d1281a9126d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ad43f709b97a293ea47a47101f674fe99" id="r_ad43f709b97a293ea47a47101f674fe99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:ae58f916999d2a49f8f150cc17d5c8e18" id="r_ae58f916999d2a49f8f150cc17d5c8e18"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
@@ -284,6 +289,146 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8h.html#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26">COORDINATE_LAT</a>, and <a class="el" href="common_8c.html#af479cc9d972311b4864395d21306ed2b">tmplIndexToLatOrLng()</a>.</p>
+
+</div>
+</div>
+<a id="a83ee7c0e1804f317f9710b44cfb30b4e" name="a83ee7c0e1804f317f9710b44cfb30b4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83ee7c0e1804f317f9710b44cfb30b4e">&#9670;&#160;</a></span>sql_cellToLatLngGeoJson()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToLatLngGeoJson </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, and <a class="el" href="common_8c.html#ab8ff301359d695e5dba9a115ca8833b1">tmplIndexToPoint()</a>.</p>
+
+</div>
+</div>
+<a id="a68bdacd991c5aaaa44113ff7661a5c6c" name="a68bdacd991c5aaaa44113ff7661a5c6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68bdacd991c5aaaa44113ff7661a5c6c">&#9670;&#160;</a></span>sql_cellToLatLngGpkg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToLatLngGpkg </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a579d924be9e41e72724c0a9e8636fad5">FORMAT_GEOPACKAGE</a>, and <a class="el" href="common_8c.html#ab8ff301359d695e5dba9a115ca8833b1">tmplIndexToPoint()</a>.</p>
+
+</div>
+</div>
+<a id="a11d950908de3e1965b3b6165f81dee2e" name="a11d950908de3e1965b3b6165f81dee2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11d950908de3e1965b3b6165f81dee2e">&#9670;&#160;</a></span>sql_cellToLatLngSpatialite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToLatLngSpatialite </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc">FORMAT_SPATIALITE</a>, and <a class="el" href="common_8c.html#ab8ff301359d695e5dba9a115ca8833b1">tmplIndexToPoint()</a>.</p>
+
+</div>
+</div>
+<a id="ab1aef173fa68b6389de7854a17285c90" name="ab1aef173fa68b6389de7854a17285c90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1aef173fa68b6389de7854a17285c90">&#9670;&#160;</a></span>sql_cellToLatLngWkb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToLatLngWkb </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a464990b4444e2d1350d003f58ddb6310">FORMAT_WKB</a>, and <a class="el" href="common_8c.html#ab8ff301359d695e5dba9a115ca8833b1">tmplIndexToPoint()</a>.</p>
+
+</div>
+</div>
+<a id="a3a5f04754da1fc16f02a32e36391280c" name="a3a5f04754da1fc16f02a32e36391280c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a5f04754da1fc16f02a32e36391280c">&#9670;&#160;</a></span>sql_cellToLatLngWkt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_cellToLatLngWkt </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, and <a class="el" href="common_8c.html#ab8ff301359d695e5dba9a115ca8833b1">tmplIndexToPoint()</a>.</p>
 
 </div>
 </div>

@@ -12,6 +12,7 @@ var searchData=
   ['resultindexas_9',['resultIndexAs',['../common_8c.html#a234620bdf1c25404d5956f8c9f15955f',1,'resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index):&#160;common.c'],['../common_8h.html#a234620bdf1c25404d5956f8c9f15955f',1,'resultIndexAs(sqlite3_context *context, IndexForm form, H3Index index):&#160;common.c']]],
   ['resultindexlike_10',['resultIndexLike',['../common_8c.html#ae4f7580f5c437cb76e9dd6ca58813f01',1,'resultIndexLike(sqlite3_context *context, sqlite3_value *like, H3Index index):&#160;common.c'],['../common_8h.html#ae4f7580f5c437cb76e9dd6ca58813f01',1,'resultIndexLike(sqlite3_context *context, sqlite3_value *like, H3Index index):&#160;common.c']]],
   ['resultindextext_11',['resultIndexText',['../common_8c.html#a7f47a05e82dc50fe36d9a3ee8e070003',1,'resultIndexText(sqlite3_context *context, H3Index index):&#160;common.c'],['../common_8h.html#a7f47a05e82dc50fe36d9a3ee8e070003',1,'resultIndexText(sqlite3_context *context, H3Index index):&#160;common.c']]],
-  ['row_12',['row',['../struct_table_cursor.html#a30891b32d9dc6c63fe6524091bee258b',1,'TableCursor']]],
-  ['rows_13',['rows',['../struct_table_result.html#a62dc1eda6d5d4ec2db49b40b61f92ee3',1,'TableResult']]]
+  ['resultpoint_12',['resultPoint',['../common_8c.html#ab09984a007a570de4056073d83b93930',1,'resultPoint(sqlite3_context *context, const LatLng *point, GeometryFormat format):&#160;common.c'],['../common_8h.html#ab09984a007a570de4056073d83b93930',1,'resultPoint(sqlite3_context *context, const LatLng *point, GeometryFormat format):&#160;common.c']]],
+  ['row_13',['row',['../struct_table_cursor.html#a30891b32d9dc6c63fe6524091bee258b',1,'TableCursor']]],
+  ['rows_14',['rows',['../struct_table_result.html#a62dc1eda6d5d4ec2db49b40b61f92ee3',1,'TableResult']]]
 ];

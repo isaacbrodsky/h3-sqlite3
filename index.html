@@ -109,14 +109,24 @@ Indexing</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_lat(cell)</span>, <span class="tt">h3_cell_to_lng(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_latlng_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell as a WKT <span class="tt">POINT</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_latlng_geojson(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell as a GeoJSON <span class="tt">Point</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_latlng_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell as a WKB <span class="tt">POINT</span>, a <span class="tt">BLOB</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_latlng_spatialite(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell as a SpatiaLite <span class="tt">POINT</span> geometry  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_latlng_gpkg(cell)</span>  </td><td class="markdownTableBodyNone">The center of a cell as a GeoPackage <span class="tt">POINT</span> geometry  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKT <span class="tt">POLYGON</span>  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_geojson(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a GeoJSON <span class="tt">Polygon</span>  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKB <span class="tt">POLYGON</span>, a <span class="tt">BLOB</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_spatialite(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a SpatiaLite <span class="tt">POLYGON</span> geometry  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKB <span class="tt">POLYGON</span>, a <span class="tt">BLOB</span>  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_spatialite(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a SpatiaLite <span class="tt">POLYGON</span> geometry  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_gpkg(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a GeoPackage <span class="tt">POLYGON</span> geometry  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="inspection"></a>
@@ -260,6 +270,16 @@ Vertexes</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_lat(vertex)</span>, <span class="tt">h3_vertex_to_lng(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_latlng_wkt(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex as a WKT <span class="tt">POINT</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_latlng_geojson(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex as a GeoJSON <span class="tt">Point</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_latlng_wkb(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex as a WKB <span class="tt">POINT</span>, a <span class="tt">BLOB</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_latlng_spatialite(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex as a SpatiaLite <span class="tt">POINT</span> geometry  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_vertex_to_latlng_gpkg(vertex)</span>  </td><td class="markdownTableBodyNone">The location of a vertex as a GeoPackage <span class="tt">POINT</span> geometry  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_is_valid_vertex(vertex)</span>  </td><td class="markdownTableBodyNone">1 if the value is a valid vertex, otherwise 0  </td></tr>
 </table>
 <p><a class="el" href="struct_table.html">Table</a> functions:</p>
@@ -354,7 +374,7 @@ SpatiaLite</h2>
 <div class="fragment"><div class="line"><span class="keyword">select</span> h3_latlng_to_cell(ST_Y(geom), ST_X(geom), <span class="stringliteral">9</span>) <span class="keyword">from</span> points;</div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="geopackage"></a>
 GeoPackage</h2>
-<p>The <span class="tt">_gpkg</span> functions return a geometry in the <span class="tt">BLOB</span> format of <a href="https://www.geopackage.org/">GeoPackage</a>, with SRS 4326 and a bounding box. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:</p>
+<p>The <span class="tt">_gpkg</span> functions return a geometry in the <span class="tt">BLOB</span> format of <a href="https://www.geopackage.org/">GeoPackage</a>, with SRS 4326. It can be stored in the geometry column of a feature table in a GeoPackage (made by a tool such as QGIS or GDAL):</p>
 <div class="fragment"><div class="line">.load ./libh3ext</div>
 <div class="line"><span class="keyword">insert</span> <span class="keyword">into</span> cells (cell, geom)</div>
 <div class="line">  <span class="keyword">select</span> cell, h3_cell_to_boundary_gpkg(cell) <span class="keyword">from</span> places;</div>
