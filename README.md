@@ -132,7 +132,8 @@ Table functions:
 | --- | --- | --- |
 | `h3_polygon_wkt_to_cells(polygon, res)`, `h3_polygon_geojson_to_cells(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, in no particular order |
 | `h3_polygon_wkt_to_cells_experimental(polygon, res [, containment])`, `h3_polygon_geojson_to_cells_experimental(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it |
-| The four functions above with a `_string` suffix, such as `h3_polygon_wkt_to_cells_string(polygon, res)` | `cell` | The same, with each cell as `TEXT` |
+| `h3_polygon_wkt_to_cells_string(polygon, res)`, `h3_polygon_geojson_to_cells_string(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, as `TEXT` |
+| `h3_polygon_wkt_to_cells_experimental_string(polygon, res [, containment])`, `h3_polygon_geojson_to_cells_experimental_string(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it, as `TEXT` |
 
 ## Directed edges
 
