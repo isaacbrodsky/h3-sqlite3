@@ -298,7 +298,7 @@ A set of cells, such as the argument of `h3_compact_cells`, is a JSON array of H
 select cell from h3_compact_cells((select json_group_array(cell) from places));
 ```
 
-A polygon is the text of a WKT `POLYGON` for the `h3_polygon_wkt_to_cells` functions, or of a GeoJSON `Polygon` for the `h3_polygon_geojson_to_cells` functions. These are the formats that `h3_cell_to_boundary_wkt` and `h3_cell_to_boundary_geojson` return. Coordinates are in degrees, longitude first. The first ring is the outline and any other rings are holes. This gives the cells of a city from its outline:
+A polygon is the text of a WKT `POLYGON` for the `h3_polygon_wkt_to_cells` functions, or of a GeoJSON `Polygon` for the `h3_polygon_geojson_to_cells` functions. These are the formats that `h3_cell_to_boundary_wkt` and `h3_cell_to_boundary_geojson` return. This gives the cells from a polygon:
 
 ```sqlite
 select cell from h3_polygon_wkt_to_cells('POLYGON((-122.52 37.70,-122.35 37.70,-122.35 37.82,-122.52 37.82,-122.52 37.70))', 8);
