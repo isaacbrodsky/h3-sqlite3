@@ -116,6 +116,8 @@ Indexing</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_wkb(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a WKB <span class="tt">POLYGON</span>, a <span class="tt">BLOB</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_spatialite(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a SpatiaLite <span class="tt">POLYGON</span> geometry  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cell_to_boundary_gpkg(cell)</span>  </td><td class="markdownTableBodyNone">The outline of a cell as a GeoPackage <span class="tt">POLYGON</span> geometry  </td></tr>
 </table>
 <h2 class="doxsection"><a class="anchor" id="inspection"></a>
 Inspection</h2>
@@ -235,6 +237,8 @@ Directed edges</h2>
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_wkb(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a WKB <span class="tt">LINESTRING</span>, a <span class="tt">BLOB</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_spatialite(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a SpatiaLite <span class="tt">LINESTRING</span> geometry  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_directed_edge_to_boundary_gpkg(edge)</span>  </td><td class="markdownTableBodyNone">The edge as a GeoPackage <span class="tt">LINESTRING</span> geometry  </td></tr>
 </table>
 <p><a class="el" href="struct_table.html">Table</a> functions:</p>
 <table class="markdownTable">
@@ -348,7 +352,14 @@ SpatiaLite</h2>
 <div class="line"><span class="comment">-- POINT(-122.418459 37.776702)</span></div>
 </div><!-- fragment --><p>In the other direction, pass the coordinates of a SpatiaLite point:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> h3_latlng_to_cell(ST_Y(geom), ST_X(geom), <span class="stringliteral">9</span>) <span class="keyword">from</span> points;</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="table-functions"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="geopackage"></a>
+GeoPackage</h2>
+<p>The <span class="tt">_gpkg</span> functions return a geometry in the <span class="tt">BLOB</span> format of <a href="https://www.geopackage.org/">GeoPackage</a>, with SRS 4326 and a bounding box. It can be stored in the geometry column of a feature table whose SRS is 4326, in a GeoPackage made by a tool such as QGIS or GDAL:</p>
+<div class="fragment"><div class="line">.load ./libh3ext</div>
+<div class="line"><span class="keyword">insert</span> <span class="keyword">into</span> cells (cell, geom)</div>
+<div class="line">  <span class="keyword">select</span> cell, h3_cell_to_boundary_gpkg(cell) <span class="keyword">from</span> places;</div>
+</div><!-- fragment --><p>If the table has a spatial index, its triggers call functions such as <span class="tt">ST_IsEmpty</span>, which the <span class="tt">sqlite3</span> shell does not have. Load SpatiaLite as well, which provides them, or make the table without a spatial index.</p>
+<h1 class="doxsection"><a class="anchor" id="table-functions"></a>
 Table functions</h1>
 <p>H3 functions that return several values are table functions. They are used in the <span class="tt">FROM</span> clause:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_grid_disk(<span class="stringliteral">&#39;8928308280fffff&#39;</span>, <span class="stringliteral">1</span>);</div>

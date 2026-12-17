@@ -121,7 +121,7 @@ Macros</h2></td></tr>
 <tr class="memitem:a0fb4dab3bffbe6210f864be8d61cd56c" id="r_a0fb4dab3bffbe6210f864be8d61cd56c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fb4dab3bffbe6210f864be8d61cd56c">SRID_WGS84</a>&#160;&#160;&#160;4326</td></tr>
 <tr class="memitem:a1e827a9a1fdd39474e4b36491306248c" id="r_a1e827a9a1fdd39474e4b36491306248c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e827a9a1fdd39474e4b36491306248c">BINARY_LINESTRING</a>&#160;&#160;&#160;2</td></tr>
 <tr class="memitem:af791dd73cdd5dd2cc38b2485ec144bff" id="r_af791dd73cdd5dd2cc38b2485ec144bff"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af791dd73cdd5dd2cc38b2485ec144bff">BINARY_POLYGON</a>&#160;&#160;&#160;3</td></tr>
-<tr class="memitem:a996c388351d2d33c1f2cb989a109363b" id="r_a996c388351d2d33c1f2cb989a109363b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a996c388351d2d33c1f2cb989a109363b">BINARY_BOUNDARY_MAX</a>&#160;&#160;&#160;(43 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16 + 1)</td></tr>
+<tr class="memitem:a996c388351d2d33c1f2cb989a109363b" id="r_a996c388351d2d33c1f2cb989a109363b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a996c388351d2d33c1f2cb989a109363b">BINARY_BOUNDARY_MAX</a>&#160;&#160;&#160;  (40 + 1 + 4 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -165,11 +165,11 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define BINARY_BOUNDARY_MAX&#160;&#160;&#160;(43 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16 + 1)</td>
+          <td class="memname">#define BINARY_BOUNDARY_MAX&#160;&#160;&#160;  (40 + 1 + 4 + 4 + 4 + (MAX_CELL_BNDRY_VERTS + 1) * 16)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Size in bytes of the largest binary boundary: the SpatiaLite header of 43 bytes, a ring count, a point count, the points of a closed polygon and the SpatiaLite end marker. </p>
+<p>Size in bytes of the largest binary boundary, which is a GeoPackage one: its header of 40 bytes, then as WKB the byte order mark, the geometry type, a ring count, a point count and the points of a closed polygon. </p>
 
 </div>
 </div>
@@ -184,7 +184,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Geometry type codes, which WKB and SpatiaLite share. </p>
+<p>Geometry type codes, which the binary formats share. </p>
 
 </div>
 </div>
@@ -533,7 +533,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Set the result of the SQL function call to a boundary, in one of the text or binary formats. Coordinates are in degrees, longitude first. A polygon is closed by repeating its first vertex. </p>
 
-<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc">FORMAT_SPATIALITE</a>, <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, and <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>.</p>
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>, and <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a42e325016ba7f0f149747f5ac4ffe642">GEOMETRY_POLYGON</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
 
@@ -811,7 +811,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="#ab29dcfb09e8f12c5f157f648dfaf4ca9">resultBoundary()</a>, and <a class="el" href="#ad9e8d534c3ea9d57dc6e9382c89d2d99">resultH3Error()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="functions_8h.html#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson()</a>, <a class="el" href="functions_8h.html#ab3b55afbbbe0b665f72c0f357e164a96">sql_cellToBoundarySpatialite()</a>, <a class="el" href="functions_8h.html#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb()</a>, <a class="el" href="functions_8h.html#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt()</a>, <a class="el" href="directed_edges_8c.html#a376fc497687d682a4a58d9ddaf4cf880">sql_directedEdgeToBoundaryGeoJson()</a>, <a class="el" href="directed_edges_8c.html#af3c8596ff8dfa2db54d33c19f42855d9">sql_directedEdgeToBoundarySpatialite()</a>, <a class="el" href="directed_edges_8c.html#a0ccb6c6d34d7ebb649c5daf324315cfc">sql_directedEdgeToBoundaryWkb()</a>, and <a class="el" href="directed_edges_8c.html#a0e964e61c9854446741d8b3da546b18e">sql_directedEdgeToBoundaryWkt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="functions_8h.html#ad43f709b97a293ea47a47101f674fe99">sql_cellToBoundaryGeoJson()</a>, <a class="el" href="functions_8h.html#aede62bf959d6ed2e842dae01dcf3a679">sql_cellToBoundaryGpkg()</a>, <a class="el" href="functions_8h.html#ab3b55afbbbe0b665f72c0f357e164a96">sql_cellToBoundarySpatialite()</a>, <a class="el" href="functions_8h.html#ae58f916999d2a49f8f150cc17d5c8e18">sql_cellToBoundaryWkb()</a>, <a class="el" href="functions_8h.html#aea28c30694cabf712cca6d1281a9126d">sql_cellToBoundaryWkt()</a>, <a class="el" href="directed_edges_8c.html#a376fc497687d682a4a58d9ddaf4cf880">sql_directedEdgeToBoundaryGeoJson()</a>, <a class="el" href="directed_edges_8c.html#aedaabb0415f72e0b952e601d9d19f73c">sql_directedEdgeToBoundaryGpkg()</a>, <a class="el" href="directed_edges_8c.html#af3c8596ff8dfa2db54d33c19f42855d9">sql_directedEdgeToBoundarySpatialite()</a>, <a class="el" href="directed_edges_8c.html#a0ccb6c6d34d7ebb649c5daf324315cfc">sql_directedEdgeToBoundaryWkb()</a>, and <a class="el" href="directed_edges_8c.html#a0e964e61c9854446741d8b3da546b18e">sql_directedEdgeToBoundaryWkt()</a>.</p>
 
 </div>
 </div>

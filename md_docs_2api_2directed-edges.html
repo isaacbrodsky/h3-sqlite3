@@ -195,6 +195,21 @@ h3_directed_edge_to_boundary_spatialite</h1>
 <div class="line"> </div>
 <div class="line"><span class="keyword">select</span> hex(substr(h3_directed_edge_to_boundary_spatialite(<span class="stringliteral">&#39;14928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">6</span>));</div>
 <div class="line"><span class="comment">-- 0001E6100000</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_directed_edge_to_boundary_gpkg"></a>
+h3_directed_edge_to_boundary_gpkg</h1>
+<div class="fragment"><div class="line">h3_directed_edge_to_boundary_gpkg(edge)</div>
+</div><!-- fragment --><p>The line between the two cells of a directed edge, as a GeoPackage <span class="tt">LINESTRING</span> geometry.</p>
+<ul>
+<li><span class="tt">edge</span>: a directed edge.</li>
+<li>Returns a <span class="tt">BLOB</span> that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has a bounding box. Coordinates are as for <a class="el" href="#h3_directed_edge_to_boundary_wkb">h3_directed_edge_to_boundary_wkb</a>.</li>
+<li>Fails if <span class="tt">edge</span> is not a directed edge.</li>
+<li>H3 function: <a href="https://h3geo.org/docs/api/uniedge#directededgetoboundary">directedEdgeToBoundary</a></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> length(h3_directed_edge_to_boundary_gpkg(<span class="stringliteral">&#39;14928308280fffff&#39;</span>));</div>
+<div class="line"><span class="comment">-- 81</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">select</span> hex(substr(h3_directed_edge_to_boundary_gpkg(<span class="stringliteral">&#39;14928308280fffff&#39;</span>), <span class="stringliteral">1</span>, <span class="stringliteral">8</span>));</div>
+<div class="line"><span class="comment">-- 47500003E6100000</span></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_origin_to_directed_edges"></a>
 h3_origin_to_directed_edges</h1>
 <div class="fragment"><div class="line">h3_origin_to_directed_edges(origin)</div>

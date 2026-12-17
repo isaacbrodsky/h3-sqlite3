@@ -121,6 +121,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a376fc497687d682a4a58d9ddaf4cf880" id="r_a376fc497687d682a4a58d9ddaf4cf880"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a376fc497687d682a4a58d9ddaf4cf880">sql_directedEdgeToBoundaryGeoJson</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a0ccb6c6d34d7ebb649c5daf324315cfc" id="r_a0ccb6c6d34d7ebb649c5daf324315cfc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ccb6c6d34d7ebb649c5daf324315cfc">sql_directedEdgeToBoundaryWkb</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:af3c8596ff8dfa2db54d33c19f42855d9" id="r_af3c8596ff8dfa2db54d33c19f42855d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3c8596ff8dfa2db54d33c19f42855d9">sql_directedEdgeToBoundarySpatialite</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:aedaabb0415f72e0b952e601d9d19f73c" id="r_aedaabb0415f72e0b952e601d9d19f73c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedaabb0415f72e0b952e601d9d19f73c">sql_directedEdgeToBoundaryGpkg</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:af8a9f50db5b600e5fd741f9dcbf6e053" id="r_af8a9f50db5b600e5fd741f9dcbf6e053"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8a9f50db5b600e5fd741f9dcbf6e053">table_originToDirectedEdges</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a219444e0c525bfafc6e1aa2f7c78c120" id="r_a219444e0c525bfafc6e1aa2f7c78c120"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a219444e0c525bfafc6e1aa2f7c78c120">table_directedEdgeToCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 </table>
@@ -178,6 +179,34 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a2fa4038643f256aa1e931ba11fbfc193">GEOMETRY_LINESTRING</a>, and <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
+
+</div>
+</div>
+<a id="aedaabb0415f72e0b952e601d9d19f73c" name="aedaabb0415f72e0b952e601d9d19f73c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aedaabb0415f72e0b952e601d9d19f73c">&#9670;&#160;</a></span>sql_directedEdgeToBoundaryGpkg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_directedEdgeToBoundaryGpkg </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a579d924be9e41e72724c0a9e8636fad5">FORMAT_GEOPACKAGE</a>, <a class="el" href="common_8h.html#a1b753fd9c2659910ca1a042a05b56be6a2fa4038643f256aa1e931ba11fbfc193">GEOMETRY_LINESTRING</a>, and <a class="el" href="common_8c.html#abf2ceb6ca263e4f1f4e584fed53a19a7">tmplIndexToBoundary()</a>.</p>
 
 </div>
 </div>
