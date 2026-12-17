@@ -299,22 +299,26 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
   return 0;
 }
 
+/** The text around the coordinates of a geometry, by `GeometryType`. */
+static const char *const WKT_OPEN[] = {"POINT(", "LINESTRING(", "POLYGON(("};
+static const char *const WKT_CLOSE[] = {")", ")", "))"};
+static const char *const GEOJSON_OPEN[] = {
+    "{\"type\":\"Point\",\"coordinates\":",
+    "{\"type\":\"LineString\",\"coordinates\":[",
+    "{\"type\":\"Polygon\",\"coordinates\":[["};
+static const char *const GEOJSON_CLOSE[] = {"}", "]}", "]]}"};
+
 /**
- * Set the result of the SQL function call to a boundary, as WKT or GeoJSON
+ * Set the result of the SQL function call to a geometry, as WKT or GeoJSON
  * text. GeoJSON results are marked as JSON, so that the SQLite JSON functions
  * embed them as objects rather than as strings.
  */
 static void resultBoundaryText(sqlite3_context *context,
-                               const CellBoundary *boundary, int polygon,
+                               const CellBoundary *boundary, GeometryType type,
                                int json) {
+  int polygon = type == GEOMETRY_POLYGON;
   sqlite3_str *str = sqlite3_str_new(sqlite3_context_db_handle(context));
-  if (json) {
-    sqlite3_str_appendall(
-        str, polygon ? "{\"type\":\"Polygon\",\"coordinates\":[["
-                     : "{\"type\":\"LineString\",\"coordinates\":[");
-  } else {
-    sqlite3_str_appendall(str, polygon ? "POLYGON((" : "LINESTRING(");
-  }
+  sqlite3_str_appendall(str, json ? GEOJSON_OPEN[type] : WKT_OPEN[type]);
   // One extra vertex closes a polygon
   int count = boundary->numVerts + (polygon ? 1 : 0);
   for (int i = 0; i < count; i++) {
@@ -324,11 +328,7 @@ static void resultBoundaryText(sqlite3_context *context,
                         i == 0 ? "" : ",", radsToDegs(vert->lng),
                         radsToDegs(vert->lat));
   }
-  if (json) {
-    sqlite3_str_appendall(str, polygon ? "]]}" : "]}");
-  } else {
-    sqlite3_str_appendall(str, polygon ? "))" : ")");
-  }
+  sqlite3_str_appendall(str, json ? GEOJSON_CLOSE[type] : WKT_CLOSE[type]);
   char *text = sqlite3_str_finish(str);
   if (!text) {
     sqlite3_result_error_nomem(context);
@@ -340,12 +340,11 @@ static void resultBoundaryText(sqlite3_context *context,
   }
 }
 
-/** SRID of WGS 84 longitude and latitude, which boundaries are written in. */
+/** SRID of WGS 84 longitude and latitude, which geometries are written in. */
 #define SRID_WGS84 4326
 
-/** Geometry type codes, which the binary formats share. */
-#define BINARY_LINESTRING 2
-#define BINARY_POLYGON 3
+/** Geometry type codes of the binary formats, by `GeometryType`. */
+static const uint32_t BINARY_TYPE[] = {1, 2, 3};
 
 /**
  * Size in bytes of the largest binary boundary, which is a GeoPackage one:
@@ -382,7 +381,7 @@ static unsigned char *putDouble(unsigned char *out, double value) {
 }
 
 /**
- * Set the result of the SQL function call to a boundary, as a WKB, SpatiaLite
+ * Set the result of the SQL function call to a geometry, as a WKB, SpatiaLite
  * or GeoPackage BLOB. Each is written little endian on every platform, so
  * that the same index gives the same bytes.
  *
@@ -391,16 +390,21 @@ static unsigned char *putDouble(unsigned char *out, double value) {
  * and has an end marker. A GeoPackage BLOB is a header holding the SRS and
  * the bounding box, followed by the whole WKB. The geometry itself is the
  * same in all of them: for a polygon the number of rings, then for each line
- * the number of points followed by the points.
+ * the number of points followed by the points. A point is its coordinates
+ * alone.
+ *
+ * A GeoPackage point has no bounding box, which the format allows, and is
+ * how GDAL writes one.
  */
 static void resultBoundaryBinary(sqlite3_context *context,
-                                 const CellBoundary *boundary, int polygon,
-                                 GeometryFormat format) {
+                                 const CellBoundary *boundary,
+                                 GeometryType type, GeometryFormat format) {
+  int point = type == GEOMETRY_POINT;
+  int polygon = type == GEOMETRY_POLYGON;
   int spatialite = format == FORMAT_SPATIALITE;
   int geopackage = format == FORMAT_GEOPACKAGE;
   unsigned char buffer[BINARY_BOUNDARY_MAX];
   unsigned char *out = buffer;
-  uint32_t type = polygon ? BINARY_POLYGON : BINARY_LINESTRING;
   // One extra vertex closes a polygon
   int count = boundary->numVerts + (polygon ? 1 : 0);
 
@@ -430,22 +434,27 @@ static void resultBoundaryBinary(sqlite3_context *context,
       out = putByte(out, 'G');
       out = putByte(out, 'P');
       out = putByte(out, 0x00); // Version 1
-      out = putByte(out, 0x03); // Little endian, bounding box of X and Y
+      // Little endian, and the kind of bounding box: none, or of X and Y
+      out = putByte(out, point ? 0x01 : 0x03);
       out = putUint32(out, SRID_WGS84);
-      out = putDouble(out, minLng);
-      out = putDouble(out, maxLng);
-      out = putDouble(out, minLat);
-      out = putDouble(out, maxLat);
+      if (!point) {
+        out = putDouble(out, minLng);
+        out = putDouble(out, maxLng);
+        out = putDouble(out, minLat);
+        out = putDouble(out, maxLat);
+      }
     }
   }
   if (!spatialite) {
     out = putByte(out, 0x01); // Little endian
   }
-  out = putUint32(out, type);
+  out = putUint32(out, BINARY_TYPE[type]);
   if (polygon) {
     out = putUint32(out, 1); // Rings
   }
-  out = putUint32(out, (uint32_t)count);
+  if (!point) {
+    out = putUint32(out, (uint32_t)count);
+  }
   for (int i = 0; i < count; i++) {
     const LatLng *vert = &boundary->verts[i % boundary->numVerts];
     out = putDouble(out, radsToDegs(vert->lng));
@@ -465,12 +474,21 @@ static void resultBoundaryBinary(sqlite3_context *context,
  */
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format) {
-  int polygon = type == GEOMETRY_POLYGON;
   if (format == FORMAT_WKT || format == FORMAT_GEOJSON) {
-    resultBoundaryText(context, boundary, polygon, format == FORMAT_GEOJSON);
+    resultBoundaryText(context, boundary, type, format == FORMAT_GEOJSON);
   } else {
-    resultBoundaryBinary(context, boundary, polygon, format);
+    resultBoundaryBinary(context, boundary, type, format);
   }
+}
+
+/**
+ * Set the result of the SQL function call to a point, in one of the text or
+ * binary formats. Coordinates are in degrees, longitude first.
+ */
+void resultPoint(sqlite3_context *context, const LatLng *point,
+                 GeometryFormat format) {
+  CellBoundary boundary = {.numVerts = 1, .verts = {*point}};
+  resultBoundary(context, &boundary, GEOMETRY_POINT, format);
 }
 
 /*
@@ -568,6 +586,23 @@ void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
     return;
   }
   sqlite3_result_int(context, status == INDEX_OK && function(index));
+}
+
+/** f(index) giving a point. */
+void tmplIndexToPoint(sqlite3_context *context, sqlite3_value **argv,
+                      H3Error (*function)(H3Index, LatLng *),
+                      GeometryFormat format) {
+  H3Index index;
+  if (!argIndex(context, argv[0], &index)) {
+    return;
+  }
+  LatLng ll;
+  H3Error err = function(index, &ll);
+  if (err) {
+    resultH3Error(context, err);
+    return;
+  }
+  resultPoint(context, &ll, format);
 }
 
 /** f(index) giving a boundary. */

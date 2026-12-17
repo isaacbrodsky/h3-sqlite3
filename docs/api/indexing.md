@@ -72,6 +72,105 @@ select round(h3_cell_to_lng('8928308280fffff'), 6);
 -- -122.418459
 ```
 
+## h3_cell_to_latlng_wkt
+
+```
+h3_cell_to_latlng_wkt(cell)
+```
+
+The center of a cell as a WKT `POINT`.
+
+* `cell`: a cell.
+* Returns `TEXT`. Coordinates are in degrees, longitude first.
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToLatLng](https://h3geo.org/docs/api/indexing#celltolatlng)
+
+```sqlite
+select h3_cell_to_latlng_wkt('8928308280fffff');
+-- POINT(-122.418459323183 37.7767023494357)
+```
+
+## h3_cell_to_latlng_geojson
+
+```
+h3_cell_to_latlng_geojson(cell)
+```
+
+The center of a cell as a GeoJSON `Point`.
+
+* `cell`: a cell.
+* Returns `TEXT` that the SQLite JSON functions treat as JSON. Coordinates are as for [h3_cell_to_latlng_wkt](#h3_cell_to_latlng_wkt).
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToLatLng](https://h3geo.org/docs/api/indexing#celltolatlng)
+
+```sqlite
+select h3_cell_to_latlng_geojson('8928308280fffff');
+-- {"type":"Point","coordinates":[-122.418459323183,37.7767023494357]}
+```
+
+## h3_cell_to_latlng_wkb
+
+```
+h3_cell_to_latlng_wkb(cell)
+```
+
+The center of a cell as a WKB `POINT`.
+
+* `cell`: a cell.
+* Returns a `BLOB` of well-known binary, little endian and with no SRID. Coordinates are as for [h3_cell_to_latlng_wkt](#h3_cell_to_latlng_wkt), but are not rounded.
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToLatLng](https://h3geo.org/docs/api/indexing#celltolatlng)
+
+```sqlite
+select length(h3_cell_to_latlng_wkb('8928308280fffff'));
+-- 21
+
+select hex(substr(h3_cell_to_latlng_wkb('8928308280fffff'), 1, 5));
+-- 0101000000
+```
+
+## h3_cell_to_latlng_spatialite
+
+```
+h3_cell_to_latlng_spatialite(cell)
+```
+
+The center of a cell as a SpatiaLite `POINT` geometry.
+
+* `cell`: a cell.
+* Returns a `BLOB` that is a SpatiaLite geometry with SRID 4326. SpatiaLite functions accept it as it is, and it can be stored in a geometry column. SpatiaLite is not needed to make it. Coordinates are as for [h3_cell_to_latlng_wkb](#h3_cell_to_latlng_wkb).
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToLatLng](https://h3geo.org/docs/api/indexing#celltolatlng)
+
+```sqlite
+select length(h3_cell_to_latlng_spatialite('8928308280fffff'));
+-- 60
+
+select hex(substr(h3_cell_to_latlng_spatialite('8928308280fffff'), 1, 6));
+-- 0001E6100000
+```
+
+## h3_cell_to_latlng_gpkg
+
+```
+h3_cell_to_latlng_gpkg(cell)
+```
+
+The center of a cell as a GeoPackage `POINT` geometry.
+
+* `cell`: a cell.
+* Returns a `BLOB` that is a GeoPackage geometry with SRS 4326, for the geometry column of a feature table in a GeoPackage. It has no bounding box, which is how GDAL writes a point. Coordinates are as for [h3_cell_to_latlng_wkb](#h3_cell_to_latlng_wkb).
+* `cell` is not checked to be valid. An invalid one either fails or gives a meaningless result.
+* H3 function: [cellToLatLng](https://h3geo.org/docs/api/indexing#celltolatlng)
+
+```sqlite
+select length(h3_cell_to_latlng_gpkg('8928308280fffff'));
+-- 29
+
+select hex(substr(h3_cell_to_latlng_gpkg('8928308280fffff'), 1, 8));
+-- 47500001E6100000
+```
+
 ## h3_cell_to_boundary_wkt
 
 ```

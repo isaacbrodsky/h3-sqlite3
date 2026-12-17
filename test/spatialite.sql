@@ -1,4 +1,4 @@
--- The binary boundaries, as SpatiaLite reads them.
+-- The binary points and boundaries, as SpatiaLite reads them.
 --
 -- See setup.sql for how these tests are written and run. This file is only
 -- run if the sqlite3 shell can load mod_spatialite, see CMakeLists.txt.
@@ -22,6 +22,10 @@ create temp table cells as
 create temp table edges as
   select edge from cells, h3_origin_to_directed_edges(cells.cell);
 
+-- A vertex belongs to more than one of the cells
+create temp table vertexes as
+  select distinct vertex from cells, h3_cell_to_vertexes(cells.cell);
+
 -- Each index with its WKB, what SpatiaLite makes of the WKB, and the
 -- SpatiaLite and GeoPackage geometries that this extension makes
 create temp table cell_geometries as
@@ -40,9 +44,27 @@ create temp table edge_geometries as
     h3_directed_edge_to_boundary_gpkg(edge) as gpkg
   from edges;
 
+-- The same for the points: the center of each cell and each vertex
+create temp table cell_points as
+  select cell,
+    h3_cell_to_latlng_wkb(cell) as wkb,
+    GeomFromWKB(h3_cell_to_latlng_wkb(cell), 4326) as parsed,
+    h3_cell_to_latlng_spatialite(cell) as geometry,
+    h3_cell_to_latlng_gpkg(cell) as gpkg
+  from cells;
+
+create temp table vertex_points as
+  select vertex,
+    h3_vertex_to_latlng_wkb(vertex) as wkb,
+    GeomFromWKB(h3_vertex_to_latlng_wkb(vertex), 4326) as parsed,
+    h3_vertex_to_latlng_spatialite(vertex) as geometry,
+    h3_vertex_to_latlng_gpkg(vertex) as gpkg
+  from vertexes;
+
 insert into results values
   ('spatialite cells', (select count(*) from cells), 153),
-  ('spatialite edges', (select count(*) from edges), 882);
+  ('spatialite edges', (select count(*) from edges), 882),
+  ('spatialite vertexes', (select count(*) from vertexes), 384);
 
 -- WKB of cells. Coordinates are compared with the GeoJSON ones, which have 15
 -- significant digits. A boundary that crosses the antimeridian is not split,
@@ -107,6 +129,30 @@ insert into results values
   ('spatialite edge gpkg is read', (select count(*) from edge_geometries where GeomFromGPB(gpkg) is not parsed), 0),
   ('spatialite edge gpkg is written the same', (select count(*) from edge_geometries where AsGPB(parsed) is not gpkg), 0);
 
+-- Points. Their coordinates are the ones that the lat and lng functions give,
+-- to the last bit. SpatiaLite writes a GeoPackage point with a bounding box
+-- and this extension, as GDAL does, without one, so there is no test that the
+-- two write the same bytes.
+insert into results values
+  ('spatialite center wkb is read', (select count(*) from cell_points where GeometryType(parsed) is not 'POINT'), 0),
+  ('spatialite center wkb coordinates', (select count(*) from cell_points where ST_X(parsed) is not h3_cell_to_lng(cell) or ST_Y(parsed) is not h3_cell_to_lat(cell)), 0),
+  ('spatialite center wkb is written the same', (select count(*) from cell_points where AsBinary(parsed) is not wkb), 0),
+  ('spatialite center wkt is the wkb', (select count(*) from cell_points where AsText(GeomFromText(h3_cell_to_latlng_wkt(cell), 4326)) is not AsText(parsed)), 0),
+  ('spatialite center geometry is what spatialite makes', (select count(*) from cell_points where geometry is not MakePoint(h3_cell_to_lng(cell), h3_cell_to_lat(cell), 4326)), 0),
+  ('spatialite center geometry from wkb', (select count(*) from cell_points where geometry is not parsed), 0),
+  ('spatialite center geometry srid', (select count(*) from cell_points where SRID(geometry) is not 4326), 0),
+  ('spatialite center gpkg is a geopackage geometry', (select count(*) from cell_points where IsValidGPB(gpkg) is not 1), 0),
+  ('spatialite center gpkg is read', (select count(*) from cell_points where GeomFromGPB(gpkg) is not parsed), 0),
+  ('spatialite vertex wkb is read', (select count(*) from vertex_points where GeometryType(parsed) is not 'POINT'), 0),
+  ('spatialite vertex wkb coordinates', (select count(*) from vertex_points where ST_X(parsed) is not h3_vertex_to_lng(vertex) or ST_Y(parsed) is not h3_vertex_to_lat(vertex)), 0),
+  ('spatialite vertex wkb is written the same', (select count(*) from vertex_points where AsBinary(parsed) is not wkb), 0),
+  ('spatialite vertex wkt is the wkb', (select count(*) from vertex_points where AsText(GeomFromText(h3_vertex_to_latlng_wkt(vertex), 4326)) is not AsText(parsed)), 0),
+  ('spatialite vertex geometry is what spatialite makes', (select count(*) from vertex_points where geometry is not MakePoint(h3_vertex_to_lng(vertex), h3_vertex_to_lat(vertex), 4326)), 0),
+  ('spatialite vertex geometry from wkb', (select count(*) from vertex_points where geometry is not parsed), 0),
+  ('spatialite vertex geometry srid', (select count(*) from vertex_points where SRID(geometry) is not 4326), 0),
+  ('spatialite vertex gpkg is a geopackage geometry', (select count(*) from vertex_points where IsValidGPB(gpkg) is not 1), 0),
+  ('spatialite vertex gpkg is read', (select count(*) from vertex_points where GeomFromGPB(gpkg) is not parsed), 0);
+
 -- Geometry columns, which have triggers that check the type and the SRID of
 -- what is inserted. The triggers call SpatiaLite functions, which the shell
 -- only allows from a trusted schema.
@@ -115,11 +161,15 @@ insert into results values
   ('spatialite metadata', InitSpatialMetaData('WGS84'), 1);
 create table cell_shapes (cell text primary key);
 create table edge_shapes (edge text primary key);
+create table cell_centers (cell text primary key);
 insert into results values
   ('spatialite polygon column', AddGeometryColumn('cell_shapes', 'shape', 4326, 'POLYGON', 'XY'), 1),
-  ('spatialite linestring column', AddGeometryColumn('edge_shapes', 'shape', 4326, 'LINESTRING', 'XY'), 1);
+  ('spatialite linestring column', AddGeometryColumn('edge_shapes', 'shape', 4326, 'LINESTRING', 'XY'), 1),
+  ('spatialite point column', AddGeometryColumn('cell_centers', 'center', 4326, 'POINT', 'XY'), 1);
 insert into cell_shapes select cell, geometry from cell_geometries;
 insert into edge_shapes select edge, geometry from edge_geometries;
+insert into cell_centers select cell, geometry from cell_points;
 insert into results values
   ('spatialite polygon column rows', (select count(*) from cell_shapes where shape is not null), 153),
-  ('spatialite linestring column rows', (select count(*) from edge_shapes where shape is not null), 882);
+  ('spatialite linestring column rows', (select count(*) from edge_shapes where shape is not null), 882),
+  ('spatialite point column rows', (select count(*) from cell_centers where center is not null), 153);

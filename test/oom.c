@@ -51,6 +51,10 @@ static const OomCase oomCases[] = {
     {"select length(h3_cell_to_boundary_spatialite('8928308280fffff'))", "164|",
      0},
     {"select length(h3_cell_to_boundary_gpkg('8928308280fffff'))", "165|", 0},
+    {"select length(h3_cell_to_latlng_wkt('8928308280fffff')) > 0", "1|", 0},
+    {"select h3_cell_to_latlng_geojson('8928308280fffff') ->> 'type'", "Point|",
+     0},
+    {"select length(h3_cell_to_latlng_gpkg('8928308280fffff'))", "29|", 0},
     // Scalar functions that fail
     {"select h3_cell_to_parent('zzz')", "", "h3_cell_to_parent: "},
     {"select h3_cell_to_parent('8928308280fffff', 10)", "",

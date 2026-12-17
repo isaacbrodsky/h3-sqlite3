@@ -9,6 +9,11 @@ select h3_latlng_to_cell(0, 0, -1) -- expect: h3_latlng_to_cell: Resolution argu
 select h3_latlng_to_cell(1e999, 0, 0) -- expect: h3_latlng_to_cell: Latitude or longitude arguments were outside of acceptable range
 select h3_cell_to_lat(0x80fffffffffffff) -- expect: h3_cell_to_lat: Cell argument was not valid
 select h3_cell_to_lng(0x80fffffffffffff) -- expect: h3_cell_to_lng: Cell argument was not valid
+select h3_cell_to_latlng_wkt(0x80fffffffffffff) -- expect: h3_cell_to_latlng_wkt: Cell argument was not valid
+select h3_cell_to_latlng_geojson(0x80fffffffffffff) -- expect: h3_cell_to_latlng_geojson: Cell argument was not valid
+select h3_cell_to_latlng_wkb(0x80fffffffffffff) -- expect: h3_cell_to_latlng_wkb: Cell argument was not valid
+select h3_cell_to_latlng_spatialite(0x80fffffffffffff) -- expect: h3_cell_to_latlng_spatialite: Cell argument was not valid
+select h3_cell_to_latlng_gpkg(0x80fffffffffffff) -- expect: h3_cell_to_latlng_gpkg: Cell argument was not valid
 select h3_cell_to_parent(0x8928308280fffff, 12) -- expect: h3_cell_to_parent: Cell arguments had incompatible resolutions
 select h3_cell_to_parent(0x8075fffffffffff) -- expect: h3_cell_to_parent: Resolution argument was outside of acceptable range
 

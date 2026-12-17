@@ -78,10 +78,17 @@ typedef enum {
   ARG_ERROR /**< The value cannot be used, and a message is set */
 } ArgStatus;
 
-/** Shape of the geometry that a boundary is written as. */
-typedef enum { GEOMETRY_POLYGON, GEOMETRY_LINESTRING } GeometryType;
+/**
+ * Shape of the geometry that a point or a boundary is written as. A point is
+ * written from a boundary that has one vertex.
+ */
+typedef enum {
+  GEOMETRY_POINT,
+  GEOMETRY_LINESTRING,
+  GEOMETRY_POLYGON
+} GeometryType;
 
-/** Format that a boundary is written in. The first two are text. */
+/** Format that a geometry is written in. The first two are text. */
 typedef enum {
   FORMAT_WKT,
   FORMAT_GEOJSON,
@@ -112,6 +119,8 @@ int argUnit(sqlite3_context *context, sqlite3_value *value,
             const UnitSet *units, Unit *out);
 void resultBoundary(sqlite3_context *context, const CellBoundary *boundary,
                     GeometryType type, GeometryFormat format);
+void resultPoint(sqlite3_context *context, const LatLng *point,
+                 GeometryFormat format);
 void tmplIndexToLatOrLng(sqlite3_context *context, sqlite3_value **argv,
                          H3Error (*function)(H3Index, LatLng *),
                          Coordinate coordinate);
@@ -125,6 +134,9 @@ void tmplIndexToInt(sqlite3_context *context, sqlite3_value **argv,
                     int (*function)(H3Index));
 void tmplIndexIsValid(sqlite3_context *context, sqlite3_value **argv,
                       int (*function)(H3Index));
+void tmplIndexToPoint(sqlite3_context *context, sqlite3_value **argv,
+                      H3Error (*function)(H3Index, LatLng *),
+                      GeometryFormat format);
 void tmplIndexToBoundary(sqlite3_context *context, sqlite3_value **argv,
                          H3Error (*function)(H3Index, CellBoundary *),
                          GeometryType type, GeometryFormat format);
