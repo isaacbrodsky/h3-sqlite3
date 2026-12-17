@@ -526,6 +526,13 @@ if(ENABLE_COVERAGE)
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         COMMENT "Running tests and generating the coverage report"
         VERBATIM)
+    # Build the programs that the tests run, which the extension does not
+    # depend on, so that `make coverage` works without building all first
+    foreach(target oom boundaries fuzzers)
+        if(TARGET ${target})
+            add_dependencies(coverage ${target})
+        endif()
+    endforeach()
 endif()
 
 # TODO: Installation
