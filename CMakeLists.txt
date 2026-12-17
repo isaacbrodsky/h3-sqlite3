@@ -381,6 +381,8 @@ set(FUZZER_FUNCTIONS
     h3_latlng_to_cell h3_latlng_to_cell_string h3_cell_to_lat h3_cell_to_lng
     h3_cell_to_boundary_wkt h3_cell_to_boundary_geojson h3_cell_to_boundary_wkb
     h3_cell_to_boundary_spatialite h3_cell_to_boundary_gpkg
+    h3_cell_to_latlng_wkt h3_cell_to_latlng_geojson h3_cell_to_latlng_wkb
+    h3_cell_to_latlng_spatialite h3_cell_to_latlng_gpkg
     # Inspection
     h3_get_resolution h3_get_base_cell_number h3_get_index_digit
     h3_construct_cell h3_construct_cell_string h3_string_to_h3
@@ -404,6 +406,8 @@ set(FUZZER_FUNCTIONS
     h3_directed_edge_to_cells
     # Vertexes
     h3_cell_to_vertex h3_vertex_to_lat h3_vertex_to_lng h3_is_valid_vertex
+    h3_vertex_to_latlng_wkt h3_vertex_to_latlng_geojson h3_vertex_to_latlng_wkb
+    h3_vertex_to_latlng_spatialite h3_vertex_to_latlng_gpkg
     h3_cell_to_vertexes h3_edge_to_vertexes
     # Measurement
     h3_cell_area h3_edge_length h3_get_hexagon_area_avg
