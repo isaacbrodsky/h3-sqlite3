@@ -11,7 +11,9 @@ insert into results values
   ('degs_to_rads', round(h3_degs_to_rads(180), 9), round(3.141592653589793, 9)),
   ('degs_to_rads null', h3_degs_to_rads(null), null),
   ('rads_to_degs', h3_rads_to_degs(3.141592653589793), 180.0),
-  ('rads_to_degs null', h3_rads_to_degs(null), null);
+  ('rads_to_degs null', h3_rads_to_degs(null), null),
+  ('version', h3_version() glob '[0-9]*.[0-9]*.[0-9]*', 1),
+  ('version is text', typeof(h3_version()), 'text');
 
 -- Functions that give several rows
 insert into results values

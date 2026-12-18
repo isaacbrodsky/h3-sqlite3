@@ -6,6 +6,7 @@ select h3_get_num_cells(16) -- expect: h3_get_num_cells: Resolution argument was
 select h3_get_num_cells('x') -- expect: h3_get_num_cells: expected an integer argument
 select h3_degs_to_rads('x') -- expect: h3_degs_to_rads: expected a numeric argument
 select h3_rads_to_degs('x') -- expect: h3_rads_to_degs: expected a numeric argument
+select h3_version(1) -- expect: wrong number of arguments to function h3_version()
 
 -- Functions that give several rows
 select * from h3_get_res0_cells(1) -- expect: too many arguments on h3_get_res0_cells
