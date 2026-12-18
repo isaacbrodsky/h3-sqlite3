@@ -14,7 +14,7 @@
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="579,42,545,83,520,123,501,159,498,154,515,120,541,79,575,45"/>
 <area shape="rect" id="Node000008" href="$measurement_8c.html" title="SQL functions for measurement: areas, lengths and distances." alt="" coords="963,81,1110,109"/>
 <area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="675,30,965,81,960,82,675,35"/>
-<area shape="rect" id="Node000009" href="$miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="827,157,976,184"/>
+<area shape="rect" id="Node000009" href="$miscellaneous_8c.html" title="SQL functions for cell counts, angle conversion and the H3 version." alt="" coords="827,157,976,184"/>
 <area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="629,41,672,74,722,106,786,134,850,156,845,156,784,139,719,111,669,79,628,46"/>
 <area shape="rect" id="Node000010" href="$tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="555,81,651,109"/>
 <area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="605,47,605,82,601,79,601,51"/>

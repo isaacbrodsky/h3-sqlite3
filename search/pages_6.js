@@ -75,13 +75,14 @@ var searchData=
   ['h3_5freverse_5fdirected_5fedge_72',['h3_reverse_directed_edge',['../md_docs_2api_2directed-edges.html#h3_reverse_directed_edge',1,'']]],
   ['h3_5fstring_5fto_5fh3_73',['h3_string_to_h3',['../md_docs_2api_2inspection.html#h3_string_to_h3',1,'']]],
   ['h3_5funcompact_5fcells_74',['h3_uncompact_cells',['../md_docs_2api_2hierarchy.html#h3_uncompact_cells',1,'']]],
-  ['h3_5fvertex_5fto_5flat_75',['h3_vertex_to_lat',['../md_docs_2api_2vertexes.html#h3_vertex_to_lat',1,'']]],
-  ['h3_5fvertex_5fto_5flatlng_5fgeojson_76',['h3_vertex_to_latlng_geojson',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_geojson',1,'']]],
-  ['h3_5fvertex_5fto_5flatlng_5fgpkg_77',['h3_vertex_to_latlng_gpkg',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_gpkg',1,'']]],
-  ['h3_5fvertex_5fto_5flatlng_5fspatialite_78',['h3_vertex_to_latlng_spatialite',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_spatialite',1,'']]],
-  ['h3_5fvertex_5fto_5flatlng_5fwkb_79',['h3_vertex_to_latlng_wkb',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_wkb',1,'']]],
-  ['h3_5fvertex_5fto_5flatlng_5fwkt_80',['h3_vertex_to_latlng_wkt',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_wkt',1,'']]],
-  ['h3_5fvertex_5fto_5flng_81',['h3_vertex_to_lng',['../md_docs_2api_2vertexes.html#h3_vertex_to_lng',1,'']]],
-  ['hierarchy_82',['Hierarchy',['../index.html#hierarchy',1,'']]],
-  ['hierarchy_20functions_83',['Hierarchy functions',['../md_docs_2api_2hierarchy.html',1,'']]]
+  ['h3_5fversion_75',['h3_version',['../md_docs_2api_2miscellaneous.html#h3_version',1,'']]],
+  ['h3_5fvertex_5fto_5flat_76',['h3_vertex_to_lat',['../md_docs_2api_2vertexes.html#h3_vertex_to_lat',1,'']]],
+  ['h3_5fvertex_5fto_5flatlng_5fgeojson_77',['h3_vertex_to_latlng_geojson',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_geojson',1,'']]],
+  ['h3_5fvertex_5fto_5flatlng_5fgpkg_78',['h3_vertex_to_latlng_gpkg',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_gpkg',1,'']]],
+  ['h3_5fvertex_5fto_5flatlng_5fspatialite_79',['h3_vertex_to_latlng_spatialite',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_spatialite',1,'']]],
+  ['h3_5fvertex_5fto_5flatlng_5fwkb_80',['h3_vertex_to_latlng_wkb',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_wkb',1,'']]],
+  ['h3_5fvertex_5fto_5flatlng_5fwkt_81',['h3_vertex_to_latlng_wkt',['../md_docs_2api_2vertexes.html#h3_vertex_to_latlng_wkt',1,'']]],
+  ['h3_5fvertex_5fto_5flng_82',['h3_vertex_to_lng',['../md_docs_2api_2vertexes.html#h3_vertex_to_lng',1,'']]],
+  ['hierarchy_83',['Hierarchy',['../index.html#hierarchy',1,'']]],
+  ['hierarchy_20functions_84',['Hierarchy functions',['../md_docs_2api_2hierarchy.html',1,'']]]
 ];

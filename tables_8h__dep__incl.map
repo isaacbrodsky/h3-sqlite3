@@ -8,7 +8,7 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="593,36,406,83,405,78,588,36"/>
 <area shape="rect" id="Node000005" href="$inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="432,81,555,109"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="614,39,523,83,521,78,609,40"/>
-<area shape="rect" id="Node000006" href="$miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="579,81,728,109"/>
+<area shape="rect" id="Node000006" href="$miscellaneous_8c.html" title="SQL functions for cell counts, angle conversion and the H3 version." alt="" coords="579,81,728,109"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="656,47,656,82,652,79,652,51"/>
 <area shape="rect" id="Node000007" href="$regions_8c.html" title="SQL functions for regions: the cells in a polygon." alt="" coords="753,81,856,109"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="695,37,780,81,775,80,693,43"/>

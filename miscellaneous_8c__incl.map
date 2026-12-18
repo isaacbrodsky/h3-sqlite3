@@ -1,5 +1,5 @@
 <map id="src/miscellaneous.c" name="src/miscellaneous.c">
-<area shape="rect" id="Node000001" title="SQL functions for cell counts and angle conversion." alt="" coords="93,5,242,33"/>
+<area shape="rect" id="Node000001" title="SQL functions for cell counts, angle conversion and the H3 version." alt="" coords="93,5,242,33"/>
 <area shape="rect" id="Node000002" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="5,157,96,184"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,36,75,54,59,67,46,82,40,96,39,111,43,142,38,142,33,111,35,95,42,80,55,63,72,49,113,31"/>
 <area shape="rect" id="Node000005" href="$functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="121,157,214,184"/>

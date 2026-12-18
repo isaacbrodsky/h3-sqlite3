@@ -12,7 +12,7 @@
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="632,47,632,82,628,79,628,51"/>
 <area shape="rect" id="Node000007" href="$measurement_8c.html" title="SQL functions for measurement: areas, lengths and distances." alt="" coords="715,81,862,109"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="672,37,763,81,758,80,671,42"/>
-<area shape="rect" id="Node000008" href="$miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="886,81,1035,109"/>
+<area shape="rect" id="Node000008" href="$miscellaneous_8c.html" title="SQL functions for cell counts, angle conversion and the H3 version." alt="" coords="886,81,1035,109"/>
 <area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="703,34,904,80,898,80,703,39"/>
 <area shape="rect" id="Node000009" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="1060,81,1173,109"/>
 <area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="703,28,1047,78,1062,83,1057,83,1047,84,703,33"/>

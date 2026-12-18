@@ -112,7 +112,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <area shape="poly" title=" " alt="" coords="632,47,632,82,628,79,628,51"/>
 <area shape="rect" href="measurement_8c.html" title="SQL functions for measurement: areas, lengths and distances." alt="" coords="715,81,862,109"/>
 <area shape="poly" title=" " alt="" coords="672,37,763,81,758,80,671,42"/>
-<area shape="rect" href="miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="886,81,1035,109"/>
+<area shape="rect" href="miscellaneous_8c.html" title="SQL functions for cell counts, angle conversion and the H3 version." alt="" coords="886,81,1035,109"/>
 <area shape="poly" title=" " alt="" coords="703,34,904,80,898,80,703,39"/>
 <area shape="rect" href="traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="1060,81,1173,109"/>
 <area shape="poly" title=" " alt="" coords="703,28,1047,78,1062,83,1057,83,1047,84,703,33"/>
@@ -190,6 +190,7 @@ Functions</h2></td></tr>
 <tr class="memitem:acf5443534277dbed2af011a61ff95a55" id="r_acf5443534277dbed2af011a61ff95a55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf5443534277dbed2af011a61ff95a55">sql_pentagonCount</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a54cb12763901f52dae1207f8a87fba77" id="r_a54cb12763901f52dae1207f8a87fba77"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54cb12763901f52dae1207f8a87fba77">sql_degsToRads</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a938d65555147f2baa0752586f5fa017f" id="r_a938d65555147f2baa0752586f5fa017f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938d65555147f2baa0752586f5fa017f">sql_radsToDegs</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:ac46edb8e26e2ac2a85f2fd3e818f1d88" id="r_ac46edb8e26e2ac2a85f2fd3e818f1d88"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac46edb8e26e2ac2a85f2fd3e818f1d88">sql_h3Version</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a201f4fe1f96c02e0f8ce3caf6353eb2b" name="a201f4fe1f96c02e0f8ce3caf6353eb2b"></a>
@@ -1402,6 +1403,34 @@ Functions</h2></td></tr>
 <p>Always returns TEXT. Also accepts TEXT, returned in lower case. </p>
 
 <p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, and <a class="el" href="common_8c.html#a7f47a05e82dc50fe36d9a3ee8e070003">resultIndexText()</a>.</p>
+
+</div>
+</div>
+<a id="ac46edb8e26e2ac2a85f2fd3e818f1d88" name="ac46edb8e26e2ac2a85f2fd3e818f1d88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac46edb8e26e2ac2a85f2fd3e818f1d88">&#9670;&#160;</a></span>sql_h3Version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sql_h3Version </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="miscellaneous_8c.html#ab9a93e6610aac00068fd1a9eb306667a">H3EXT_H3_VERSION</a>.</p>
 
 </div>
 </div>

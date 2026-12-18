@@ -75,7 +75,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="miscellaneous-functions"></a></p>
-<p>These functions give facts about the grid as a whole, and convert angles. They follow the <a href="https://h3geo.org/docs/api/misc">H3 miscellaneous functions</a>.</p>
+<p>These functions give facts about the grid as a whole, convert angles, and tell which version of H3 is built in. They follow the <a href="https://h3geo.org/docs/api/misc">H3 miscellaneous functions</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="h3_get_num_cells"></a>
 h3_get_num_cells</h1>
 <div class="fragment"><div class="line">h3_get_num_cells(res)</div>
@@ -131,6 +131,16 @@ h3_rads_to_degs</h1>
 </ul>
 <div class="fragment"><div class="line"><span class="keyword">select</span> round(h3_rads_to_degs(<span class="stringliteral">1</span>), <span class="stringliteral">6</span>);</div>
 <div class="line"><span class="comment">-- 57.29578</span></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_version"></a>
+h3_version</h1>
+<div class="fragment"><div class="line">h3_version()</div>
+</div><!-- fragment --><p>The version of H3 built into the extension, such as <span class="tt">4.6.0</span>. Results can differ between versions of H3, as for <a class="el" href="md_docs_2api_2traversal.html#h3_cell_to_local_i">local IJ coordinates</a>.</p>
+<ul>
+<li>Returns <span class="tt">TEXT</span>.</li>
+<li>H3 macros: <span class="tt">H3_VERSION_MAJOR</span>, <span class="tt">H3_VERSION_MINOR</span>, <span class="tt">H3_VERSION_PATCH</span></li>
+</ul>
+<div class="fragment"><div class="line"><span class="keyword">select</span> h3_version();</div>
+<div class="line"><span class="comment">-- 4.6.0</span></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="h3_get_res0_cells"></a>
 h3_get_res0_cells</h1>
 <div class="fragment"><div class="line">h3_get_res0_cells()</div>
