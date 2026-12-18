@@ -1,6 +1,6 @@
 # Miscellaneous functions
 
-These functions give facts about the grid as a whole, and convert angles. They follow the [H3 miscellaneous functions](https://h3geo.org/docs/api/misc).
+These functions give facts about the grid as a whole, convert angles, and tell which version of H3 is built in. They follow the [H3 miscellaneous functions](https://h3geo.org/docs/api/misc).
 
 ## h3_get_num_cells
 
@@ -85,6 +85,22 @@ An angle in radians converted to degrees.
 ```sqlite
 select round(h3_rads_to_degs(1), 6);
 -- 57.29578
+```
+
+## h3_version
+
+```
+h3_version()
+```
+
+The version of H3 built into the extension, such as `4.6.0`. Results can differ between versions of H3, as for [local IJ coordinates](traversal.md#h3_cell_to_local_i).
+
+* Returns `TEXT`.
+* H3 macros: `H3_VERSION_MAJOR`, `H3_VERSION_MINOR`, `H3_VERSION_PATCH`
+
+```sqlite
+select h3_version();
+-- 4.6.0
 ```
 
 ## h3_get_res0_cells

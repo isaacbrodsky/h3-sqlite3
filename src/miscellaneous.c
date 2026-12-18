@@ -4,7 +4,7 @@
  */
 
 /** @file miscellaneous.c
- * @brief SQL functions for cell counts and angle conversion.
+ * @brief SQL functions for cell counts, angle conversion and the H3 version.
  */
 
 #include "common.h"
@@ -58,6 +58,22 @@ void sql_radsToDegs(sqlite3_context *context, int argc, sqlite3_value **argv) {
     return;
   }
   sqlite3_result_double(context, radsToDegs(radians));
+}
+
+/** Turns a macro's value into a string literal. */
+#define H3EXT_STR(x) #x
+/** Expands a macro and turns its value into a string literal. */
+#define H3EXT_XSTR(x) H3EXT_STR(x)
+
+/** The version of H3 that the extension was built with, such as "4.6.0". */
+#define H3EXT_H3_VERSION                                                       \
+  H3EXT_XSTR(H3_VERSION_MAJOR)                                                 \
+  "." H3EXT_XSTR(H3_VERSION_MINOR) "." H3EXT_XSTR(H3_VERSION_PATCH)
+
+void sql_h3Version(sqlite3_context *context, int argc, sqlite3_value **argv) {
+  assert(argc == 0);
+  (void)argv;
+  sqlite3_result_text(context, H3EXT_H3_VERSION, -1, SQLITE_STATIC);
 }
 
 /*

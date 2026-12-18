@@ -137,5 +137,6 @@ void sql_pentagonCount(sqlite3_context *context, int argc,
                        sqlite3_value **argv);
 void sql_degsToRads(sqlite3_context *context, int argc, sqlite3_value **argv);
 void sql_radsToDegs(sqlite3_context *context, int argc, sqlite3_value **argv);
+void sql_h3Version(sqlite3_context *context, int argc, sqlite3_value **argv);
 
 #endif

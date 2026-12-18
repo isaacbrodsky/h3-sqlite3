@@ -209,6 +209,7 @@ Each function is described in the [miscellaneous reference](docs/api/miscellaneo
 | `h3_pentagon_count()` | How many pentagons there are at each resolution, constant 12 |
 | `h3_degs_to_rads(degrees)` | An angle in degrees converted to radians |
 | `h3_rads_to_degs(radians)` | An angle in radians converted to degrees |
+| `h3_version()` | The version of H3 built into the extension, such as `4.6.0` |
 
 Table functions:
 

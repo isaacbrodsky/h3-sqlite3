@@ -118,6 +118,7 @@ static const H3ExtFunction h3extFunctions[] = {
     {"h3_pentagon_count", sql_pentagonCount, 0, 0},
     {"h3_degs_to_rads", sql_degsToRads, 1, 0},
     {"h3_rads_to_degs", sql_radsToDegs, 1, 0},
+    {"h3_version", sql_h3Version, 0, 0},
 };
 
 int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
