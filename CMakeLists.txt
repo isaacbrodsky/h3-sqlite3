@@ -403,6 +403,7 @@ set(FUZZER_FUNCTIONS
     h3_polygon_geojson_to_cells h3_polygon_geojson_to_cells_string
     h3_polygon_geojson_to_cells_experimental
     h3_polygon_geojson_to_cells_experimental_string
+    h3_cells_to_multi_polygon_wkt h3_cells_to_multi_polygon_geojson
     # Directed edges
     h3_cells_to_directed_edge h3_is_valid_directed_edge
     h3_get_directed_edge_origin h3_get_directed_edge_destination

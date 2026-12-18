@@ -45,6 +45,8 @@ int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
 #define MAX_VARIADIC_ARGS 20
 /** The most argument counts a scalar function is registered with. */
 #define MAX_ARG_COUNTS 8
+/** The most rows that an aggregate function is called on. */
+#define MAX_AGGREGATE_ROWS 64
 /** The most rows of a result that are read. */
 #define MAX_ROWS 10000
 /**
@@ -106,6 +108,7 @@ static int isPolygonGuarded(void) {
 typedef struct {
   sqlite3 *db;
   int isTable;                   /**< Whether the function is table-valued */
+  int isAggregate;               /**< Whether the function is an aggregate */
   int argCounts[MAX_ARG_COUNTS]; /**< Argument counts it can be called with */
   int argCountCount;             /**< Number of `argCounts` */
 } Target;
@@ -295,13 +298,13 @@ static void appendPolygon(sqlite3_str *out, Reader *reader, int geoJson) {
 }
 
 /**
- * Bind one argument read from the input. The first byte chooses the kind of
- * value, and the bytes after it its value.
+ * Bind one argument of a kind chosen by `kind`, with its value read from the
+ * input.
  *
  * @return 0, or an SQLite error code if binding failed.
  */
-static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
-  uint8_t kind = readByte(reader);
+static int bindArgumentOfKind(sqlite3_stmt *statement, int position,
+                              uint8_t kind, Reader *reader) {
   switch (kind % 15) {
   case 0:
     return sqlite3_bind_null(statement, position);
@@ -410,6 +413,17 @@ static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
   }
 }
 
+/**
+ * Bind one argument read from the input. The first byte chooses the kind of
+ * value, and the bytes after it its value.
+ *
+ * @return 0, or an SQLite error code if binding failed.
+ */
+static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
+  uint8_t kind = readByte(reader);
+  return bindArgumentOfKind(statement, position, kind, reader);
+}
+
 /** Read every value of a result row, so that each is converted and checked. */
 static void readRow(sqlite3_stmt *statement) {
   int columns = sqlite3_column_count(statement);
@@ -445,9 +459,11 @@ static void readRow(sqlite3_stmt *statement) {
 /** Find out how FUZZ_FUNCTION is called, from the database. */
 static void findTarget(Target *target) {
   sqlite3_stmt *statement;
-  // A scalar function is listed once for each number of arguments
+  // A scalar or aggregate function is listed once for each number of
+  // arguments
   if (sqlite3_prepare_v2(target->db,
-                         "SELECT narg FROM pragma_function_list "
+                         "SELECT narg, type IN ('a', 'w') "
+                         "FROM pragma_function_list "
                          "WHERE name = ?1 ORDER BY narg",
                          -1, &statement, 0) != SQLITE_OK) {
     fprintf(stderr, "listing functions failed: %s\n",
@@ -459,6 +475,7 @@ static void findTarget(Target *target) {
          target->argCountCount < MAX_ARG_COUNTS) {
     target->argCounts[target->argCountCount++] =
         sqlite3_column_int(statement, 0);
+    target->isAggregate = sqlite3_column_int(statement, 1);
   }
   sqlite3_finalize(statement);
   if (target->argCountCount > 0) {
@@ -606,6 +623,56 @@ static int isLongPolygon(sqlite3 *db, Reader reader) {
   return isLong;
 }
 
+/**
+ * Call an aggregate function with `argc` arguments on rows of them, read from
+ * `reader`: SELECT f(column1, ...) FROM (VALUES (?, ...), ...). Each argument
+ * keeps one kind of value from row to row, so that, for example, every row can
+ * be a cell.
+ */
+static void fuzzAggregate(Target *target, int argc, Reader *reader) {
+  int rows = 1 + readByte(reader) % MAX_AGGREGATE_ROWS;
+  uint8_t kinds[MAX_VARIADIC_ARGS];
+  for (int i = 0; i < argc; i++) {
+    kinds[i] = readByte(reader);
+  }
+  sqlite3_str *sql = sqlite3_str_new(target->db);
+  sqlite3_str_appendf(sql, "SELECT %s(", FUZZ_FUNCTION);
+  for (int i = 0; i < argc; i++) {
+    sqlite3_str_appendf(sql, "%scolumn%d", i ? ", " : "", i + 1);
+  }
+  sqlite3_str_appendall(sql, ") FROM (VALUES ");
+  for (int row = 0; row < rows; row++) {
+    sqlite3_str_appendall(sql, row ? ", (" : "(");
+    for (int i = 0; i < argc; i++) {
+      sqlite3_str_appendall(sql, i ? ", ?" : "?");
+    }
+    // A row of VALUES needs a column, even for a function with no arguments
+    sqlite3_str_appendall(sql, argc ? ")" : "NULL)");
+  }
+  sqlite3_str_appendall(sql, ")");
+  char *text = sqlite3_str_finish(sql);
+  sqlite3_stmt *statement = 0;
+  int rc = text ? sqlite3_prepare_v2(target->db, text, -1, &statement, 0)
+                : SQLITE_NOMEM;
+  sqlite3_free(text);
+  if (rc != SQLITE_OK) {
+    return;
+  }
+  for (int row = 0; row < rows; row++) {
+    for (int i = 0; i < argc; i++) {
+      if (bindArgumentOfKind(statement, row * argc + i + 1, kinds[i], reader) !=
+          SQLITE_OK) {
+        sqlite3_finalize(statement);
+        return;
+      }
+    }
+  }
+  if (sqlite3_step(statement) == SQLITE_ROW) {
+    readRow(statement);
+  }
+  sqlite3_finalize(statement);
+}
+
 /** Call the function with the arguments in `data`. */
 static void fuzzOne(const uint8_t *data, size_t size) {
   Target *target = getTarget();
@@ -613,6 +680,10 @@ static void fuzzOne(const uint8_t *data, size_t size) {
   int argc = target->argCounts[readByte(&reader) % target->argCountCount];
   if (argc < 0) {
     argc = readByte(&reader) % (MAX_VARIADIC_ARGS + 1);
+  }
+  if (target->isAggregate) {
+    fuzzAggregate(target, argc, &reader);
+    return;
   }
   // SELECT f(?, ...), or SELECT rowid, * FROM f(?, ...)
   char sql[256];
