@@ -396,6 +396,13 @@ set(FUZZER_FUNCTIONS
     h3_grid_distance h3_are_neighbor_cells h3_cell_to_local_i
     h3_cell_to_local_j h3_local_ij_to_cell h3_grid_disk
     h3_grid_disk_distances h3_grid_ring h3_grid_path_cells
+    # Regions
+    h3_polygon_wkt_to_cells h3_polygon_wkt_to_cells_string
+    h3_polygon_wkt_to_cells_experimental
+    h3_polygon_wkt_to_cells_experimental_string
+    h3_polygon_geojson_to_cells h3_polygon_geojson_to_cells_string
+    h3_polygon_geojson_to_cells_experimental
+    h3_polygon_geojson_to_cells_experimental_string
     # Directed edges
     h3_cells_to_directed_edge h3_is_valid_directed_edge
     h3_get_directed_edge_origin h3_get_directed_edge_destination
