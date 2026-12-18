@@ -422,7 +422,7 @@ set(FUZZER_FUNCTIONS
     # Miscellaneous
     h3_get_num_cells h3_res0_cell_count h3_pentagon_count h3_degs_to_rads
     h3_rads_to_degs h3_get_res0_cells h3_get_res0_cells_string
-    h3_get_pentagons h3_get_pentagons_string)
+    h3_get_pentagons h3_get_pentagons_string h3_version)
 
 if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
     # The fuzzers link the extension's code in, rather than loading it, so it
