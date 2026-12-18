@@ -43,6 +43,8 @@ list(JOIN SANITIZER_FLAGS " " SANITIZER_FLAGS_STRING)
 set(LIB_SOURCE_FILES
     src/h3ext.c
     src/h3ext.h
+    src/allocator.c
+    src/allocator.h
     src/common.c
     src/common.h
     src/functions.h

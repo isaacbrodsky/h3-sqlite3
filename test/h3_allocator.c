@@ -8,7 +8,7 @@
  * link H3 without the extension.
  *
  * H3 is built to allocate through h3ext_malloc and the rest, which the
- * extension defines in src/common.c to allocate from SQLite. A program that
+ * extension defines in src/allocator.c to allocate from SQLite. A program that
  * links H3 by itself, such as boundaries.c, links this file instead, which
  * allocates from the C library.
  */
