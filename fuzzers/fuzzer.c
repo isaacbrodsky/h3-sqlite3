@@ -203,6 +203,68 @@ static const char *const unitNames[] = {"km", "m", "rads", "km2", "m2", "rads2",
 /** Number of `unitNames`. */
 #define UNIT_NAME_COUNT ((int)(sizeof(unitNames) / sizeof(unitNames[0])))
 
+/** Text for an argument that says which cells are in a polygon. */
+static const char *const containmentNames[] = {
+    "center", "full",   "overlapping",     "overlapping_bbox",
+    "",       "CENTER", "overlapping_bbo", "full "};
+/** Number of `containmentNames`. */
+#define CONTAINMENT_NAME_COUNT                                                 \
+  ((int)(sizeof(containmentNames) / sizeof(containmentNames[0])))
+
+/** The most rings of a generated polygon, and the most points of each. */
+#define MAX_POLYGON_RINGS 4
+#define MAX_RING_POINTS 16
+
+/**
+ * Append a polygon read from the input to `out`, as the text of a WKT
+ * `POLYGON` or of a GeoJSON `Polygon`. Each ring is points around a center, at
+ * a scale from the input, so that a polygon can be small enough for a fine
+ * resolution or span the globe. A ring can have too few points, be closed or
+ * not, and have coordinates out of range.
+ */
+static void appendPolygon(sqlite3_str *out, Reader *reader, int geoJson) {
+  static const double scales[] = {1.0, 0.1, 0.01, 0.001};
+  uint8_t shape = readByte(reader);
+  int rings = 1 + shape % MAX_POLYGON_RINGS;
+  double scale = scales[shape / MAX_POLYGON_RINGS % 4];
+  int lowercase = shape & 0x40;
+  if (geoJson) {
+    sqlite3_str_appendall(out, "{\"type\":\"Polygon\",\"coordinates\":[");
+  } else {
+    sqlite3_str_appendall(out, lowercase ? "polygon (" : "POLYGON(");
+  }
+  for (int r = 0; r < rings; r++) {
+    uint8_t ringShape = readByte(reader);
+    int points = ringShape % (MAX_RING_POINTS + 1);
+    int closed = ringShape & 0x80;
+    // The center, in hundredths of a degree
+    uint8_t low = readByte(reader);
+    uint8_t high = readByte(reader);
+    double lat = (int16_t)(low | (high << 8)) / 100.0;
+    low = readByte(reader);
+    high = readByte(reader);
+    double lng = (int16_t)(low | (high << 8)) / 100.0;
+    sqlite3_str_appendall(out, r ? "," : "");
+    sqlite3_str_appendall(out, geoJson ? "[" : "(");
+    double firstLat = lat, firstLng = lng;
+    for (int i = 0; i < points + (closed && points ? 1 : 0); i++) {
+      double pointLat = firstLat, pointLng = firstLng;
+      if (i < points) {
+        pointLat = lat + (int8_t)readByte(reader) * scale;
+        pointLng = lng + (int8_t)readByte(reader) * scale;
+        if (i == 0) {
+          firstLat = pointLat;
+          firstLng = pointLng;
+        }
+      }
+      sqlite3_str_appendf(out, geoJson ? "%s[%.17g,%.17g]" : "%s%.17g %.17g",
+                          i ? "," : "", pointLng, pointLat);
+    }
+    sqlite3_str_appendall(out, geoJson ? "]" : ")");
+  }
+  sqlite3_str_appendall(out, geoJson ? "]}" : ")");
+}
+
 /**
  * Bind one argument read from the input. The first byte chooses the kind of
  * value, and the bytes after it its value.
@@ -211,7 +273,7 @@ static const char *const unitNames[] = {"km", "m", "rads", "km2", "m2", "rads2",
  */
 static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
   uint8_t kind = readByte(reader);
-  switch (kind % 12) {
+  switch (kind % 15) {
   case 0:
     return sqlite3_bind_null(statement, position);
   case 1: // Any 64 bit integer
@@ -242,7 +304,7 @@ static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
     const void *bytes = reader->data;
     reader->data += length;
     reader->size -= length;
-    if (kind % 12 == 5) {
+    if (kind % 15 == 5) {
       return sqlite3_bind_text(statement, position, (const char *)bytes,
                                (int)length, SQLITE_TRANSIENT);
     }
@@ -284,6 +346,35 @@ static int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
     int length = choice == UNIT_NAME_COUNT - 1 ? 2 : (int)strlen(name);
     return sqlite3_bind_text(statement, position, name, length,
                              SQLITE_TRANSIENT);
+  }
+  case 11:   // A WKT polygon
+  case 12: { // A GeoJSON polygon
+    sqlite3_str *text = sqlite3_str_new(0);
+    appendPolygon(text, reader, kind % 15 == 12);
+    int length = sqlite3_str_length(text);
+    char *polygon = sqlite3_str_finish(text);
+    if (!polygon) {
+      return SQLITE_NOMEM;
+    }
+    // In 1 case of 4, cut the text short or change one byte of it, to reach
+    // the errors for text that is nearly a polygon
+    uint8_t damage = readByte(reader);
+    if (damage % 4 == 3) {
+      int at = (int)(readUint64(reader) % (uint64_t)length);
+      if (damage & 0x80) {
+        length = at;
+      } else {
+        polygon[at] = (char)readByte(reader);
+      }
+    }
+    // The length is given, as a changed byte can be a NUL
+    return sqlite3_bind_text(statement, position, polygon, length,
+                             sqlite3_free);
+  }
+  case 13: { // The name of a containment mode
+    const char *name =
+        containmentNames[readByte(reader) % CONTAINMENT_NAME_COUNT];
+    return sqlite3_bind_text(statement, position, name, -1, SQLITE_TRANSIENT);
   }
   default: // Zero-length blob, which is neither NULL nor text
     return sqlite3_bind_zeroblob(statement, position, readByte(reader) % 4);
