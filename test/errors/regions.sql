@@ -44,3 +44,12 @@ select * from h3_polygon_geojson_to_cells('{"type":"Polygon","coordinates":{"x":
 select * from h3_polygon_geojson_to_cells_experimental('{"type":"Point"}', 7) -- expect: h3_polygon_geojson_to_cells_experimental: expected a GeoJSON Polygon
 select * from h3_polygon_geojson_to_cells_string('not json', 7) -- expect: h3_polygon_geojson_to_cells_string: expected a GeoJSON Polygon
 select * from h3_polygon_geojson_to_cells_experimental_string('{"type":"Polygon"}', 7, 'full') -- expect: h3_polygon_geojson_to_cells_experimental_string: expected a GeoJSON Polygon
+
+-- Outlines of sets of cells
+select h3_cells_to_multi_polygon_wkt(cell) from (select cell from h3_cell_to_children('8928308280fffff') union all select 0x8a28308280c7fff) -- expect: h3_cells_to_multi_polygon_wkt: Duplicate input
+select h3_cells_to_multi_polygon_wkt(cell) from (select cell from h3_cell_to_children('8928308280fffff') union all select 0x8928308280bffff) -- expect: h3_cells_to_multi_polygon_wkt: Cell arguments had incompatible resolutions
+select h3_cells_to_multi_polygon_wkt('16928308280fffff') -- expect: h3_cells_to_multi_polygon_wkt: Cell argument was not valid
+select h3_cells_to_multi_polygon_wkt(1.5) -- expect: h3_cells_to_multi_polygon_wkt: H3 index must be an INTEGER or hexadecimal TEXT
+select h3_cells_to_multi_polygon_geojson('80fffffffffffff') -- expect: h3_cells_to_multi_polygon_geojson: Cell argument was not valid
+select h3_cells_to_multi_polygon_geojson('not an index') -- expect: h3_cells_to_multi_polygon_geojson: H3 index text must be 1 to 16 hexadecimal digits
+select h3_cells_to_multi_polygon_geojson('8928308280fffff', 1) -- expect: wrong number of arguments to function h3_cells_to_multi_polygon_geojson
