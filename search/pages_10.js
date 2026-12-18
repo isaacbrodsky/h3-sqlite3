@@ -1,5 +1,9 @@
 var searchData=
 [
-  ['vertex_20functions_0',['Vertex functions',['../md_docs_2api_2vertexes.html',1,'']]],
-  ['vertexes_1',['Vertexes',['../index.html#vertexes',1,'']]]
+  ['table_20functions_0',['Table functions',['../index.html#table-functions',1,'']]],
+  ['test_1',['Test',['../index.html#test',1,'']]],
+  ['the_20extension_2',['Build the extension',['../md_docs_2quick-start.html#build-the-extension',1,'']]],
+  ['the_20sqlite3_20shell_3',['Load it in the sqlite3 shell',['../md_docs_2quick-start.html#load-it-in-the-sqlite3-shell',1,'']]],
+  ['traversal_4',['Traversal',['../index.html#traversal',1,'']]],
+  ['traversal_20functions_5',['Grid traversal functions',['../md_docs_2api_2traversal.html',1,'']]]
 ];

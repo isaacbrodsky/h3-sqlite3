@@ -223,6 +223,21 @@ Traversal</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_grid_path_cells(origin, destination)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell on a line from the origin to the destination, in that order  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="regions"></a>
+Regions</h2>
+<p><a class="el" href="struct_table.html">Table</a> functions:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Columns  </th><th class="markdownTableHeadNone">Returns a row for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_polygon_wkt_to_cells(polygon, res)</span>, <span class="tt">h3_polygon_geojson_to_cells(polygon, res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution whose center is in the polygon, in no particular order  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_polygon_wkt_to_cells_experimental(polygon, res [, containment])</span>, <span class="tt">h3_polygon_geojson_to_cells_experimental(polygon, res [, containment])</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution that is in the polygon, as <span class="tt">containment</span> defines it  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_polygon_wkt_to_cells_string(polygon, res)</span>, <span class="tt">h3_polygon_geojson_to_cells_string(polygon, res)</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution whose center is in the polygon, as <span class="tt">TEXT</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_polygon_wkt_to_cells_experimental_string(polygon, res [, containment])</span>, <span class="tt">h3_polygon_geojson_to_cells_experimental_string(polygon, res [, containment])</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution that is in the polygon, as <span class="tt">containment</span> defines it, as <span class="tt">TEXT</span>  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="directed-edges"></a>
 Directed edges</h2>
 <p>Each function is described in the <a class="el" href="md_docs_2api_2directed-edges.html">directed edges reference</a>, with examples.</p>
@@ -390,7 +405,10 @@ Table functions</h1>
 </div><!-- fragment --><p>A table function returns no rows if any of its arguments is <span class="tt">NULL</span>.</p>
 <p>A set of cells, such as the argument of <span class="tt">h3_compact_cells</span>, is a JSON array of H3 indexes. Each is an <span class="tt">INTEGER</span> or hexadecimal <span class="tt">TEXT</span>. The cells are returned in the form of the first one. <span class="tt">json_group_array</span> makes one from the rows of a query:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_compact_cells((<span class="keyword">select</span> json_group_array(cell) <span class="keyword">from</span> places));</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="test"></a>
+</div><!-- fragment --><p>A polygon is the text of a WKT <span class="tt">POLYGON</span> for the <span class="tt">h3_polygon_wkt_to_cells</span> functions, or of a GeoJSON <span class="tt">Polygon</span> for the <span class="tt">h3_polygon_geojson_to_cells</span> functions. These are the formats that <span class="tt">h3_cell_to_boundary_wkt</span> and <span class="tt">h3_cell_to_boundary_geojson</span> return. This gives the cells from a polygon:</p>
+<div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_polygon_wkt_to_cells(<span class="stringliteral">&#39;POLYGON((-122.52 37.70,-122.35 37.70,-122.35 37.82,-122.52 37.82,-122.52 37.70))&#39;</span>, <span class="stringliteral">8</span>);</div>
+</div><!-- fragment --><p><span class="tt">containment</span> is <span class="tt">'center'</span> for cells whose center is in the polygon, which is the default, <span class="tt">'full'</span> for cells that are entirely in it, <span class="tt">'overlapping'</span> for cells that overlap it at all, or <span class="tt">'overlapping_bbox'</span> for cells whose bounding box overlaps it.</p>
+<h1 class="doxsection"><a class="anchor" id="test"></a>
 Test</h1>
 <p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
 <div class="fragment"><div class="line">ctest --output-on-failure</div>

@@ -1,19 +1,21 @@
 <map id="src/tables.h" name="src/tables.h">
-<area shape="rect" id="Node000001" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="526,5,622,33"/>
+<area shape="rect" id="Node000001" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="606,5,702,33"/>
 <area shape="rect" id="Node000002" href="$directed_edges_8c.html" title="SQL functions for directed edges." alt="" coords="5,81,153,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="510,33,153,85,153,80,509,27"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="591,31,165,84,153,85,153,80,164,78,590,25"/>
 <area shape="rect" id="Node000003" href="$h3ext_8c.html" title="Entry point of the extension, which registers the SQL functions." alt="" coords="177,81,269,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="513,34,282,84,270,86,269,81,281,78,508,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="591,32,282,84,270,86,269,81,281,78,589,27"/>
 <area shape="rect" id="Node000004" href="$hierarchy_8c.html" title="SQL functions for the cell hierarchy: parents and children." alt="" coords="294,81,408,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="522,38,391,83,390,78,517,39"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="593,36,406,83,405,78,588,36"/>
 <area shape="rect" id="Node000005" href="$inspection_8c.html" title="SQL functions for inspecting, constructing and validating indexes." alt="" coords="432,81,555,109"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="551,43,509,83,507,78,546,45"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="614,39,523,83,521,78,609,40"/>
 <area shape="rect" id="Node000006" href="$miscellaneous_8c.html" title="SQL functions for cell counts and angle conversion." alt="" coords="579,81,728,109"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="600,41,642,81,637,80,598,46"/>
-<area shape="rect" id="Node000007" href="$tables_8c.html" title="What the table&#45;valued SQL functions share, and their registration." alt="" coords="753,81,848,109"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="629,36,762,81,757,80,628,41"/>
-<area shape="rect" id="Node000008" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="872,81,985,109"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="637,31,874,82,869,82,637,36"/>
-<area shape="rect" id="Node000009" href="$vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="1009,81,1120,109"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="638,26,998,78,1011,83,1006,83,997,84,637,31"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="656,47,656,82,652,79,652,51"/>
+<area shape="rect" id="Node000007" href="$regions_8c.html" title="SQL functions for regions: the cells in a polygon." alt="" coords="753,81,856,109"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="695,37,780,81,775,80,693,43"/>
+<area shape="rect" id="Node000008" href="$tables_8c.html" title="What the table&#45;valued SQL functions share, and their registration." alt="" coords="881,81,976,109"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="717,35,883,81,878,81,717,40"/>
+<area shape="rect" id="Node000009" href="$traversal_8c.html" title="SQL functions for grid traversal: distances, neighbors and local IJ coordinates." alt="" coords="1000,81,1113,109"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="718,29,989,78,1002,83,997,83,988,84,717,35"/>
+<area shape="rect" id="Node000010" href="$vertexes_8c.html" title="SQL functions for vertexes." alt="" coords="1137,81,1248,109"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="717,25,901,47,1126,78,1139,83,1134,83,1125,84,901,52,717,30"/>
 </map>
