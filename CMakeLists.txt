@@ -426,7 +426,7 @@ set(FUZZER_FUNCTIONS
 
 if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
     # The fuzzers link the extension's code in, rather than loading it, so it
-    # is built again as a static library with the fuzzers' flags.
+    # is built again with the fuzzers' flags.
     set(FUZZER_FLAGS ${SANITIZER_FLAGS})
     set(FUZZER_LINK_FLAGS ${SANITIZER_FLAGS})
     if(ENABLE_LIBFUZZER)
@@ -443,7 +443,9 @@ if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
             -fno-sanitize-recover=all -fno-omit-frame-pointer -g -UNDEBUG)
         set(FUZZER_LINK_FLAGS -fsanitize=fuzzer,${LIBFUZZER_SANITIZERS})
     endif()
-    add_library(h3ext_fuzz STATIC ${LIB_SOURCE_FILES})
+    # An object library, so that each fuzzer links every object, including
+    # allocator.c, which only H3 calls
+    add_library(h3ext_fuzz OBJECT ${LIB_SOURCE_FILES})
     target_include_directories(h3ext_fuzz PRIVATE ${SQLite3_INCLUDE_DIRS})
     target_link_libraries(h3ext_fuzz PUBLIC h3_vendored)
     if(UNIX)
