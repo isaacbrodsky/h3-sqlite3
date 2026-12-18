@@ -124,6 +124,17 @@ Table functions:
 | `h3_grid_ring(origin, k)` | `cell` | Each cell that is exactly `k` cells from the origin, in no particular order |
 | `h3_grid_path_cells(origin, destination)` | `cell` | Each cell on a line from the origin to the destination, in that order |
 
+## Regions
+
+Table functions:
+
+| Function | Columns | Returns a row for |
+| --- | --- | --- |
+| `h3_polygon_wkt_to_cells(polygon, res)`, `h3_polygon_geojson_to_cells(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, in no particular order |
+| `h3_polygon_wkt_to_cells_experimental(polygon, res [, containment])`, `h3_polygon_geojson_to_cells_experimental(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it |
+| `h3_polygon_wkt_to_cells_string(polygon, res)`, `h3_polygon_geojson_to_cells_string(polygon, res)` | `cell` | Each cell at a resolution whose center is in the polygon, as `TEXT` |
+| `h3_polygon_wkt_to_cells_experimental_string(polygon, res [, containment])`, `h3_polygon_geojson_to_cells_experimental_string(polygon, res [, containment])` | `cell` | Each cell at a resolution that is in the polygon, as `containment` defines it, as `TEXT` |
+
 ## Directed edges
 
 Each function is described in the [directed edges reference](docs/api/directed-edges.md), with examples.
@@ -286,6 +297,14 @@ A set of cells, such as the argument of `h3_compact_cells`, is a JSON array of H
 ```sqlite
 select cell from h3_compact_cells((select json_group_array(cell) from places));
 ```
+
+A polygon is the text of a WKT `POLYGON` for the `h3_polygon_wkt_to_cells` functions, or of a GeoJSON `Polygon` for the `h3_polygon_geojson_to_cells` functions. These are the formats that `h3_cell_to_boundary_wkt` and `h3_cell_to_boundary_geojson` return. This gives the cells from a polygon:
+
+```sqlite
+select cell from h3_polygon_wkt_to_cells('POLYGON((-122.52 37.70,-122.35 37.70,-122.35 37.82,-122.52 37.82,-122.52 37.70))', 8);
+```
+
+`containment` is `'center'` for cells whose center is in the polygon, which is the default, `'full'` for cells that are entirely in it, `'overlapping'` for cells that overlap it at all, or `'overlapping_bbox'` for cells whose bounding box overlaps it.
 
 # Test
 

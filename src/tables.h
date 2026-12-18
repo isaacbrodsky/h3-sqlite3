@@ -22,6 +22,9 @@
  * - A set of cells is given as a JSON array of indexes, each an integer or a
  *   string of hexadecimal digits. The first of them counts as the first index
  *   argument.
+ * - A polygon is given as a WKT `POLYGON` or a GeoJSON `Polygon`, to the
+ *   function that is named for that format, with
+ *   coordinates in degrees, longitude first.
  */
 
 #ifndef H3EXT_TABLES_H
@@ -124,5 +127,15 @@ void table_edgeToVertexes(TableResult *result, int argc, sqlite3_value **argv);
 /* Miscellaneous */
 void table_getRes0Cells(TableResult *result, int argc, sqlite3_value **argv);
 void table_getPentagons(TableResult *result, int argc, sqlite3_value **argv);
+
+/* Regions */
+void table_polygonWktToCells(TableResult *result, int argc,
+                             sqlite3_value **argv);
+void table_polygonGeoJsonToCells(TableResult *result, int argc,
+                                 sqlite3_value **argv);
+void table_polygonWktToCellsExperimental(TableResult *result, int argc,
+                                         sqlite3_value **argv);
+void table_polygonGeoJsonToCellsExperimental(TableResult *result, int argc,
+                                             sqlite3_value **argv);
 
 #endif
