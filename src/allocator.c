@@ -16,19 +16,25 @@
 SQLITE_EXTENSION_INIT3
 
 /*
- * Memory for the H3 library, which allocates through these functions. A size
- * of 0 is made 1, as SQLite gives 0 for an empty allocation, which H3 would
- * take for a failed one.
+ * Memory for the H3 library, which allocates through these functions.
  *
- * The functions handle any request, but the H3 functions that the extension
- * calls do not make every kind, so the tests cannot reach some paths: they
- * never ask for 0 bytes, never for a calloc that overflows a 64 bit size_t,
- * and only cellsToMultiPolygon, which the extension does not use, calls
- * realloc.
+ * H3 takes a null pointer from an allocation for a failure, even for 0 bytes,
+ * which C lets malloc give. It asks for 0 bytes for the loops of a set of
+ * cells that covers the globe, which has none. SQLite gives a null pointer for
+ * 0 bytes, so 0 is made 1. A realloc to 0 bytes would also free the memory in
+ * SQLite, which H3 would then free again.
+ *
+ * The H3 functions that the extension calls never ask for a calloc that
+ * overflows a size_t, so the tests cannot reach that path.
  */
 
+/** The size to ask SQLite for, for `size` bytes. */
+static sqlite3_uint64 allocationSize(size_t size) {
+  return size ? (sqlite3_uint64)size : 1;
+}
+
 void *h3ext_malloc(size_t size) {
-  return sqlite3_malloc64(size ? (sqlite3_uint64)size : 1); // LCOV_EXCL_BR_LINE
+  return sqlite3_malloc64(allocationSize(size));
 }
 
 void *h3ext_calloc(size_t num, size_t size) {
@@ -43,10 +49,8 @@ void *h3ext_calloc(size_t num, size_t size) {
   return memory;
 }
 
-// LCOV_EXCL_START
 void *h3ext_realloc(void *ptr, size_t size) {
-  return sqlite3_realloc64(ptr, size ? (sqlite3_uint64)size : 1);
+  return sqlite3_realloc64(ptr, allocationSize(size));
 }
-// LCOV_EXCL_STOP
 
 void h3ext_free(void *ptr) { sqlite3_free(ptr); }
