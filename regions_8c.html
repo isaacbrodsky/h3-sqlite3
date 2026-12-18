@@ -82,35 +82,43 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>SQL functions for regions: the cells in a polygon.  
+<p>SQL functions for regions: the cells in a polygon, and the polygons that outline cells.  
 </p>
-<div class="textblock"><code>#include &quot;<a class="el" href="tables_8h_source.html">tables.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="functions_8h_source.html">functions.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tables_8h_source.html">tables.h</a>&quot;</code><br />
 <code>#include &lt;assert.h&gt;</code><br />
+<code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for regions.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="regions_8c__incl.png" border="0" usemap="#asrc_2regions_8c" loading="lazy" alt=""/></div>
 <map name="asrc_2regions_8c" id="asrc_2regions_8c">
-<area shape="rect" title="SQL functions for regions: the cells in a polygon." alt="" coords="159,5,262,33"/>
-<area shape="rect" href="tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="76,81,150,109"/>
-<area shape="poly" title=" " alt="" coords="191,36,144,74,140,70,195,32"/>
-<area shape="rect" title=" " alt="" coords="174,81,247,109"/>
-<area shape="poly" title=" " alt="" coords="212,31,213,66,208,64,209,36"/>
-<area shape="rect" title=" " alt="" coords="271,81,342,109"/>
-<area shape="poly" title=" " alt="" coords="228,31,280,71,275,72,227,36"/>
-<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="68,157,158,184"/>
-<area shape="poly" title=" " alt="" coords="114,107,116,142,111,140,112,112"/>
+<area shape="rect" title="SQL functions for regions: the cells in a polygon, and the polygons that outline cells." alt="" coords="206,5,309,33"/>
+<area shape="rect" href="functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="8,157,101,184"/>
+<area shape="poly" title=" " alt="" coords="204,35,159,55,114,83,87,112,69,144,64,141,83,109,110,79,157,50,208,32"/>
+<area shape="rect" href="tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="123,81,196,109"/>
+<area shape="poly" title=" " alt="" coords="238,35,191,74,187,70,242,32"/>
+<area shape="rect" title=" " alt="" coords="220,81,294,109"/>
+<area shape="poly" title=" " alt="" coords="258,31,260,66,255,64,256,36"/>
+<area shape="rect" title=" " alt="" coords="318,81,388,109"/>
+<area shape="poly" title=" " alt="" coords="275,31,327,71,321,72,274,36"/>
+<area shape="rect" title=" " alt="" coords="413,81,483,109"/>
+<area shape="poly" title=" " alt="" coords="291,31,402,74,397,76,291,36"/>
 <area shape="rect" title=" " alt="" coords="5,232,104,260"/>
-<area shape="poly" title=" " alt="" coords="105,184,76,222,72,218,100,186"/>
+<area shape="poly" title=" " alt="" coords="56,183,57,217,52,216,53,187"/>
+<area shape="rect" href="common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="125,157,216,184"/>
+<area shape="poly" title=" " alt="" coords="163,107,169,142,164,141,161,112"/>
+<area shape="poly" title=" " alt="" coords="152,184,89,226,87,221,147,185"/>
 <area shape="rect" title=" " alt="" coords="127,232,216,260"/>
-<area shape="poly" title=" " alt="" coords="125,182,155,220,149,220,123,187"/>
+<area shape="poly" title=" " alt="" coords="173,183,174,218,169,215,169,187"/>
 </map>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:RingVertex" id="r_RingVertex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_ring_vertex.html">RingVertex</a></td></tr>
+<tr class="memitem:CellSet" id="r_CellSet"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_cell_set.html">CellSet</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -118,8 +126,77 @@ Functions</h2></td></tr>
 <tr class="memitem:a2a53b77eb15e269d3012ba420b33e44d" id="r_a2a53b77eb15e269d3012ba420b33e44d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a53b77eb15e269d3012ba420b33e44d">table_polygonGeoJsonToCells</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:aa78f672b02cfc2eaa4b975685afeebbe" id="r_aa78f672b02cfc2eaa4b975685afeebbe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa78f672b02cfc2eaa4b975685afeebbe">table_polygonWktToCellsExperimental</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
 <tr class="memitem:a423f7a392a990940d60c67c0a044a119" id="r_a423f7a392a990940d60c67c0a044a119"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a423f7a392a990940d60c67c0a044a119">table_polygonGeoJsonToCellsExperimental</a> (<a class="el" href="struct_table_result.html">TableResult</a> *result, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a1b33ec4d4fffadfd59e52611c3c44ebb" id="r_a1b33ec4d4fffadfd59e52611c3c44ebb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b33ec4d4fffadfd59e52611c3c44ebb">agg_cellsToMultiPolygonStep</a> (sqlite3_context *context, int argc, sqlite3_value **argv)</td></tr>
+<tr class="memitem:a38cc7c817217484b54751f0c696e6ce0" id="r_a38cc7c817217484b54751f0c696e6ce0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38cc7c817217484b54751f0c696e6ce0">agg_cellsToMultiPolygonWktFinal</a> (sqlite3_context *context)</td></tr>
+<tr class="memitem:a5841b3f1faf4ce2647732e5320c3d288" id="r_a5841b3f1faf4ce2647732e5320c3d288"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5841b3f1faf4ce2647732e5320c3d288">agg_cellsToMultiPolygonGeoJsonFinal</a> (sqlite3_context *context)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a5841b3f1faf4ce2647732e5320c3d288" name="a5841b3f1faf4ce2647732e5320c3d288"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5841b3f1faf4ce2647732e5320c3d288">&#9670;&#160;</a></span>agg_cellsToMultiPolygonGeoJsonFinal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void agg_cellsToMultiPolygonGeoJsonFinal </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a34520eaf7127d18daef75631e16f4d3a">FORMAT_GEOJSON</a>.</p>
+
+</div>
+</div>
+<a id="a1b33ec4d4fffadfd59e52611c3c44ebb" name="a1b33ec4d4fffadfd59e52611c3c44ebb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b33ec4d4fffadfd59e52611c3c44ebb">&#9670;&#160;</a></span>agg_cellsToMultiPolygonStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void agg_cellsToMultiPolygonStep </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>argc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">sqlite3_value **</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8c.html#a6a4279c9b7b9e83005b7fb5a4ceebe0c">argIndex()</a>, <a class="el" href="struct_cell_set.html#afb214a7309c4dd3ec4ce1ad62feb18ed">CellSet::capacity</a>, <a class="el" href="struct_cell_set.html#a456807c57e9d836128d13e8c6799bb46">CellSet::cells</a>, and <a class="el" href="struct_cell_set.html#ab988310ff3f16d348ad750ae255eafee">CellSet::used</a>.</p>
+
+</div>
+</div>
+<a id="a38cc7c817217484b54751f0c696e6ce0" name="a38cc7c817217484b54751f0c696e6ce0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38cc7c817217484b54751f0c696e6ce0">&#9670;&#160;</a></span>agg_cellsToMultiPolygonWktFinal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void agg_cellsToMultiPolygonWktFinal </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_context *</td>          <td class="paramname"><span class="paramname"><em>context</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405">FORMAT_WKT</a>.</p>
+
+</div>
+</div>
 <a id="a2a53b77eb15e269d3012ba420b33e44d" name="a2a53b77eb15e269d3012ba420b33e44d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2a53b77eb15e269d3012ba420b33e44d">&#9670;&#160;</a></span>table_polygonGeoJsonToCells()</h2>
 

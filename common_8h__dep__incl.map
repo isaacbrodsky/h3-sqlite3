@@ -27,7 +27,7 @@
 <area shape="poly" id="edge12_Node000010_Node000005" title=" " alt="" coords="546,113,397,159,395,154,541,114"/>
 <area shape="poly" id="edge13_Node000010_Node000007" title=" " alt="" coords="573,117,514,159,512,154,568,118"/>
 <area shape="poly" id="edge14_Node000010_Node000009" title=" " alt="" coords="667,109,851,156,845,156,666,114"/>
-<area shape="rect" id="Node000011" href="$regions_8c.html" title="SQL functions for regions: the cells in a polygon." alt="" coords="699,157,803,184"/>
+<area shape="rect" id="Node000011" href="$regions_8c.html" title="SQL functions for regions: the cells in a polygon, and the polygons that outline cells." alt="" coords="699,157,803,184"/>
 <area shape="poly" id="edge15_Node000010_Node000011" title=" " alt="" coords="644,113,727,157,722,156,642,119"/>
 <area shape="rect" id="Node000012" href="$tables_8c.html" title="What the table&#45;valued SQL functions share, and their registration." alt="" coords="579,157,675,184"/>
 <area shape="poly" id="edge16_Node000010_Node000012" title=" " alt="" coords="614,122,625,158,620,155,610,126"/>

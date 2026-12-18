@@ -74,5 +74,6 @@ var searchData=
   ['sqlite3_5fhext_5finit_71',['sqlite3_hext_init',['../h3ext_8c.html#af662e2bfab41439972913c2d84c73bc5',1,'sqlite3_hext_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi):&#160;h3ext.c'],['../h3ext_8h.html#aa6cfe38bac0a3221b69ac606c1046fce',1,'sqlite3_hext_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi):&#160;h3ext.c']]],
   ['srid_5fwgs84_72',['SRID_WGS84',['../common_8c.html#a0fb4dab3bffbe6210f864be8d61cd56c',1,'common.c']]],
   ['start_73',['Quick start',['../md_docs_2quick-start.html',1,'']]],
-  ['steps_74',['Next steps',['../md_docs_2quick-start.html#next-steps',1,'']]]
+  ['step_74',['step',['../struct_h3_ext_aggregate.html#a6ce3a9419e4011d4a44a318cef26617a',1,'H3ExtAggregate']]],
+  ['steps_75',['Next steps',['../md_docs_2quick-start.html#next-steps',1,'']]]
 ];

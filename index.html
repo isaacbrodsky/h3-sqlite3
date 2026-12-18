@@ -238,6 +238,15 @@ Regions</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">h3_polygon_wkt_to_cells_experimental_string(polygon, res [, containment])</span>, <span class="tt">h3_polygon_geojson_to_cells_experimental_string(polygon, res [, containment])</span>  </td><td class="markdownTableBodyNone"><span class="tt">cell</span>  </td><td class="markdownTableBodyNone">Each cell at a resolution that is in the polygon, as <span class="tt">containment</span> defines it, as <span class="tt">TEXT</span>  </td></tr>
 </table>
+<p>Aggregate functions, which take a cell from each row of a group:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Function  </th><th class="markdownTableHeadNone">Returns  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">h3_cells_to_multi_polygon_wkt(cell)</span>  </td><td class="markdownTableBodyNone">The outline of the cells as a WKT <span class="tt">MULTIPOLYGON</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">h3_cells_to_multi_polygon_geojson(cell)</span>  </td><td class="markdownTableBodyNone">The outline of the cells as a GeoJSON <span class="tt">MultiPolygon</span>  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="directed-edges"></a>
 Directed edges</h2>
 <p>Each function is described in the <a class="el" href="md_docs_2api_2directed-edges.html">directed edges reference</a>, with examples.</p>

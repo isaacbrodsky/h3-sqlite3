@@ -1,15 +1,20 @@
 <map id="src/regions.c" name="src/regions.c">
-<area shape="rect" id="Node000001" title="SQL functions for regions: the cells in a polygon." alt="" coords="159,5,262,33"/>
-<area shape="rect" id="Node000002" href="$tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="76,81,150,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="191,36,144,74,140,70,195,32"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="174,81,247,109"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="212,31,213,66,208,64,209,36"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="271,81,342,109"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="228,31,280,71,275,72,227,36"/>
-<area shape="rect" id="Node000003" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="68,157,158,184"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="114,107,116,142,111,140,112,112"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="5,232,104,260"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="105,184,76,222,72,218,100,186"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="127,232,216,260"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="125,182,155,220,149,220,123,187"/>
+<area shape="rect" id="Node000001" title="SQL functions for regions: the cells in a polygon, and the polygons that outline cells." alt="" coords="206,5,309,33"/>
+<area shape="rect" id="Node000002" href="$functions_8h.html" title="The SQL functions, which h3ext.c registers. Each group is implemented in the source file named for it..." alt="" coords="8,157,101,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="204,35,159,55,114,83,87,112,69,144,64,141,83,109,110,79,157,50,208,32"/>
+<area shape="rect" id="Node000004" href="$tables_8h.html" title="Table&#45;valued SQL functions, for the H3 functions that return several values. Each one is used in the ..." alt="" coords="123,81,196,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="238,35,191,74,187,70,242,32"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="220,81,294,109"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="258,31,260,66,255,64,256,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="318,81,388,109"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="275,31,327,71,321,72,274,36"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="413,81,483,109"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="291,31,402,74,397,76,291,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,232,104,260"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="56,183,57,217,52,216,53,187"/>
+<area shape="rect" id="Node000005" href="$common_8h.html" title="Reading arguments and setting results, shared by the SQL functions." alt="" coords="125,157,216,184"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="163,107,169,142,164,141,161,112"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="152,184,89,226,87,221,147,185"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="127,232,216,260"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="173,183,174,218,169,215,169,187"/>
 </map>

@@ -91,10 +91,11 @@ var searchData=
   ['h3ext_5fresult_5fsubtype_88',['H3EXT_RESULT_SUBTYPE',['../h3ext_8c.html#a698e8eb8836e645bf08f76fb6cf361f3',1,'h3ext.c']]],
   ['h3ext_5fstr_89',['H3EXT_STR',['../miscellaneous_8c.html#aaf4d84219af464695e1ea2014156a5a4',1,'miscellaneous.c']]],
   ['h3ext_5fxstr_90',['H3EXT_XSTR',['../miscellaneous_8c.html#a08c01adc8e645ada4285235da77b92bb',1,'miscellaneous.c']]],
-  ['h3extfunction_91',['H3ExtFunction',['../struct_h3_ext_function.html',1,'']]],
-  ['hasform_92',['hasForm',['../struct_table_result.html#a08308d63990f40016abff99fb959ef78',1,'TableResult']]],
-  ['hierarchy_93',['Hierarchy',['../index.html#hierarchy',1,'']]],
-  ['hierarchy_20functions_94',['Hierarchy functions',['../md_docs_2api_2hierarchy.html',1,'']]],
-  ['hierarchy_2ec_95',['hierarchy.c',['../hierarchy_8c.html',1,'']]],
-  ['hierarchy_2emd_96',['hierarchy.md',['../hierarchy_8md.html',1,'']]]
+  ['h3extaggregate_91',['H3ExtAggregate',['../struct_h3_ext_aggregate.html',1,'']]],
+  ['h3extfunction_92',['H3ExtFunction',['../struct_h3_ext_function.html',1,'']]],
+  ['hasform_93',['hasForm',['../struct_table_result.html#a08308d63990f40016abff99fb959ef78',1,'TableResult']]],
+  ['hierarchy_94',['Hierarchy',['../index.html#hierarchy',1,'']]],
+  ['hierarchy_20functions_95',['Hierarchy functions',['../md_docs_2api_2hierarchy.html',1,'']]],
+  ['hierarchy_2ec_96',['hierarchy.c',['../hierarchy_8c.html',1,'']]],
+  ['hierarchy_2emd_97',['hierarchy.md',['../hierarchy_8md.html',1,'']]]
 ];
