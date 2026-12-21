@@ -18,7 +18,8 @@ cmake_minimum_required(VERSION 3.20)
 
 # An empty startup file in place of ~/.sqliterc, whose settings, such as
 # .headers on, would change the output
-get_filename_component(directory "${FUZZER_FUNCTIONS_FILE}" DIRECTORY)
+get_filename_component(list_file "${FUZZER_FUNCTIONS_FILE}" ABSOLUTE)
+get_filename_component(directory "${list_file}" DIRECTORY)
 set(init_file "${directory}/check_functions_init.sql")
 file(WRITE "${init_file}" "")
 

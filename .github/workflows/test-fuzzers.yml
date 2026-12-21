@@ -47,11 +47,18 @@ jobs:
       - name: Fuzz
         working-directory: build
         run: |
+          # The seconds can come from the person who started the run
+          case "$FUZZ_SECONDS" in
+            ''|*[!0-9]*)
+              echo "::error::seconds must be a whole number"
+              exit 1
+              ;;
+          esac
           mkdir -p artifacts
           # Run the fuzzers several at a time, and list the ones that failed.
           # An input that takes over a minute counts as a failure.
           ls fuzzer_h3_* | xargs -P "$(nproc)" -I{} sh -c \
-            './{} -max_total_time='"$FUZZ_SECONDS"' -timeout=60 -artifact_prefix=artifacts/{}- > artifacts/{}.log 2>&1 || echo {} >> failed.txt'
+            './{} -max_total_time="$FUZZ_SECONDS" -timeout=60 -artifact_prefix=artifacts/{}- > artifacts/{}.log 2>&1 || echo {} >> failed.txt'
           if [ -s failed.txt ]; then
             for fuzzer in $(cat failed.txt); do
               echo "::error::$fuzzer failed"

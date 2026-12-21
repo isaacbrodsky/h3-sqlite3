@@ -615,8 +615,10 @@ static int isLongPolygon(sqlite3 *db, Reader reader) {
           count = 0;
         }
       }
-      // Not a number, such as for a coordinate of 1e999, counts as long
-      isLong = !(cells <= GUARD_MAX_EDGE_CELLS);
+      // H3 closes a ring that is left open, with an edge no longer than the
+      // rest of the ring, so twice the points' path bounds what is traced.
+      // Not a number, such as for a coordinate of 1e999, counts as long.
+      isLong = !(2 * cells <= GUARD_MAX_EDGE_CELLS);
     }
   }
   sqlite3_finalize(statement);
