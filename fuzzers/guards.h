@@ -35,9 +35,9 @@ int isLargeK(sqlite3 *db, Reader reader);
 
 /**
  * Whether the polygon and resolution arguments that `reader` is at, as
- * bindArgument would bind them, are a polygon with edges too long for H3 to
- * trace quickly.
+ * bindArgument would bind them for the function `name`, are a polygon with
+ * edges too long for H3 to trace quickly.
  */
-int isLongPolygon(sqlite3 *db, Reader reader);
+int isLongPolygon(sqlite3 *db, const char *name, Reader reader);
 
 #endif

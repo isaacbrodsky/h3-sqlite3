@@ -79,15 +79,99 @@ int isLargeK(sqlite3 *db, Reader reader) {
   return large;
 }
 
+/** The length of a path of points, as isLongPolygon traces it. */
+typedef struct {
+  LatLng last;       /**< The last point */
+  int points;        /**< Number of points so far */
+  double lengthRads; /**< Length of the path, in radians */
+} Path;
+
+/** Add a point, in degrees, to the end of `path`. */
+static void addPoint(Path *path, double lngDegs, double latDegs) {
+  LatLng point = {degsToRads(latDegs), degsToRads(lngDegs)};
+  if (path->points++) {
+    path->lengthRads += greatCircleDistanceRads(&path->last, &point);
+  }
+  path->last = point;
+}
+
+/**
+ * Add the points of GeoJSON text to `path`, read as the extension reads them:
+ * the first two numbers of each position in `$.coordinates`.
+ *
+ * @return 1 if the points could not be read for want of memory, else 0. Text
+ * that is not JSON adds no points, as the extension rejects it untraced.
+ */
+static int traceGeoJson(sqlite3 *db, const char *text, Path *path) {
+  sqlite3_stmt *statement;
+  if (sqlite3_prepare_v2(db,
+                         "SELECT json_extract(point.value, '$[0]'), "
+                         "json_extract(point.value, '$[1]') "
+                         "FROM json_each(?1, '$.coordinates') AS ring "
+                         "CROSS JOIN json_each(ring.value) AS point",
+                         -1, &statement, 0) != SQLITE_OK) {
+    return 1;
+  }
+  sqlite3_bind_text(statement, 1, text, -1, SQLITE_STATIC);
+  int rc;
+  while ((rc = sqlite3_step(statement)) == SQLITE_ROW) {
+    // The extension rejects a polygon with a coordinate that is not a number
+    int lngType = sqlite3_column_type(statement, 0);
+    int latType = sqlite3_column_type(statement, 1);
+    if ((lngType == SQLITE_INTEGER || lngType == SQLITE_FLOAT) &&
+        (latType == SQLITE_INTEGER || latType == SQLITE_FLOAT)) {
+      addPoint(path, sqlite3_column_double(statement, 0),
+               sqlite3_column_double(statement, 1));
+    }
+  }
+  sqlite3_finalize(statement);
+  return rc == SQLITE_NOMEM;
+}
+
+/**
+ * Add the points of WKT text to `path`, read as the extension reads them: the
+ * first two numbers between each `(`, `,` and `)`. Other text, which the
+ * extension rejects, only adds points.
+ */
+static void traceWkt(const char *text, Path *path) {
+  static const char *numberStart = "0123456789+-.";
+  double values[2];
+  int count = 0;
+  while (*text) {
+    if (strchr("(),", *text)) {
+      count = 0;
+      text++;
+      continue;
+    }
+    char *end = (char *)text;
+    double value = 0;
+    if (strchr(numberStart, *text)) {
+      value = strtod(text, &end);
+    }
+    if (end == text) {
+      text++;
+      continue;
+    }
+    text = end;
+    if (count < 2) {
+      values[count] = value;
+    }
+    if (++count == 2) {
+      // Longitude first, in degrees
+      addPoint(path, values[0], values[1]);
+    }
+  }
+}
+
 /**
  * Whether the polygon and resolution arguments that `reader` is at, as
  * bindArgument would bind them, are a polygon whose edges are longer in all
- * than GUARD_MAX_EDGE_CELLS cells at that resolution. Each pair of numbers in
- * the text is taken to be a point, whatever the text is, so this counts the
- * edges between rings and of text that is not a polygon too, which only makes
+ * than GUARD_MAX_EDGE_CELLS cells at that resolution. The points are read as
+ * the extension reads them, for the format of the function `name`, and taken
+ * as one path, so this counts the edges between rings too, which only makes
  * it skip more.
  */
-int isLongPolygon(sqlite3 *db, Reader reader) {
+int isLongPolygon(sqlite3 *db, const char *name, Reader reader) {
   sqlite3_stmt *statement;
   if (sqlite3_prepare_v2(db, "SELECT ?1, ?2", -1, &statement, 0) != SQLITE_OK) {
     return 1;
@@ -108,38 +192,19 @@ int isLongPolygon(sqlite3 *db, Reader reader) {
         getHexagonEdgeLengthAvgKm((int)res, &edgeKm) == E_SUCCESS) {
       const char *text = (const char *)sqlite3_column_text(statement, 0);
       double edgeRads = edgeKm / 6371.007180918475; // Earth's radius in km
-      double cells = 0;
-      double values[2];
-      int count = 0;
-      LatLng last = {0, 0};
-      int points = 0;
-      static const char *numberStart = "0123456789+-.";
-      while (text && *text) {
-        char *end = (char *)text;
-        double value = 0;
-        if (strchr(numberStart, *text)) {
-          value = strtod(text, &end);
-        }
-        if (end == text) {
-          text++;
-          continue;
-        }
-        text = end;
-        values[count++] = value;
-        if (count == 2) {
-          // Longitude first, in degrees
-          LatLng point = {degsToRads(values[1]), degsToRads(values[0])};
-          if (points++) {
-            cells += greatCircleDistanceRads(&last, &point) / edgeRads;
-          }
-          last = point;
-          count = 0;
-        }
+      Path path = {{0, 0}, 0, 0};
+      if (!text) {
+        isLong = 1;
+      } else if (strstr(name, "geojson")) {
+        isLong = traceGeoJson(db, text, &path);
+      } else {
+        traceWkt(text, &path);
       }
       // H3 closes a ring that is left open, with an edge no longer than the
       // rest of the ring, so twice the points' path bounds what is traced.
       // Not a number, such as for a coordinate of 1e999, counts as long.
-      isLong = !(2 * cells <= GUARD_MAX_EDGE_CELLS);
+      isLong =
+          isLong || !(2 * path.lengthRads / edgeRads <= GUARD_MAX_EDGE_CELLS);
     }
   }
   sqlite3_finalize(statement);

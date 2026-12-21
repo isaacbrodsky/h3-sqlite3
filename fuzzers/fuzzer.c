@@ -276,7 +276,7 @@ static void fuzzOne(const uint8_t *data, size_t size) {
          isLargeK(target->db, reader)) ||
         (i == GUARD_POLYGON_POSITION && argc >= GUARD_RES_POSITION &&
          isPolygonGuarded(FUZZ_FUNCTION) &&
-         isLongPolygon(target->db, reader)) ||
+         isLongPolygon(target->db, FUZZ_FUNCTION, reader)) ||
         bindArgument(statement, i, &reader) != SQLITE_OK) {
       sqlite3_finalize(statement);
       return;

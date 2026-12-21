@@ -53,6 +53,12 @@ jobs:
               echo "::error::seconds must be a whole number"
               exit 1
               ;;
+            *[!0]*) ;;
+            *)
+              # libFuzzer takes 0 seconds as no limit
+              echo "::error::seconds must be more than 0"
+              exit 1
+              ;;
           esac
           mkdir -p artifacts
           # Run the fuzzers several at a time, and list the ones that failed.
