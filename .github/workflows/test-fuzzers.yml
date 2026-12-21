@@ -65,4 +65,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fuzzer-artifacts
-          path: build/artifacts
+          # The tests run the fuzzers in build, where libFuzzer writes the
+          # inputs that failed. The Fuzz step writes them to build/artifacts.
+          path: |
+            build/artifacts
+            build/crash-*
+            build/leak-*
+            build/oom-*
+            build/slow-unit-*
+            build/timeout-*
