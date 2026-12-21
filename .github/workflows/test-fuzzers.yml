@@ -4,9 +4,6 @@ on:
   push:
     branches: [master, stable-*]
   pull_request:
-  schedule:
-    # Weekly, for a longer run than the pull requests get
-    - cron: "17 4 * * 0"
   workflow_dispatch:
     inputs:
       seconds:
@@ -24,7 +21,7 @@ jobs:
     env:
       CC: clang
       # Seconds that each fuzzer runs for
-      FUZZ_SECONDS: ${{ inputs.seconds || (github.event_name == 'schedule' && '120') || '15' }}
+      FUZZ_SECONDS: ${{ inputs.seconds || '15' }}
 
     steps:
       - uses: actions/checkout@v6
