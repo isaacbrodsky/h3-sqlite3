@@ -31,7 +31,7 @@ make coverage
 
 ## Fuzzing
 
-There is a fuzzer for each SQL function, in [fuzzers](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/fuzzers). Each one is built from `fuzzers/fuzzer.c`, which decodes its input into the arguments of one call of the function. By default the fuzzers are built without a fuzzing engine, and tested on a fixed set of inputs.
+There is a fuzzer for each SQL function, in [fuzzers](https://github.com/isaacbrodsky/h3-sqlite3/tree/master/fuzzers). Each one is built from `fuzzers/fuzzer.c`, which calls the function once for each input. `fuzzers/arguments.c` decodes the input into the arguments of the call, and `fuzzers/guards.c` skips the inputs that H3 is too slow on, until H3 is fixed. By default the fuzzers are built without a fuzzing engine, and tested on a fixed set of inputs.
 
 To fuzz with [libFuzzer](https://llvm.org/docs/LibFuzzer.html) (install `libclang-rt-dev` on Debian) build in a directory of its own, as CMake keeps the compiler that a build directory was first set up with:
 

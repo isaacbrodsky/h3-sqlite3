@@ -66,7 +66,11 @@ set(OTHER_SOURCE_FILES
     test/oom.c
     test/boundaries.c
     test/h3_allocator.c
-    fuzzers/fuzzer.c)
+    fuzzers/fuzzer.c
+    fuzzers/arguments.c
+    fuzzers/arguments.h
+    fuzzers/guards.c
+    fuzzers/guards.h)
 
 include(CMakeDependentOption)
 
@@ -456,6 +460,17 @@ if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
         target_compile_options(h3ext_fuzz PRIVATE ${FUZZER_FLAGS})
     endif()
 
+    # The code that every fuzzer shares, built once: decoding the input into
+    # arguments, and the guards against inputs that H3 is too slow on
+    add_library(h3ext_fuzz_support OBJECT
+        fuzzers/arguments.c fuzzers/arguments.h
+        fuzzers/guards.c fuzzers/guards.h)
+    target_link_libraries(h3ext_fuzz_support PUBLIC h3_vendored
+        SQLite::SQLite3)
+    if(UNIX)
+        target_link_libraries(h3ext_fuzz_support PUBLIC m)
+    endif()
+
     set(FUZZER_TARGETS "")
     foreach(function ${FUZZER_FUNCTIONS})
         set(fuzzer fuzzer_${function})
@@ -463,18 +478,25 @@ if(BUILD_FUZZERS OR ENABLE_LIBFUZZER)
         target_compile_definitions(${fuzzer} PRIVATE
             FUZZ_FUNCTION="${function}"
             $<$<BOOL:${ENABLE_LIBFUZZER}>:H3EXT_LIBFUZZER>)
-        target_link_libraries(${fuzzer} PRIVATE h3ext_fuzz SQLite::SQLite3)
+        target_link_libraries(${fuzzer} PRIVATE h3ext_fuzz h3ext_fuzz_support
+            SQLite::SQLite3)
+        list(APPEND FUZZER_TARGETS ${fuzzer})
+    endforeach()
+    foreach(target h3ext_fuzz_support ${FUZZER_TARGETS})
         if(FUZZER_FLAGS)
-            target_compile_options(${fuzzer} PRIVATE ${FUZZER_FLAGS})
-            target_link_options(${fuzzer} PRIVATE ${FUZZER_LINK_FLAGS})
+            target_compile_options(${target} PRIVATE ${FUZZER_FLAGS})
         endif()
         if(NOT MSVC)
-            target_compile_options(${fuzzer} PRIVATE -Wall)
+            target_compile_options(${target} PRIVATE -Wall)
             if(WARNINGS_AS_ERRORS)
-                target_compile_options(${fuzzer} PRIVATE -Werror)
+                target_compile_options(${target} PRIVATE -Werror)
             endif()
         endif()
-        list(APPEND FUZZER_TARGETS ${fuzzer})
+    endforeach()
+    foreach(fuzzer ${FUZZER_TARGETS})
+        if(FUZZER_FLAGS)
+            target_link_options(${fuzzer} PRIVATE ${FUZZER_LINK_FLAGS})
+        endif()
     endforeach()
     add_custom_target(fuzzers DEPENDS ${FUZZER_TARGETS})
 
