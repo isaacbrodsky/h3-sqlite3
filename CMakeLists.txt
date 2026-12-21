@@ -105,7 +105,7 @@ ExternalProject_Add(h3_external
         -DENABLE_DOCS=OFF
         -DENABLE_FORMAT=OFF
         -DENABLE_LINTING=OFF
-        # H3 allocates through the h3ext_ functions in src/common.c, which
+        # H3 allocates through the h3ext_ functions in src/allocator.c, which
         # allocate from SQLite
         -DH3_ALLOC_PREFIX=h3ext_
     BUILD_BYPRODUCTS "${H3_STATIC_LIB}")
