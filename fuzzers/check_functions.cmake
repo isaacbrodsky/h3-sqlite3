@@ -16,8 +16,15 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+# An empty startup file in place of ~/.sqliterc, whose settings, such as
+# .headers on, would change the output
+get_filename_component(directory "${FUZZER_FUNCTIONS_FILE}" DIRECTORY)
+set(init_file "${directory}/check_functions_init.sql")
+file(WRITE "${init_file}" "")
+
 execute_process(
-    COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -bail :memory:
+    COMMAND ${TEST_WRAPPER} ${SQLITE3_EXECUTABLE} -init ${init_file} -bail
+            :memory:
             ".load ./libh3ext"
             "select name from pragma_function_list where name glob 'h3_*' union select name from pragma_module_list where name glob 'h3_*' order by 1;"
     RESULT_VARIABLE result
