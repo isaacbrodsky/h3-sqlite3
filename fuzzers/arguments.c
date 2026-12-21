@@ -83,8 +83,9 @@ static uint64_t readIndex(Reader *reader) {
     uint64_t digit = r <= res ? readByte(reader) % 7 : 7;
     index |= digit << digitOffset(r);
   }
-  // In 3 cases of 8, and when the input has run out, the index is left as it
-  // is
+  // The next byte chooses which field to break, if any. For 3 of its 8
+  // values, including the 0 read once the input has run out, the index is
+  // left valid.
   uint8_t damage = readByte(reader);
   switch (damage % 8) {
   case 0:
@@ -111,8 +112,8 @@ static uint64_t readIndex(Reader *reader) {
                           INDEX_DIGIT_BITS, readByte(reader));
     break;
   }
-  // A second pass, in 1 case of 4, flips any bits that the input chooses, so
-  // that any combination of fields can be broken
+  // One time in 4, as the next byte chooses, a second pass flips any bits the
+  // input chooses, so that several fields can be broken at once.
   if (readByte(reader) % 4 == 3) {
     index ^= readUint64(reader);
   }
@@ -280,8 +281,8 @@ int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
     if (!polygon) {
       return SQLITE_NOMEM;
     }
-    // In 1 case of 4, cut the text short or change one byte of it, to reach
-    // the errors for text that is nearly a polygon
+    // One time in 4, as the next byte chooses, cut the text short or change
+    // one of its bytes, to reach the errors for text that is nearly a polygon.
     uint8_t damage = readByte(reader);
     if (damage % 4 == 3) {
       int at = (int)(readUint64(reader) % (uint64_t)length);
