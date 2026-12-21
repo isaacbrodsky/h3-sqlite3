@@ -1,0 +1,86 @@
+name: test-fuzzers
+
+on:
+  push:
+    branches: [master, stable-*]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds to run each fuzzer for"
+        default: "15"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.head_ref || '' }}-${{ github.base_ref || '' }}-${{ github.ref != 'refs/heads/master' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  libfuzzer:
+    name: libfuzzer
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+      # Seconds that each fuzzer runs for
+      FUZZ_SECONDS: ${{ inputs.seconds || '15' }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt-get install sqlite3 libsqlite3-dev clang libclang-rt-dev
+
+      - name: Configure build
+        run: cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DENABLE_LIBFUZZER=ON -DWARNINGS_AS_ERRORS=ON -DENABLE_DOCS=OFF -DENABLE_FORMAT=OFF -DENABLE_LINTING=OFF .
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        working-directory: build
+        run: ctest --output-on-failure --parallel
+
+      - name: Fuzz
+        working-directory: build
+        run: |
+          # The seconds can come from the person who started the run
+          case "$FUZZ_SECONDS" in
+            ''|*[!0-9]*)
+              echo "::error::seconds must be a whole number"
+              exit 1
+              ;;
+            *[!0]*) ;;
+            *)
+              # libFuzzer takes 0 seconds as no limit
+              echo "::error::seconds must be more than 0"
+              exit 1
+              ;;
+          esac
+          mkdir -p artifacts
+          # Run the fuzzers several at a time, and list the ones that failed.
+          # An input that takes over a minute counts as a failure.
+          ls fuzzer_h3_* | xargs -P "$(nproc)" -I{} sh -c \
+            './{} -max_total_time="$FUZZ_SECONDS" -timeout=60 -artifact_prefix=artifacts/{}- > artifacts/{}.log 2>&1 || echo {} >> failed.txt'
+          if [ -s failed.txt ]; then
+            for fuzzer in $(cat failed.txt); do
+              echo "::error::$fuzzer failed"
+              tail -n 60 "artifacts/$fuzzer.log"
+            done
+            exit 1
+          fi
+
+      - name: Upload the inputs that failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzzer-artifacts
+          # The tests run the fuzzers in build, where libFuzzer writes the
+          # inputs that failed. The Fuzz step writes them to build/artifacts.
+          path: |
+            build/artifacts
+            build/crash-*
+            build/leak-*
+            build/oom-*
+            build/slow-unit-*
+            build/timeout-*
