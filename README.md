@@ -13,6 +13,8 @@
 
 [h3-sqlite3](https://github.com/isaacbrodsky/h3-sqlite3) provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
 
+Documentation: <https://isaacbrodsky.github.io/h3-sqlite3/>
+
 # Compile
 
 You need CMake, a C compiler, Git and the SQLite development headers (`libsqlite3-dev` on Debian like systems).
