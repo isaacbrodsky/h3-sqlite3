@@ -43,7 +43,12 @@ int sqlite3_hext_init(sqlite3 *db, char **pzErrMsg,
 
 /** The most arguments given to a function that takes any number of them. */
 #define MAX_VARIADIC_ARGS 20
-/** The most argument counts a scalar function is registered with. */
+/**
+ * The most argument counts a function can be called with: the numbers of
+ * arguments a scalar or aggregate function is registered with, or 0 to the
+ * number of hidden columns of a table-valued one. The fuzzer fails to start
+ * for a function with more.
+ */
 #define MAX_ARG_COUNTS 8
 /** The most rows that an aggregate function is called on. */
 #define MAX_AGGREGATE_ROWS 64
@@ -112,8 +117,12 @@ static void findTarget(Target *target) {
     abort();
   }
   sqlite3_bind_text(statement, 1, FUZZ_FUNCTION, -1, SQLITE_STATIC);
-  while (sqlite3_step(statement) == SQLITE_ROW &&
-         target->argCountCount < MAX_ARG_COUNTS) {
+  while (sqlite3_step(statement) == SQLITE_ROW) {
+    if (target->argCountCount == MAX_ARG_COUNTS) {
+      fprintf(stderr, "%s has more than MAX_ARG_COUNTS argument counts\n",
+              FUZZ_FUNCTION);
+      abort();
+    }
     target->argCounts[target->argCountCount++] =
         sqlite3_column_int(statement, 0);
     target->isAggregate = sqlite3_column_int(statement, 1);
@@ -147,6 +156,12 @@ static void findTarget(Target *target) {
   }
   sqlite3_finalize(statement);
   target->isTable = 1;
+  // It can be given 0 to `hidden` arguments
+  if (hidden >= MAX_ARG_COUNTS) {
+    fprintf(stderr, "%s has MAX_ARG_COUNTS or more hidden columns\n",
+            FUZZ_FUNCTION);
+    abort();
+  }
   for (int i = 0; i <= hidden; i++) {
     target->argCounts[target->argCountCount++] = i;
   }
