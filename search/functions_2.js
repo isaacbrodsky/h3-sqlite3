@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['parseindextext_0',['parseIndexText',['../common_8c.html#aa7ef61cdd1dbdad2790bd5b8ff96b451',1,'parseIndexText(const unsigned char *text, int length, H3Index *out):&#160;common.c'],['../common_8h.html#aa7ef61cdd1dbdad2790bd5b8ff96b451',1,'parseIndexText(const unsigned char *text, int length, H3Index *out):&#160;common.c']]]
+  ['indexfromvalue_0',['indexFromValue',['../common_8c.html#a46d4c98d168fc3f4c199a8fa24e376d9',1,'indexFromValue(sqlite3_value *value, H3Index *out):&#160;common.c'],['../common_8h.html#a46d4c98d168fc3f4c199a8fa24e376d9',1,'indexFromValue(sqlite3_value *value, H3Index *out):&#160;common.c']]]
 ];

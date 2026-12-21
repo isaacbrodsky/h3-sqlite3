@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['tables_2ec_0',['tables.c',['../tables_8c.html',1,'']]],
-  ['tables_2eh_1',['tables.h',['../tables_8h.html',1,'']]],
-  ['traversal_2ec_2',['traversal.c',['../traversal_8c.html',1,'']]],
-  ['traversal_2emd_3',['traversal.md',['../traversal_8md.html',1,'']]]
+  ['readme_2emd_0',['README.md',['../_r_e_a_d_m_e_8md.html',1,'']]],
+  ['regions_2ec_1',['regions.c',['../regions_8c.html',1,'']]]
 ];

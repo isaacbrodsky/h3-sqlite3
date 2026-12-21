@@ -1,0 +1,13 @@
+<map id="src/allocator.c" name="src/allocator.c">
+<area shape="rect" id="Node000001" title="The memory functions that H3 is built to call, which allocate from SQLite." alt="" coords="165,5,276,33"/>
+<area shape="rect" id="Node000002" href="$allocator_8h.html" title="The memory functions that H3 is built to call." alt="" coords="5,81,95,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,36,96,77,93,72,192,31"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="118,81,216,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="213,32,188,70,184,67,209,35"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="240,81,310,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="231,31,259,69,254,68,230,36"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="335,81,405,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="248,31,332,73,327,74,247,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="13,157,87,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="52,107,53,142,47,140,48,111"/>
+</map>
