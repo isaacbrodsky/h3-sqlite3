@@ -125,22 +125,69 @@ static void indexText(uint64_t index, char *out, size_t size) {
   snprintf(out, size, "%llx", (unsigned long long)index);
 }
 
-/** Text for an argument that names a unit, or something close to one. */
-static const char *const unitNames[] = {"km", "m", "rads", "km2", "m2", "rads2",
-                                        "km^2", "m^2", "rads^2", "", "KM",
-                                        "km ", "km^", "m^2 ",
-                                        // The last one has an embedded NUL
-                                        "m\0"};
+/** The names of units, which the functions that take a unit accept. */
+static const char *const unitNames[] = {"km",    "m",    "rads", "km2",   "m2",
+                                        "rads2", "km^2", "m^2",  "rads^2"};
 /** Number of `unitNames`. */
 #define UNIT_NAME_COUNT ((int)(sizeof(unitNames) / sizeof(unitNames[0])))
 
-/** Text for an argument that says which cells are in a polygon. */
-static const char *const containmentNames[] = {
-    "center", "full",   "overlapping",     "overlapping_bbox",
-    "",       "CENTER", "overlapping_bbo", "full "};
+/** The names of the ways a polygon can contain cells. */
+static const char *const containmentNames[] = {"center", "full", "overlapping",
+                                               "overlapping_bbox"};
 /** Number of `containmentNames`. */
 #define CONTAINMENT_NAME_COUNT                                                 \
   ((int)(sizeof(containmentNames) / sizeof(containmentNames[0])))
+
+/** The most bytes that are added to a name. */
+#define MAX_NAME_ADDED 16
+
+/**
+ * Bind a name from `names` that is valid or nearly so: one that a byte either
+ * leaves alone or breaks with bytes from the input. The breaks are the ones
+ * that comparing text has to get right, such as a name cut short, with another
+ * byte in it, or with more after it, and the input chooses the bytes, so that
+ * a name can come out in any case, with spaces, or with a NUL in it.
+ *
+ * @return 0, or an SQLite error code if binding failed.
+ */
+static int bindName(sqlite3_stmt *statement, int position,
+                    const char *const *names, int count, Reader *reader) {
+  const char *name = names[readByte(reader) % count];
+  char text[64];
+  int length = (int)strlen(name);
+  memcpy(text, name, (size_t)length);
+  // The next byte chooses how to break the name, if at all. For half of its
+  // values, including the 0 read once the input has run out, the name is left
+  // valid.
+  uint8_t damage = readByte(reader);
+  int at = length ? readByte(reader) % length : 0;
+  switch (damage % 8) {
+  case 4: // Cut short, possibly to nothing
+    length = at;
+    break;
+  case 5: // One byte changed to any byte
+    if (length) {
+      text[at] = (char)readByte(reader);
+    }
+    break;
+  case 6: // One byte of any value put in
+    memmove(text + at + 1, text + at, (size_t)(length - at));
+    text[at] = (char)readByte(reader);
+    length++;
+    break;
+  case 7: { // Bytes of any value added at the end
+    int added = 1 + readByte(reader) % MAX_NAME_ADDED;
+    for (int i = 0; i < added; i++) {
+      text[length++] = (char)readByte(reader);
+    }
+    break;
+  }
+  default:
+    break;
+  }
+  // The length is given, as a byte put in can be a NUL
+  return sqlite3_bind_text(statement, position, text, length, SQLITE_TRANSIENT);
+}
 
 /** The most rings of a generated polygon, and the most points of each. */
 #define MAX_POLYGON_RINGS 4
@@ -196,23 +243,44 @@ static void appendPolygon(sqlite3_str *out, Reader *reader, int geoJson) {
   sqlite3_str_appendall(out, geoJson ? "]}" : ")");
 }
 
+/** The kinds of value an argument can be, which a byte of the input chooses. */
+typedef enum {
+  KIND_NULL,
+  KIND_INT64,       /**< Any 64 bit integer */
+  KIND_SMALL_INT,   /**< A small integer, such as a resolution, digit or k */
+  KIND_DOUBLE,      /**< Any double, including NaN and infinities */
+  KIND_DEGREES,     /**< A double in the range of coordinates in degrees */
+  KIND_TEXT,        /**< Any text */
+  KIND_BLOB,        /**< Any blob */
+  KIND_INDEX,       /**< An index as an integer */
+  KIND_INDEX_TEXT,  /**< An index as text */
+  KIND_INDEX_ARRAY, /**< A JSON array of indexes, as integers or text */
+  KIND_UNIT,        /**< The name of a unit, or nearly */
+  KIND_WKT,         /**< A WKT polygon */
+  KIND_GEOJSON,     /**< A GeoJSON polygon */
+  KIND_CONTAINMENT, /**< The name of a containment mode, or nearly */
+  KIND_ZEROBLOB,    /**< A zero-length blob, neither NULL nor text */
+  KIND_COUNT        /**< Number of kinds */
+} ArgumentKind;
+
 int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
                        Reader *reader) {
-  switch (kind % 15) {
-  case 0:
+  ArgumentKind chosen = (ArgumentKind)(kind % KIND_COUNT);
+  switch (chosen) {
+  case KIND_NULL:
     return sqlite3_bind_null(statement, position);
-  case 1: // Any 64 bit integer
+  case KIND_INT64:
     return sqlite3_bind_int64(statement, position,
                               (sqlite3_int64)readUint64(reader));
-  case 2: // A small integer, such as a resolution, digit or k
+  case KIND_SMALL_INT:
     return sqlite3_bind_int64(statement, position, (int8_t)readByte(reader));
-  case 3: { // Any double, including NaN and infinities
+  case KIND_DOUBLE: {
     uint64_t bits = readUint64(reader);
     double value;
     memcpy(&value, &bits, sizeof(value));
     return sqlite3_bind_double(statement, position, value);
   }
-  case 4: { // A double in the range of coordinates in degrees
+  case KIND_DEGREES: {
     // Read in separate statements, as C does not say in which order the
     // operands of | are evaluated
     uint8_t low = readByte(reader);
@@ -220,8 +288,8 @@ int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
     int16_t raw = (int16_t)(low | (high << 8));
     return sqlite3_bind_double(statement, position, raw / 100.0);
   }
-  case 5:   // Any text
-  case 6: { // Any blob
+  case KIND_TEXT:
+  case KIND_BLOB: {
     size_t length = readByte(reader);
     if (length > reader->size) {
       length = reader->size;
@@ -229,22 +297,22 @@ int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
     const void *bytes = reader->data;
     reader->data += length;
     reader->size -= length;
-    if (kind % 15 == 5) {
+    if (chosen == KIND_TEXT) {
       return sqlite3_bind_text(statement, position, (const char *)bytes,
                                (int)length, SQLITE_TRANSIENT);
     }
     return sqlite3_bind_blob(statement, position, bytes, (int)length,
                              SQLITE_TRANSIENT);
   }
-  case 7: // An index as an integer
+  case KIND_INDEX:
     return sqlite3_bind_int64(statement, position,
                               (sqlite3_int64)readIndex(reader));
-  case 8: { // An index as text
+  case KIND_INDEX_TEXT: {
     char text[17];
     indexText(readIndex(reader), text, sizeof(text));
     return sqlite3_bind_text(statement, position, text, -1, SQLITE_TRANSIENT);
   }
-  case 9: { // A JSON array of indexes, as integers or text
+  case KIND_INDEX_ARRAY: {
     int count = readByte(reader) % 64;
     char json[64 * 24 + 3];
     size_t used = 0;
@@ -265,17 +333,12 @@ int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
     json[used] = 0;
     return sqlite3_bind_text(statement, position, json, -1, SQLITE_TRANSIENT);
   }
-  case 10: { // The name of a unit
-    int choice = readByte(reader) % UNIT_NAME_COUNT;
-    const char *name = unitNames[choice];
-    int length = choice == UNIT_NAME_COUNT - 1 ? 2 : (int)strlen(name);
-    return sqlite3_bind_text(statement, position, name, length,
-                             SQLITE_TRANSIENT);
-  }
-  case 11:   // A WKT polygon
-  case 12: { // A GeoJSON polygon
+  case KIND_UNIT:
+    return bindName(statement, position, unitNames, UNIT_NAME_COUNT, reader);
+  case KIND_WKT:
+  case KIND_GEOJSON: {
     sqlite3_str *text = sqlite3_str_new(0);
-    appendPolygon(text, reader, kind % 15 == 12);
+    appendPolygon(text, reader, chosen == KIND_GEOJSON);
     int length = sqlite3_str_length(text);
     char *polygon = sqlite3_str_finish(text);
     if (!polygon) {
@@ -296,14 +359,16 @@ int bindArgumentOfKind(sqlite3_stmt *statement, int position, uint8_t kind,
     return sqlite3_bind_text(statement, position, polygon, length,
                              sqlite3_free);
   }
-  case 13: { // The name of a containment mode
-    const char *name =
-        containmentNames[readByte(reader) % CONTAINMENT_NAME_COUNT];
-    return sqlite3_bind_text(statement, position, name, -1, SQLITE_TRANSIENT);
-  }
-  default: // Zero-length blob, which is neither NULL nor text
+  case KIND_CONTAINMENT:
+    return bindName(statement, position, containmentNames,
+                    CONTAINMENT_NAME_COUNT, reader);
+  case KIND_ZEROBLOB:
     return sqlite3_bind_zeroblob(statement, position, readByte(reader) % 4);
+  case KIND_COUNT:
+    break;
   }
+  // Not reached: the kind is less than KIND_COUNT
+  return SQLITE_MISUSE;
 }
 
 int bindArgument(sqlite3_stmt *statement, int position, Reader *reader) {
