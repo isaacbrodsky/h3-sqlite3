@@ -419,22 +419,9 @@ Table functions</h1>
 </div><!-- fragment --><p>A polygon is the text of a WKT <span class="tt">POLYGON</span> for the <span class="tt">h3_polygon_wkt_to_cells</span> functions, or of a GeoJSON <span class="tt">Polygon</span> for the <span class="tt">h3_polygon_geojson_to_cells</span> functions. These are the formats that <span class="tt">h3_cell_to_boundary_wkt</span> and <span class="tt">h3_cell_to_boundary_geojson</span> return. This gives the cells from a polygon:</p>
 <div class="fragment"><div class="line"><span class="keyword">select</span> cell <span class="keyword">from</span> h3_polygon_wkt_to_cells(<span class="stringliteral">&#39;POLYGON((-122.52 37.70,-122.35 37.70,-122.35 37.82,-122.52 37.82,-122.52 37.70))&#39;</span>, <span class="stringliteral">8</span>);</div>
 </div><!-- fragment --><p><span class="tt">containment</span> is <span class="tt">'center'</span> for cells whose center is in the polygon, which is the default, <span class="tt">'full'</span> for cells that are entirely in it, <span class="tt">'overlapping'</span> for cells that overlap it at all, or <span class="tt">'overlapping_bbox'</span> for cells whose bounding box overlaps it.</p>
-<h1 class="doxsection"><a class="anchor" id="test"></a>
-Test</h1>
-<p>Install <span class="tt">sqlite3</span> on Debian like systems, then in the build directory run:</p>
-<div class="fragment"><div class="line">ctest --output-on-failure</div>
-</div><!-- fragment --><p>Tests are in <a href="https://github.com/isaacbrodsky/h3-sqlite3/tree/master/test">test</a>. The examples in the function reference in <span class="tt">docs/api</span> are also run as a test, and have to print the output that follows them.</p>
-<p>The tests of the binary geometries against SpatiaLite are run only if <span class="tt">sqlite3</span> can load <span class="tt">mod_spatialite</span> (<span class="tt">libsqlite3-mod-spatialite</span> on Debian like systems). Add <span class="tt">-DREQUIRE_SPATIALITE=ON</span> to the <span class="tt">cmake</span> command to fail instead of leaving them out.</p>
-<p>For a coverage report, which needs <span class="tt">gcc</span> and <span class="tt">lcov</span>:</p>
-<div class="fragment"><div class="line">cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON ..</div>
-<div class="line">make coverage</div>
-</div><!-- fragment --><p>To run the tests under a memory or undefined behavior checker, add one of these to the <span class="tt">cmake</span> command, then build and run <span class="tt">ctest</span> as usual:</p>
-<ul>
-<li><span class="tt">-DENABLE_UBSAN=ON</span> builds the extension and H3 with UBSan.</li>
-<li><span class="tt">-DENABLE_ASAN=ON</span> builds the extension and H3 with ASan. This needs <span class="tt">gcc</span> on Linux.</li>
-<li><span class="tt">-DENABLE_VALGRIND=ON</span> runs the tests under Valgrind, which also checks for leaks.</li>
-</ul>
-<p>The source should be formatted with <span class="tt">clang-format</span> 23.</p>
+<h1 class="doxsection"><a class="anchor" id="development"></a>
+Development</h1>
+<p>Testing, fuzzing, coverage and formatting are covered in <a class="el" href="md_docs_2development.html">development</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="license"></a>
 License</h1>
 <p>Copyright 2022, 2026 Isaac Brodsky. Licensed under the <a href="https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE">Apache 2 License</a>.</p>

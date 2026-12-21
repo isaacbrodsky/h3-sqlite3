@@ -11,5 +11,6 @@ var searchData=
   ['coordinate_8',['Coordinate',['../common_8h.html#af8f339ad433d08316f2b66477f69083f',1,'common.h']]],
   ['coordinate_5flat_9',['COORDINATE_LAT',['../common_8h.html#af8f339ad433d08316f2b66477f69083fa2c5962ba30fcec38727f23884c15fd26',1,'common.h']]],
   ['coordinate_5flng_10',['COORDINATE_LNG',['../common_8h.html#af8f339ad433d08316f2b66477f69083fac0a0c5c6016df005926696767a4d2198',1,'common.h']]],
-  ['count_11',['count',['../struct_unit_set.html#a5779df0e29bacb9180106b88e591ecf8',1,'UnitSet']]]
+  ['count_11',['count',['../struct_unit_set.html#a5779df0e29bacb9180106b88e591ecf8',1,'UnitSet']]],
+  ['coverage_12',['Coverage',['../md_docs_2development.html#coverage',1,'']]]
 ];

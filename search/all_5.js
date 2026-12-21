@@ -10,8 +10,10 @@ var searchData=
   ['format_5fspatialite_7',['FORMAT_SPATIALITE',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a1422897eb3b45f188a8839062fd15cdc',1,'common.h']]],
   ['format_5fwkb_8',['FORMAT_WKB',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9a464990b4444e2d1350d003f58ddb6310',1,'common.h']]],
   ['format_5fwkt_9',['FORMAT_WKT',['../common_8h.html#abbdbe0c6e86505258b0f0c78b2f6f0d9ada060676642f20b089d933a24d175405',1,'common.h']]],
-  ['function_10',['function',['../struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604',1,'H3ExtFunction::function'],['../struct_table.html#a582587ea464665e5e3a3efd9d8acf5f8',1,'Table::function']]],
-  ['functions_11',['Functions',['../index.html#functions',1,'']]],
-  ['functions_12',['functions',['../md_docs_2api_2directed-edges.html',1,'Directed edge functions'],['../md_docs_2api_2traversal.html',1,'Grid traversal functions'],['../md_docs_2api_2hierarchy.html',1,'Hierarchy functions'],['../md_docs_2api_2inspection.html',1,'Index inspection functions'],['../md_docs_2api_2indexing.html',1,'Indexing functions'],['../md_docs_2api_2measurement.html',1,'Measurement functions'],['../md_docs_2api_2miscellaneous.html',1,'Miscellaneous functions'],['../index.html#table-functions',1,'Table functions'],['../md_docs_2api_2vertexes.html',1,'Vertex functions']]],
-  ['functions_2eh_13',['functions.h',['../functions_8h.html',1,'']]]
+  ['formatting_10',['Formatting',['../md_docs_2development.html#formatting',1,'']]],
+  ['function_11',['function',['../struct_h3_ext_function.html#a04d9fb41aa36e0839e6501d0b0abf604',1,'H3ExtFunction::function'],['../struct_table.html#a582587ea464665e5e3a3efd9d8acf5f8',1,'Table::function']]],
+  ['functions_12',['Functions',['../index.html#functions',1,'']]],
+  ['functions_13',['functions',['../md_docs_2api_2directed-edges.html',1,'Directed edge functions'],['../md_docs_2api_2traversal.html',1,'Grid traversal functions'],['../md_docs_2api_2hierarchy.html',1,'Hierarchy functions'],['../md_docs_2api_2inspection.html',1,'Index inspection functions'],['../md_docs_2api_2indexing.html',1,'Indexing functions'],['../md_docs_2api_2measurement.html',1,'Measurement functions'],['../md_docs_2api_2miscellaneous.html',1,'Miscellaneous functions'],['../index.html#table-functions',1,'Table functions'],['../md_docs_2api_2vertexes.html',1,'Vertex functions']]],
+  ['functions_2eh_14',['functions.h',['../functions_8h.html',1,'']]],
+  ['fuzzing_15',['Fuzzing',['../md_docs_2development.html#fuzzing',1,'']]]
 ];
