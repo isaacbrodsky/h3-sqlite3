@@ -99,6 +99,9 @@ typedef enum {
 
 /* Each function is documented where it is defined, in common.c. */
 
+/** Error message for an H3 error, or for running out of memory. */
+const char *h3ErrorMessage(H3Error err);
+
 void resultError(sqlite3_context *context, const char *message);
 void resultH3Error(sqlite3_context *context, H3Error err);
 void resultIndex(sqlite3_context *context, H3Index index);

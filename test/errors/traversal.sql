@@ -32,6 +32,10 @@ select * from h3_grid_disk_distances('8928308280fffff', 100000) -- expect: h3_gr
 select * from h3_grid_ring('8928308280fffff', -1) -- expect: h3_grid_ring: Argument was outside of acceptable range
 select * from h3_grid_ring('80fffffffffffff', 1) -- expect: h3_grid_ring: Cell argument was not valid
 select * from h3_grid_ring('8928308280fffff', 2147483647) -- expect: h3_grid_ring: not enough memory for the rows
+-- H3 computes a grid disk in memory that it allocates itself when the fast way
+-- of finding the ring fails, as it does for an index that is not valid. That
+-- memory comes from SQLite, which cannot allocate this much. Found by fuzzing.
+select * from h3_grid_ring(-53, 29743) -- expect: h3_grid_ring: not enough memory
 select * from h3_grid_path_cells('8928308280fffff', '872830828ffffff') -- expect: h3_grid_path_cells: Cell arguments had incompatible resolutions
 select * from h3_grid_path_cells('8928308280fffff', '89754e64993ffff') -- expect: h3_grid_path_cells: The operation failed but a more specific error is not available
 -- The distance between these cells is known, 81, but the path is not: it fails after the rows are allocated. The pair is from the tests of H3.

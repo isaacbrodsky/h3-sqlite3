@@ -43,6 +43,8 @@ list(JOIN SANITIZER_FLAGS " " SANITIZER_FLAGS_STRING)
 set(LIB_SOURCE_FILES
     src/h3ext.c
     src/h3ext.h
+    src/allocator.c
+    src/allocator.h
     src/common.c
     src/common.h
     src/functions.h
@@ -59,7 +61,8 @@ set(LIB_SOURCE_FILES
     src/miscellaneous.c)
 set(OTHER_SOURCE_FILES
     test/oom.c
-    test/boundaries.c)
+    test/boundaries.c
+    test/h3_allocator.c)
 
 include(CMakeDependentOption)
 
@@ -102,6 +105,9 @@ ExternalProject_Add(h3_external
         -DENABLE_DOCS=OFF
         -DENABLE_FORMAT=OFF
         -DENABLE_LINTING=OFF
+        # H3 allocates through the h3ext_ functions in src/allocator.c, which
+        # allocate from SQLite
+        -DH3_ALLOC_PREFIX=h3ext_
     BUILD_BYPRODUCTS "${H3_STATIC_LIB}")
 
 # The include directory has to exist when the imported target is defined.
@@ -311,7 +317,9 @@ if(SQLITE3_EXECUTABLE)
     list(APPEND TEST_NAMES test_oom)
     # Binary boundaries, compared with the ones that H3 gives. The program
     # links H3 itself, as SQL cannot read a coordinate out of a BLOB.
-    add_executable(boundaries test/boundaries.c)
+    # H3 allocates through functions that the extension defines, so a program
+    # that links H3 by itself needs h3_allocator.c
+    add_executable(boundaries test/boundaries.c test/h3_allocator.c)
     target_link_libraries(boundaries PRIVATE SQLite::SQLite3 h3_vendored)
     if(UNIX)
         target_link_libraries(boundaries PRIVATE m)

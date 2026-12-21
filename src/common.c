@@ -14,6 +14,14 @@
 #include <stdint.h>
 #include <string.h>
 
+/**
+ * The message for an H3 error: the H3 library's description of it, except
+ * that a failed allocation is described as the extension's own are.
+ */
+const char *h3ErrorMessage(H3Error err) {
+  return err == E_MEMORY_ALLOC ? "not enough memory" : describeH3Error(err);
+}
+
 /** Fail the SQL function call with `message`, prefixed by its SQL name. */
 void resultError(sqlite3_context *context, const char *message) {
   const char *name = (const char *)sqlite3_user_data(context);
@@ -26,9 +34,9 @@ void resultError(sqlite3_context *context, const char *message) {
   }
 }
 
-/** Fail the SQL function call with the H3 library's description of `err`. */
+/** Fail the SQL function call with the message for H3 error `err`. */
 void resultH3Error(sqlite3_context *context, H3Error err) {
-  resultError(context, describeH3Error(err));
+  resultError(context, h3ErrorMessage(err));
 }
 
 /** Set the result of the SQL function call to an H3 index. */

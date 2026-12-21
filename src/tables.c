@@ -112,9 +112,9 @@ void tableError(TableResult *result, const char *message) {
   result->error = message;
 }
 
-/** Fail the call with the H3 library's description of `err`. */
+/** Fail the call with the message for H3 error `err`. */
 void tableH3Error(TableResult *result, H3Error err) {
-  tableError(result, describeH3Error(err));
+  tableError(result, h3ErrorMessage(err));
 }
 
 /**
