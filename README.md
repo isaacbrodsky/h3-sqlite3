@@ -1,11 +1,19 @@
 # h3-sqlite3
 
-[![test-linux](https://github.com/isaacbrodsky/h3-sqlite3/workflows/test-linux/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions)
+[![test-linux](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-linux.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-linux.yml)
+[![test-macos](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-macos.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-macos.yml)
+[![test-windows](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-windows.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-windows.yml)
+[![test-asan](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-asan.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-asan.yml)
+[![test-ubsan](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-ubsan.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-ubsan.yml)
+[![test-valgrind](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-valgrind.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-valgrind.yml)
+[![test-fuzzers](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-fuzzers.yml/badge.svg)](https://github.com/isaacbrodsky/h3-sqlite3/actions/workflows/test-fuzzers.yml)
 [![codecov](https://codecov.io/gh/isaacbrodsky/h3-sqlite3/branch/master/graph/badge.svg)](https://codecov.io/gh/isaacbrodsky/h3-sqlite3)
 [![H3 Version](https://img.shields.io/static/v1?label=h3&message=v4.6.0&color=blue)](https://github.com/uber/h3/releases/tag/v4.6.0)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/isaacbrodsky/h3-sqlite3/blob/master/LICENSE)
 
 [h3-sqlite3](https://github.com/isaacbrodsky/h3-sqlite3) provides bindings for the [H3](https://github.com/uber/h3) library to [SQLite3](https://sqlite.org/).
+
+Documentation: <https://isaacbrodsky.github.io/h3-sqlite3/>
 
 # Compile
 
